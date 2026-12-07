@@ -19,7 +19,12 @@ export async function respondToDelivery(orderId: string, choice: BuyerReturnChoi
   return respondToDeliveryAs(payload, user, orderId, choice)
 }
 
-export async function submitClaim(input: { orderId: string; motif: string; description: string; photoIds: string[] }) {
+export async function submitClaim(input: {
+  orderId: string
+  motif: string
+  description: string
+  photoIds: string[]
+}) {
   const { payload, user } = await session()
   return submitClaimAs(payload, user, input)
 }

@@ -2,7 +2,13 @@ import config from '@payload-config'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 
-export type BellNotification = { id: string; message: string; link?: string; createdAt: string; read: boolean }
+export type BellNotification = {
+  id: string
+  message: string
+  link?: string
+  createdAt: string
+  read: boolean
+}
 
 // Reads the signed-in member's 30 latest notifications (for the bell); empty when signed out.
 export async function getNotifications(): Promise<BellNotification[]> {

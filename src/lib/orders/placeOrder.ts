@@ -8,8 +8,9 @@ import { holdPayment } from '@/lib/payment/simulated'
 import type { OrderRecord } from '@/lib/prototype-data'
 import { calculateCommissionSplit } from '@/lib/rules/commission'
 import { getSettings } from '@/lib/settings'
+import { toOrderRecord } from '@/lib/orders/record'
 import { withTransaction } from '@/lib/transaction'
-import type { Article, Order, User } from '@/payload-types'
+import type { Article, User } from '@/payload-types'
 
 export type Delivery = { fullName: string; phone: string; address: string; notes?: string }
 export type PlaceOrderResult = { ok: true; orders: OrderRecord[] } | { ok: false; error: string }
@@ -43,19 +44,6 @@ function parseInput(
   // Sorted so two carts sharing articles always lock rows in the same order (no deadlock).
   return { articleIds: ids.sort((a, b) => a - b), delivery: d }
 }
-
-const toOrderRecord = (order: Order, articles: Article[], seller: User): OrderRecord => ({
-  id: String(order.id),
-  articleTitle: articles.map((a) => a.title).join(', '),
-  priceFcfa: order.priceFcfa,
-  deliveryFeeFcfa: order.deliveryFeeFcfa,
-  buyerName: order.delivery.fullName,
-  sellerLabel: seller.sellerLabel ?? '',
-  city: seller.city ?? '',
-  statusLabel: order.status,
-  deliverySentHoursAgo: 0,
-  payoutStatus: order.payoutStatus,
-})
 
 // Checkout: all-or-nothing, one order per seller (each with its own delivery fee, return delay and payout).
 export async function placeOrderAs(
@@ -148,7 +136,7 @@ export async function placeOrderAs(
           kind: 'commande',
           message: `Nouvelle commande ${order.number}.`,
         })
-        records.push(toOrderRecord(order, items, seller))
+        records.push(toOrderRecord({ ...order, articles: items, seller }))
       }
 
       return { ok: true as const, orders: records }

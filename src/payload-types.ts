@@ -155,6 +155,7 @@ export interface User {
   lastName?: string | null;
   phone?: string | null;
   city?: string | null;
+  payoutMobileMoney?: string | null;
   /**
    * Affiché sur les annonces, ex. « Vendeuse Cotonou-01 ».
    */
@@ -562,6 +563,7 @@ export interface UsersSelect<T extends boolean = true> {
   lastName?: T;
   phone?: T;
   city?: T;
+  payoutMobileMoney?: T;
   sellerLabel?: T;
   roles?: T;
   adminPermissions?: T;

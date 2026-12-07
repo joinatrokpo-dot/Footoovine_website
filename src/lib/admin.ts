@@ -1,0 +1,123 @@
+import { APIError, type Payload } from 'payload'
+
+import { userIsAdmin } from '@/access/isAdmin'
+import { resolveClaimAs } from '@/lib/orders/buyerReturn'
+import type { User } from '@/payload-types'
+
+type Result = { ok: true } | { ok: false; error: string }
+
+// Runs a write with the admin's own rights: collection access and hooks decide, never the interface.
+async function attempt(user: User | null, fn: (user: User) => Promise<unknown>): Promise<Result> {
+  if (!userIsAdmin(user)) return { ok: false, error: 'Action réservée à l’équipe.' }
+  try {
+    await fn(user!)
+    return { ok: true }
+  } catch (error) {
+    if (error instanceof APIError) return { ok: false, error: error.message }
+    throw error
+  }
+}
+
+const positiveId = (v: unknown) => {
+  const n = Number(v)
+  return Number.isInteger(n) && n > 0 ? n : null
+}
+
+export type ReviewDecision = 'accepter' | 'refuser' | 'complement' | 'publier'
+const STATUS = { accepter: 'Accepté', refuser: 'Refusé', publier: 'Publié' } as const
+
+export async function reviewSubmissionAs(
+  payload: Payload,
+  user: User | null,
+  id: unknown,
+  decision: ReviewDecision,
+  feedback?: string,
+): Promise<Result> {
+  const articleId = positiveId(id)
+  if (!articleId) return { ok: false, error: 'Article introuvable.' }
+  const note = feedback?.trim().slice(0, 2000) || undefined
+  if (decision === 'complement' && !note)
+    return { ok: false, error: 'Précisez le complément demandé.' }
+  if (decision !== 'complement' && !(decision in STATUS))
+    return { ok: false, error: 'Décision inconnue.' }
+  return attempt(user, (u) =>
+    payload.update({
+      collection: 'articles',
+      id: articleId,
+      // "Complément" keeps the article pending: only the feedback changes, and the seller is notified.
+      data:
+        decision === 'complement'
+          ? { adminFeedback: note }
+          : { status: STATUS[decision], adminFeedback: note },
+      user: u,
+      overrideAccess: false,
+    }),
+  )
+}
+
+export async function resolveClaimFor(
+  payload: Payload,
+  user: User | null,
+  id: unknown,
+  outcome: 'reversement' | 'remboursement',
+  note?: string,
+): Promise<Result> {
+  const claimId = positiveId(id)
+  if (!claimId || (outcome !== 'reversement' && outcome !== 'remboursement'))
+    return { ok: false, error: 'Réclamation introuvable.' }
+  return resolveClaimAs(
+    payload,
+    user,
+    claimId,
+    outcome === 'reversement' ? 'reverser' : 'rembourser',
+    note?.trim().slice(0, 2000),
+  )
+}
+
+export async function upsertCategoryAs(
+  payload: Payload,
+  user: User | null,
+  input: { id?: unknown; name?: unknown; hasSize?: unknown },
+): Promise<Result> {
+  const name = typeof input.name === 'string' ? input.name.trim().slice(0, 60) : ''
+  if (!name) return { ok: false, error: 'Indiquez le nom de la catégorie.' }
+  const data = { name, hasSize: input.hasSize === true }
+  const id = input.id === undefined ? null : positiveId(input.id)
+  if (input.id !== undefined && !id) return { ok: false, error: 'Catégorie introuvable.' }
+  return attempt(user, (u) =>
+    id
+      ? payload.update({ collection: 'categories', id, data, user: u, overrideAccess: false })
+      : payload.create({ collection: 'categories', data, user: u, overrideAccess: false }),
+  )
+}
+
+export async function updateSettingsAs(
+  payload: Payload,
+  user: User | null,
+  input: { commissionRate?: unknown; deliveryFeeFcfa?: unknown },
+): Promise<Result> {
+  const data: { commissionRate?: number; deliveryFeeFcfa?: number } = {}
+  if (input.commissionRate !== undefined) data.commissionRate = Number(input.commissionRate)
+  if (input.deliveryFeeFcfa !== undefined) data.deliveryFeeFcfa = Number(input.deliveryFeeFcfa)
+  return attempt(user, (u) =>
+    payload.updateGlobal({ slug: 'settings', data, user: u, overrideAccess: false }),
+  )
+}
+
+export async function markReportHandledAs(
+  payload: Payload,
+  user: User | null,
+  id: unknown,
+): Promise<Result> {
+  const reportId = positiveId(id)
+  if (!reportId) return { ok: false, error: 'Signalement introuvable.' }
+  return attempt(user, (u) =>
+    payload.update({
+      collection: 'seller-reports',
+      id: reportId,
+      data: { status: 'traité' },
+      user: u,
+      overrideAccess: false,
+    }),
+  )
+}

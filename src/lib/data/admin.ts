@@ -1,0 +1,157 @@
+import type { Payload, Where } from 'payload'
+
+import { type AdminPermission, userHasPermission } from '@/access/isAdmin'
+import { photoUrl } from '@/lib/data/catalog'
+import { toSubmission } from '@/lib/data/seller'
+import { toOrderRecord } from '@/lib/orders/record'
+import { getPayloadClient, requireAdmin } from '@/lib/payload'
+import type { OrderRecord, SellerSubmission } from '@/lib/prototype-data'
+import { getSettings as readSettings } from '@/lib/settings'
+import type { Article, Media, Order, User } from '@/payload-types'
+
+export { getCategories } from '@/lib/data/catalog'
+
+// Every read checks the permission on the server, whatever the interface shows.
+function assert(user: User | null, permission: AdminPermission) {
+  if (!userHasPermission(user, permission)) throw new Error('Accès réservé à l’équipe.')
+}
+const label = (u: unknown) =>
+  u && typeof u === 'object' ? ((u as User).sellerLabel ?? (u as User).email) : ''
+
+export type PendingSubmission = SellerSubmission & {
+  reviewStage: Article['reviewStage']
+  sellerLabel: string
+}
+
+export async function getPendingSubmissionsAs(
+  payload: Payload,
+  user: User | null,
+): Promise<PendingSubmission[]> {
+  assert(user, 'articles')
+  const { docs } = await payload.find({
+    collection: 'articles',
+    where: { status: { equals: 'En attente de validation' } },
+    sort: 'updatedAt',
+    depth: 1,
+    limit: 0,
+  })
+  return docs.map((a) => ({
+    ...toSubmission(a),
+    reviewStage: a.reviewStage,
+    sellerLabel: label(a.seller),
+  }))
+}
+
+export type OrderFilter = 'toutes' | 'a_remettre' | 'en_livraison' | 'suspendues'
+const ORDER_FILTERS: Record<OrderFilter, Where | undefined> = {
+  toutes: undefined,
+  a_remettre: { status: { equals: 'Payée' } },
+  en_livraison: {
+    and: [
+      { status: { equals: 'Remise au livreur' } },
+      { payoutStatus: { equals: 'En attente du retour' } },
+    ],
+  },
+  suspendues: { payoutStatus: { in: ['Suspendu (réclamation)', 'Suspendu (non-réception)'] } },
+}
+
+export async function getAdminOrdersAs(
+  payload: Payload,
+  user: User | null,
+  filter: OrderFilter = 'toutes',
+): Promise<(OrderRecord & { number: string })[]> {
+  assert(user, 'commandes')
+  const { docs } = await payload.find({
+    collection: 'orders',
+    where: ORDER_FILTERS[filter] ?? undefined,
+    sort: '-createdAt',
+    depth: 1,
+    limit: 0,
+  })
+  return docs.map((o) => ({ ...toOrderRecord(o), number: o.number ?? '' }))
+}
+
+export async function getOpenClaimsAs(payload: Payload, user: User | null) {
+  assert(user, 'reclamations')
+  const { docs } = await payload.find({
+    collection: 'claims',
+    where: { status: { equals: 'ouverte' } },
+    sort: 'createdAt',
+    depth: 1,
+    limit: 0,
+  })
+  return docs.map((c) => ({
+    id: String(c.id),
+    orderId: String(typeof c.order === 'object' ? c.order.id : c.order),
+    orderNumber: typeof c.order === 'object' ? ((c.order as Order).number ?? '') : '',
+    type: c.type,
+    motif: c.motif ?? undefined,
+    description: c.description,
+    photos: (c.photos ?? [])
+      .map((p) => (typeof p === 'object' ? ((p as Media).url ?? '') : ''))
+      .filter(Boolean),
+    createdAt: c.createdAt,
+  }))
+}
+
+export async function getSellerReportsAs(payload: Payload, user: User | null) {
+  assert(user, 'articles')
+  const { docs } = await payload.find({
+    collection: 'seller-reports',
+    sort: '-createdAt',
+    depth: 1,
+    limit: 0,
+  })
+  return docs.map((r) => {
+    const article = typeof r.article === 'object' ? (r.article as Article) : null
+    return {
+      id: String(r.id),
+      articleId: String(article?.id ?? r.article),
+      articleTitle: article?.title ?? '',
+      image: article ? photoUrl(article.photos) : '',
+      sellerLabel: label(r.seller),
+      reason: r.reason,
+      details: r.details ?? undefined,
+      status: r.status,
+      createdAt: r.createdAt,
+    }
+  })
+}
+
+export async function getAdminFinanceAs(payload: Payload, user: User | null) {
+  assert(user, 'reversements')
+  const [{ docs: orders }, { docs: payouts }] = await Promise.all([
+    payload.find({ collection: 'orders', depth: 0, limit: 0, pagination: false }),
+    payload.find({ collection: 'payouts', depth: 0, limit: 0, pagination: false }),
+  ])
+  const sum = (list: Order[], f: (o: Order) => number) => list.reduce((s, o) => s + f(o), 0)
+  const kept = orders.filter((o) => o.paymentStatus !== 'remboursé')
+  return {
+    salesFcfa: sum(kept, (o) => o.priceFcfa),
+    commissionsFcfa: sum(kept, (o) => o.commissionFcfa),
+    refundsFcfa: sum(
+      orders.filter((o) => o.paymentStatus === 'remboursé'),
+      (o) => o.priceFcfa + o.deliveryFeeFcfa,
+    ),
+    toPayFcfa: sum(
+      orders.filter((o) => o.paymentStatus === 'retenu'),
+      (o) => o.sellerShareFcfa,
+    ),
+    paidFcfa: payouts.reduce((s, p) => s + p.amountFcfa, 0),
+  }
+}
+
+const as =
+  <A extends unknown[], R>(
+    permission: AdminPermission,
+    fn: (payload: Payload, user: User, ...args: A) => Promise<R>,
+  ) =>
+  async (...args: A) =>
+    fn(await getPayloadClient(), await requireAdmin(permission), ...args)
+
+export const getPendingSubmissions = as('articles', getPendingSubmissionsAs)
+export const getAdminOrders = as('commandes', getAdminOrdersAs)
+export const getOpenClaims = as('reclamations', getOpenClaimsAs)
+export const getSellerReports = as('articles', getSellerReportsAs)
+export const getAdminFinance = as('reversements', getAdminFinanceAs)
+export const getSettings = async () => readSettings(await getPayloadClient())

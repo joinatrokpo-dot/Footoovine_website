@@ -1,0 +1,108 @@
+import type { Payload, Where } from 'payload'
+
+import { getPayloadClient } from '@/lib/payload'
+import type { ArticleCondition, CatalogArticle } from '@/lib/prototype-data'
+import type { Article, Category, Media, User } from '@/payload-types'
+
+export type CatalogFilters = {
+  query?: string
+  category?: string
+  condition?: 'Tout' | ArticleCondition
+  size?: string
+  minPrice?: number
+  maxPrice?: number
+  sort?: 'prix_asc' | 'prix_desc' | 'recents'
+}
+
+const SORTS = { prix_asc: 'priceFcfa', prix_desc: '-priceFcfa', recents: '-publishedAt' } as const
+const PUBLIC: Where[] = [{ status: { equals: 'Publié' } }, { sold: { equals: false } }]
+
+export const photoUrl = (photos: Article['photos']) => {
+  const first = photos?.[0]
+  return (first && typeof first === 'object' ? (first as Media).url : null) ?? ''
+}
+const categoryName = (c: Article['category']) => (typeof c === 'object' ? (c as Category).name : '')
+
+// Only public fields of the seller leave the server (label and city, never e-mail or phone).
+export function toCatalogArticle(a: Article): CatalogArticle {
+  const seller = typeof a.seller === 'object' ? (a.seller as User) : null
+  return {
+    id: String(a.id),
+    title: a.title,
+    category: categoryName(a.category),
+    priceFcfa: a.priceFcfa,
+    condition: a.condition,
+    size: a.size ?? undefined,
+    description: a.description,
+    detailsNote: a.detailsNote ?? '',
+    image: photoUrl(a.photos),
+    sellerLabel: seller?.sellerLabel ?? '',
+    city: seller?.city ?? '',
+    createdAtOrder: a.publishedAt ? new Date(a.publishedAt).getTime() : 0,
+  }
+}
+
+const str = (v: unknown, max = 100) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
+
+export async function getCatalogArticlesWith(
+  payload: Payload,
+  filters: CatalogFilters = {},
+): Promise<CatalogArticle[]> {
+  const and: Where[] = [...PUBLIC]
+  const query = str(filters.query)
+  if (query) and.push({ or: [{ title: { like: query } }, { description: { like: query } }] })
+  const category = str(filters.category)
+  if (category && category !== 'Toutes') and.push({ 'category.name': { equals: category } })
+  if (filters.condition === 'Neuf' || filters.condition === 'Seconde main') {
+    and.push({ condition: { equals: filters.condition } })
+  }
+  const size = str(filters.size, 30)
+  if (size) and.push({ size: { equals: size } })
+  const min = num(filters.minPrice)
+  if (min !== null) and.push({ priceFcfa: { greater_than_equal: min } })
+  const max = num(filters.maxPrice)
+  if (max !== null) and.push({ priceFcfa: { less_than_equal: max } })
+
+  const { docs } = await payload.find({
+    collection: 'articles',
+    where: { and },
+    sort: SORTS[filters.sort ?? 'recents'] ?? SORTS.recents,
+    depth: 1,
+    limit: 200,
+  })
+  return docs.map(toCatalogArticle)
+}
+
+// null when the article does not exist, is not published or is already sold.
+export async function getArticleWith(
+  payload: Payload,
+  id: unknown,
+): Promise<CatalogArticle | null> {
+  const n = Number(id)
+  if (!Number.isInteger(n) || n <= 0) return null
+  const { docs } = await payload.find({
+    collection: 'articles',
+    where: { and: [{ id: { equals: n } }, ...PUBLIC] },
+    depth: 1,
+    limit: 1,
+  })
+  return docs[0] ? toCatalogArticle(docs[0]) : null
+}
+
+export async function getCategoriesWith(
+  payload: Payload,
+): Promise<{ name: string; hasSize: boolean }[]> {
+  const { docs } = await payload.find({
+    collection: 'categories',
+    sort: 'order',
+    limit: 0,
+    depth: 0,
+  })
+  return docs.map((c) => ({ name: c.name, hasSize: Boolean(c.hasSize) }))
+}
+
+export const getCatalogArticles = async (filters?: CatalogFilters) =>
+  getCatalogArticlesWith(await getPayloadClient(), filters)
+export const getArticle = async (id: string) => getArticleWith(await getPayloadClient(), id)
+export const getCategories = async () => getCategoriesWith(await getPayloadClient())

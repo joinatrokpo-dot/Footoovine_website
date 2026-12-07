@@ -6,14 +6,8 @@ export type ArticleStatus =
   | 'Refusé'
   | 'Publié'
 
-export type CategoryName =
-  | 'Vêtements'
-  | 'Chaussures'
-  | 'Accessoires'
-  | 'Parfumerie & soins'
-  | 'Bijoux'
-  | 'Livres'
-  | 'Décoration'
+// Categories are editable by the team (collection `categories`), so any name is valid.
+export type CategoryName = string
 
 export type PrototypeSpace = 'acheteur' | 'vendeur' | 'admin'
 

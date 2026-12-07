@@ -1,6 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
-import { ADMIN_PERMISSIONS, canManageAccountsField, userHasPermission, userIsAdmin } from '@/access/isAdmin'
+import {
+  ADMIN_PERMISSIONS,
+  canManageAccountsField,
+  userHasPermission,
+  userIsAdmin,
+} from '@/access/isAdmin'
 
 // One account per person: the same user buys and sells. Admins are users with the 'admin' role.
 export const Users: CollectionConfig = {
@@ -31,7 +36,11 @@ export const Users: CollectionConfig = {
       // The first account ever created (via /cms) becomes a full admin, otherwise nobody could manage the site.
       async ({ data, operation, req }) => {
         if (operation !== 'create') return data
-        const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+        const { totalDocs } = await req.payload.count({
+          collection: 'users',
+          overrideAccess: true,
+          req,
+        })
         if (totalDocs === 0) {
           data.roles = ['membre', 'admin']
           data.adminPermissions = ADMIN_PERMISSIONS.map((p) => p.value)
@@ -45,6 +54,18 @@ export const Users: CollectionConfig = {
     { name: 'lastName', label: 'Nom', type: 'text' },
     { name: 'phone', label: 'Téléphone', type: 'text' },
     { name: 'city', label: 'Ville', type: 'text' },
+    {
+      // Where the seller is paid. Changed only through updatePayoutDetails, which re-checks the password.
+      name: 'payoutMobileMoney',
+      label: 'Numéro Mobile Money (reversements)',
+      type: 'text',
+      access: {
+        read: ({ req: { user }, doc }) =>
+          Boolean(user && (user.id === doc?.id || userHasPermission(user, 'reversements'))),
+        create: () => false,
+        update: () => false,
+      },
+    },
     {
       name: 'sellerLabel',
       label: 'Pseudonyme vendeur (public)',
