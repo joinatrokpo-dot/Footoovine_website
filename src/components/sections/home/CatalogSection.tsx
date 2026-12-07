@@ -334,7 +334,7 @@ export function CatalogSection({
 
       {/* Grille des fiches articles */}
       {articles.length === 0 ? (
-        <div className="mt-8 rounded-[28px] border border-[#EDE9FE] bg-[#F3EEFF]/45 p-10 text-center">
+        <div className="mt-8 rounded-[28px] border border-ligne bg-violet-50 p-10 text-center">
           <p className="text-base font-bold text-[#2E1065]">
             Aucun article ne correspond à ces critères.
           </p>
@@ -360,7 +360,7 @@ export function CatalogSection({
                 className="group flex flex-col overflow-hidden rounded-[28px] border border-[#EDE9FE] bg-white p-4 shadow-[0_10px_30px_-20px_rgba(46,16,101,0.18)] transition hover:-translate-y-0.5 hover:border-[#C4B5FD] hover:shadow-[0_20px_40px_-22px_rgba(124,58,237,0.25)] animate-ftv-enter"
               >
                 {/* Photo réelle de l'article */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#F3EEFF]/50">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-violet-50">
                   <button
                     type="button"
                     onClick={() => onSelectArticle(article)}
@@ -380,8 +380,8 @@ export function CatalogSection({
                   <span
                     className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold ${
                       article.condition === 'Neuf'
-                        ? 'bg-[#FDF2F8] text-[#6D28D9] ring-1 ring-[#FBCFE8]'
-                        : 'bg-white/95 text-[#6D28D9]'
+                        ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                        : 'bg-blanc text-violet-600'
                     }`}
                   >
                     {article.condition}
@@ -393,7 +393,7 @@ export function CatalogSection({
                     onClick={() => onToggleFavorite(article.id)}
                     aria-label={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
                     aria-pressed={isFav}
-                    className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition hover:scale-105 cursor-pointer"
+                    className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-blanc shadow-sm transition hover:scale-105 cursor-pointer"
                   >
                     <Heart
                       className={`h-4 w-4 ${

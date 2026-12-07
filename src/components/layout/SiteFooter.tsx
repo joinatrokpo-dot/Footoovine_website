@@ -13,14 +13,10 @@ export function SiteFooter() {
               <BrandLogo />
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#6B6880]">
-              Footoovine est un vide-grenier virtuel, local et convivial permettant de donner une
+              Footoovine est un vide-dressing local et convivial permettant de donner une
               seconde vie aux vêtements, chaussures, accessoires et objets du quotidien, avec
               validation de chaque annonce avant mise en ligne.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FDF2F8] px-3.5 py-1.5 text-xs font-semibold text-[#6D28D9] ring-1 ring-[#FBCFE8]">
-              <span className="h-2 w-2 rounded-full bg-[#EC4899]" />
-              <span>Livraison coordonnée au Bénin · Compte unique Acheteur & Vendeur</span>
-            </div>
           </div>
 
           <div>
@@ -73,7 +69,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#EDE9FE] pt-6 text-xs text-[#6B6880] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Footoovine — Vide-grenier virtuel, local et convivial.</p>
+          <p>© {new Date().getFullYear()} Footoovine.</p>
           <p>Validation des annonces · Paiement sécurisé · Retour acheteur sous 48 h</p>
         </div>
       </div>

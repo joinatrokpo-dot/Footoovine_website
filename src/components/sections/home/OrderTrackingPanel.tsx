@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle, Bell, CheckCircle2, Clock, PackageCheck, Upload } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, PackageCheck, Upload } from 'lucide-react'
 import { useState } from 'react'
 
 import { CLAIM_MOTIFS, formatFcfa, type OrderRecord } from '@/lib/prototype-data'
@@ -43,11 +43,7 @@ export function OrderTrackingPanel({ orders, onSubmitBuyerReturn }: OrderTrackin
       <div className="rounded-[32px] border border-[#EDE9FE] bg-white p-6 shadow-[0_14px_40px_-24px_rgba(46,16,101,0.12)] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EDE9FE] pb-5">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F3EEFF] px-3.5 py-1 text-xs font-bold text-[#6D28D9]">
-              <Bell className="h-3.5 w-3.5 text-[#EC4899]" />
-              <span>Espace Acheteur · Suivi et retours (48 h)</span>
-            </div>
-            <h2 className="mt-2.5 text-2xl font-extrabold text-[#2E1065]">
+            <h2 className="text-2xl font-extrabold text-[#2E1065]">
               Mes commandes en cours & notifications
             </h2>
             <p className="mt-1 text-sm text-[#6B6880]">
@@ -84,10 +80,10 @@ export function OrderTrackingPanel({ orders, onSubmitBuyerReturn }: OrderTrackin
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold ${
                       order.payoutStatus === 'Reversement déclenché'
-                        ? 'bg-[#F3EEFF] text-[#6D28D9]'
+                        ? 'bg-succes-fond text-succes'
                         : order.payoutStatus.startsWith('Suspendu')
-                          ? 'bg-[#FDF2F8] text-[#6D28D9] ring-1 ring-[#FBCFE8]'
-                          : 'bg-[#F3EEFF]/60 text-[#6B6880]'
+                          ? 'bg-erreur-fond text-erreur'
+                          : 'bg-alerte-fond text-alerte'
                     }`}
                   >
                     {order.payoutStatus}
@@ -100,7 +96,7 @@ export function OrderTrackingPanel({ orders, onSubmitBuyerReturn }: OrderTrackin
                 </div>
 
                 {awaitingReturn && (
-                  <div className="mt-4 rounded-2xl border border-[#DDD6FE] bg-[#F3EEFF]/55 p-4">
+                  <div className="mt-4 rounded-2xl border border-violet-200 bg-violet-50 p-4">
                     <p className="text-xs font-bold text-[#2E1065]">
                       Avez-vous bien reçu votre colis ? (délai restant :{' '}
                       {Math.max(1, 48 - order.deliverySentHoursAgo)} h)
@@ -140,7 +136,7 @@ export function OrderTrackingPanel({ orders, onSubmitBuyerReturn }: OrderTrackin
                 {claimOrderId === order.id && (
                   <form
                     onSubmit={(e) => handleClaimSubmit(e, order.id)}
-                    className="mt-4 space-y-3 rounded-2xl border border-[#FBCFE8] bg-[#FDF2F8]/55 p-4"
+                    className="mt-4 space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-4"
                   >
                     <p className="text-xs font-bold text-[#2E1065]">
                       Formulaire de réclamation — {order.id} ({order.articleTitle})

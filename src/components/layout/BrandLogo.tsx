@@ -14,11 +14,11 @@ export function BrandLogo({ compact = false }: BrandLogoProps) {
       <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#7C3AED] text-white shadow-sm shadow-[#7C3AED]/20">
         <span
           aria-hidden="true"
-          className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-[#9461F5]/60"
+          className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-violet-400"
         />
         <span
           aria-hidden="true"
-          className="absolute -bottom-2 -left-2 h-5 w-5 rounded-full bg-[#EC4899]/50"
+          className="absolute -bottom-2 -left-2 h-5 w-5 rounded-full bg-rose-400"
         />
         <ShoppingBag className="relative z-10 h-5 w-5" strokeWidth={2.2} />
       </div>

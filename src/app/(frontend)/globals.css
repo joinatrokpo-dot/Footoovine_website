@@ -1,30 +1,98 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------
-   Footoovine — Tokens de design (Design.md)
+   Footoovine — Tokens de design (Charte graphique v1 — 7 déc. 2026)
    Répartition cible : ~70 % blanc, ~20 % violet, ~10 % rose.
-   Règle stricte : aucun bouton rose.
+   Règles strictes :
+   - Un seul bouton principal violet (violet-500) par écran.
+   - Jamais de bouton rose.
+   - Les prix toujours en violet-500 (#7C3AED).
+   - Pas de texte rose-500 ou violet-400 sous 24 px.
    ------------------------------------------------------------------ */
 @theme {
+  /* Couleurs de base */
   --color-white: #ffffff;
-  --color-black: #0f0a1e;
+  --color-blanc: #ffffff;
+  --color-black: #1c1a26;
 
+  /* Gamme Violet — couleur principale (50 à 900) */
+  --color-violet-50: #f3eeff;
+  --color-violet-100: #ede9fe;
+  --color-violet-200: #ddd6fe;
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #9461f5;
+  --color-violet-500: #7c3aed;
+  --color-violet-600: #6d28d9;
+  --color-violet-700: #5b21b6;
+  --color-violet-800: #4c1d95;
+  --color-violet-900: #2e1065;
+
+  /* Gamme Rose — accents (50 à 900 + rose du logo) */
+  --color-rose-50: #fdf2f8;
+  --color-rose-100: #fce7f3;
+  --color-rose-200: #fbcfe8;
+  --color-rose-300: #f9a8d4;
+  --color-rose-400: #f472b6;
+  --color-rose-500: #ec4899;
+  --color-rose-600: #db2777;
+  --color-rose-700: #be185d;
+  --color-rose-800: #9d174d;
+  --color-rose-900: #831843;
+  --color-rose-logo: #da9494;
+
+  /* Neutres — gris violacés */
+  --color-gris-50: #faf9fc;
+  --color-gris-100: #f1eff6;
+  --color-ligne: #e9e2f7;
+  --color-gris-300: #cfcbdb;
+  --color-gris-400: #a8a4b8;
+  --color-texte-secondaire: #6b6880;
+  --color-gris-700: #47445a;
+  --color-gris-900: #1c1a26;
+
+  /* Palette Illustrations (inspirée de l'emblème) */
+  --color-illu-creme: #fbefe3;
+  --color-illu-peche: #f2b8a2;
+  --color-illu-miel: #e8c07d;
+  --color-illu-sauge: #a3b18a;
+  --color-illu-lilas: #c4b5e0;
+  --color-illu-jean: #7c93b8;
+
+  /* Statuts sémantiques */
+  --color-succes-fond: #ecfdf3;
+  --color-succes: #15803d;
+  --color-alerte-fond: #fff7e6;
+  --color-alerte: #b45309;
+  --color-erreur-fond: #fef2f2;
+  --color-erreur: #b91c1c;
+
+  /* Alias historiques conservés pour compatibilité */
   --color-violet-primary: #7c3aed;
   --color-violet-hover: #6d28d9;
   --color-violet-decor: #9461f5;
   --color-violet-title: #2e1065;
   --color-violet-soft: #f3eeff;
-
   --color-rose-accent: #ec4899;
   --color-rose-mid: #f472b6;
   --color-rose-powder: #fbcfe8;
   --color-rose-soft: #fdf2f8;
-
   --color-ink-secondary: #6b6880;
-  --color-border-soft: #ede9fe;
+  --color-border-soft: #e9e2f7;
 
+  /* Typographie */
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Arrondis charte (préfixés ftv pour éviter tout conflit avec l'échelle Tailwind par défaut) */
+  --radius-ftv-sm: 10px;
+  --radius-ftv-md: 16px;
+  --radius-ftv-lg: 24px;
+  --radius-ftv-xl: 32px;
+  --radius-ftv-pill: 999px;
+
+  /* Ombres charte */
+  --shadow-carte: 0 12px 32px -16px rgb(46 16 101 / 0.14), 0 2px 8px -2px rgb(46 16 101 / 0.06);
+  --shadow-bouton: 0 12px 28px -10px rgb(124 58 237 / 0.42);
 }
 
 @layer base {
@@ -33,8 +101,8 @@
   }
 
   body {
-    background-color: #ffffff;
-    color: #2e1065;
+    background-color: var(--color-blanc);
+    color: var(--color-violet-900);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -45,10 +113,72 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Échelle typographique de la charte (p. 7) */
+.ftv-display {
+  font-size: 2.5rem;
+  line-height: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ftv-titre-1 {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.ftv-titre-2 {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+}
+
+.ftv-titre-3 {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+
+.ftv-corps {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+.ftv-corps-petit {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.ftv-legende {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ftv-bouton {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+}
+
+.ftv-prix {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 800;
+  color: var(--color-violet-500);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animations d'entrée douces : fondu + montée 10 px, 300 ms (p. 8) */
 @keyframes ftv-fade-up {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -67,15 +197,15 @@
 }
 
 .animate-ftv-enter {
-  animation: ftv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ftv-fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-ftv-enter-delay-1 {
-  animation: ftv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  animation: ftv-fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
 }
 
 .animate-ftv-enter-delay-2 {
-  animation: ftv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  animation: ftv-fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
 .animate-ftv-float {

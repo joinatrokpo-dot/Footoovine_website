@@ -85,7 +85,7 @@ export function CartDrawer({
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {items.length === 0 ? (
-            <div className="rounded-[24px] border border-[#EDE9FE] bg-[#F3EEFF]/45 p-8 text-center">
+            <div className="rounded-[24px] border border-ligne bg-violet-50 p-8 text-center">
               <p className="text-sm font-bold text-[#2E1065]">Votre panier est vide.</p>
               <p className="mt-1 text-xs text-[#6B6880]">
                 Ajoutez des articles du catalogue pour préparer votre commande.
@@ -194,7 +194,7 @@ export function CartDrawer({
                   />
                 </div>
 
-                <div className="rounded-2xl bg-[#F3EEFF]/70 p-3.5 text-xs text-[#6D28D9]">
+                <div className="rounded-2xl bg-violet-50 p-3.5 text-xs text-violet-600">
                   <div className="flex items-start gap-2">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
                     <span>

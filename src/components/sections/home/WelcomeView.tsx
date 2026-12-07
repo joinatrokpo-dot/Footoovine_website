@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Store,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -18,37 +17,32 @@ export function WelcomeView() {
 
   return (
     <section className="relative overflow-hidden py-10 sm:py-16">
-      {/* Bulles décoratives violettes et roses bien visibles en arrière-plan */}
+      {/* Bulles décoratives violettes et roses opaques en arrière-plan */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#F3EEFF]"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-violet-50"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-16 right-8 h-44 w-44 rounded-full bg-[#F472B6]/35 animate-ftv-float"
+        className="pointer-events-none absolute top-16 right-8 h-36 w-36 rounded-full bg-rose-200 animate-ftv-float"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-6 right-44 h-20 w-20 rounded-full bg-[#EC4899]/30"
+        className="pointer-events-none absolute top-6 right-44 h-16 w-16 rounded-full bg-rose-400"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-6 left-12 h-32 w-32 rounded-full bg-[#FBCFE8]/85"
+        className="pointer-events-none absolute bottom-6 left-12 h-28 w-28 rounded-full bg-rose-200"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 right-1/4 h-64 w-64 rounded-full bg-[#9461F5]/15"
+        className="pointer-events-none absolute -bottom-20 right-1/4 h-56 w-56 rounded-full bg-violet-50"
       />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* En-tête de bienvenue */}
         <div className="text-center animate-ftv-enter">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#FBCFE8] bg-[#FDF2F8] px-4 py-1.5 text-xs font-bold text-[#6D28D9]">
-            <Sparkles className="h-3.5 w-3.5 text-[#EC4899]" />
-            <span>Vide-grenier virtuel, local et convivial</span>
-          </div>
-
-          <h1 className="mx-auto mt-5 max-w-2xl text-3xl font-extrabold tracking-tight text-[#2E1065] sm:text-5xl sm:leading-[1.12]">
+          <h1 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-[#2E1065] sm:text-5xl sm:leading-[1.12]">
             Bienvenue sur Footoovine. Que souhaitez-vous faire ?
           </h1>
 
@@ -65,18 +59,18 @@ export function WelcomeView() {
             href="/acheter"
             className="group relative flex flex-col justify-between overflow-hidden rounded-[32px] border border-[#EDE9FE] bg-white p-7 shadow-[0_20px_50px_-24px_rgba(46,16,101,0.18)] transition hover:-translate-y-1 hover:border-[#7C3AED] hover:shadow-[0_26px_60px_-22px_rgba(124,58,237,0.28)] sm:p-9"
           >
-            {/* Cercles décoratifs prononcés */}
+            {/* Cercles décoratifs opaques */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-[#F3EEFF] transition duration-500 group-hover:scale-110"
+              className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-violet-50 transition duration-500 group-hover:scale-110"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-14 right-6 h-16 w-16 rounded-full bg-[#F472B6]/45"
+              className="pointer-events-none absolute top-14 right-6 h-16 w-16 rounded-full bg-rose-200"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-[#FBCFE8]/75"
+              className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-rose-100"
             />
 
             <div className="relative z-10">
@@ -84,11 +78,7 @@ export function WelcomeView() {
                 <ShoppingBag className="h-6 w-6" />
               </div>
 
-              <span className="mt-6 inline-block rounded-full bg-[#F3EEFF] px-3 py-1 text-xs font-bold text-[#6D28D9]">
-                Espace Acheteur
-              </span>
-
-              <h2 className="mt-3 text-2xl font-extrabold text-[#2E1065]">
+              <h2 className="mt-6 text-2xl font-extrabold text-[#2E1065]">
                 Je veux acheter
               </h2>
 
@@ -122,22 +112,22 @@ export function WelcomeView() {
             href="/vendeur"
             className="group relative flex flex-col justify-between overflow-hidden rounded-[32px] bg-[#7C3AED] p-7 text-white shadow-[0_24px_54px_-20px_rgba(124,58,237,0.48)] transition hover:-translate-y-1 hover:bg-[#6D28D9] sm:p-9"
           >
-            {/* Cercles décoratifs roses et violets bien visibles */}
+            {/* Cercles décoratifs opaques roses et violets */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-14 -right-14 h-52 w-52 rounded-full bg-[#9461F5]/75 transition duration-500 group-hover:scale-110"
+              className="pointer-events-none absolute -top-14 -right-14 h-52 w-52 rounded-full bg-violet-400 transition duration-500 group-hover:scale-110"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-12 right-12 h-24 w-24 rounded-full bg-[#EC4899]/60"
+              className="pointer-events-none absolute top-12 right-12 h-24 w-24 rounded-full bg-rose-400"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-[#F472B6]/55"
+              className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-rose-400"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-10 bottom-16 h-12 w-12 rounded-full bg-[#FBCFE8]/50"
+              className="pointer-events-none absolute right-10 bottom-16 h-12 w-12 rounded-full bg-rose-200"
             />
 
             <div className="relative z-10">
@@ -145,11 +135,7 @@ export function WelcomeView() {
                 <Store className="h-6 w-6" />
               </div>
 
-              <span className="mt-6 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-[#FBCFE8]">
-                Espace Vendeur
-              </span>
-
-              <h2 className="mt-3 text-2xl font-extrabold text-white">Je veux vendre</h2>
+              <h2 className="mt-6 text-2xl font-extrabold text-white">Je veux vendre</h2>
 
               <p className="mt-2.5 text-sm leading-relaxed text-white/85">
                 Proposez vos vêtements, chaussures, accessoires ou soins neufs. Suivez la validation
@@ -181,7 +167,7 @@ export function WelcomeView() {
         <div className="mt-8 flex justify-center animate-ftv-enter-delay-2">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-2 rounded-full border border-[#EDE9FE] bg-white/90 px-4 py-2 text-xs font-semibold text-[#6B6880] transition hover:border-[#7C3AED] hover:text-[#6D28D9]"
+            className="inline-flex items-center gap-2 rounded-full border border-ligne bg-blanc px-4 py-2 text-xs font-semibold text-texte-secondaire transition hover:border-violet-500 hover:text-violet-600"
           >
             <ShieldCheck className="h-4 w-4 text-[#7C3AED]" />
             <span>Vous êtes membre de l’équipe ? Accéder à l’espace Admin</span>

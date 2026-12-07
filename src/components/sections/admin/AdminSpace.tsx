@@ -5,7 +5,6 @@ import {
   Check,
   MessageSquarePlus,
   Percent,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import Image from 'next/image'
@@ -57,11 +56,7 @@ export function AdminSpace({
       {/* En-tête bureau Administrateur */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#F3EEFF] px-3.5 py-1 text-xs font-bold text-[#6D28D9]">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Administration Footoovine (vue ordinateur)</span>
-          </div>
-          <h1 className="mt-2.5 text-2xl font-extrabold text-[#2E1065] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold text-[#2E1065] sm:text-3xl">
             Validation, commandes et taux de commission
           </h1>
         </div>

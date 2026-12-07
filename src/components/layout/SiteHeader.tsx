@@ -34,7 +34,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#EDE9FE] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ligne bg-blanc">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Logo Footoovine -> retour Bienvenue */}
         <Link
@@ -179,7 +179,7 @@ export function SiteHeader() {
               >
                 <ShoppingCart className="h-4 w-4" />
                 <span className="hidden sm:inline">Panier</span>
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1 text-[11px] font-bold tabular-nums">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-600 px-1 text-[11px] font-bold text-white tabular-nums">
                   {cartItems.length}
                 </span>
               </button>

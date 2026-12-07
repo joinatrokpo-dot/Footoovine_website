@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Coins,
   FileText,
-  Package,
   Plus,
   Send,
   Truck,
@@ -87,25 +86,25 @@ export function SellerSpace({
         <div className="relative overflow-hidden rounded-[32px] bg-[#7C3AED] p-7 text-white shadow-[0_24px_48px_-20px_rgba(124,58,237,0.45)] lg:col-span-7 animate-ftv-enter">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-[#9461F5]/75"
+            className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-violet-400"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-10 right-12 h-24 w-24 rounded-full bg-[#EC4899]/65"
+            className="pointer-events-none absolute top-10 right-12 h-24 w-24 rounded-full bg-rose-400"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 left-10 h-36 w-36 rounded-full bg-[#F472B6]/60"
+            className="pointer-events-none absolute -bottom-12 left-10 h-36 w-36 rounded-full bg-rose-400"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-14 bottom-8 h-12 w-12 rounded-full bg-[#FBCFE8]/55"
+            className="pointer-events-none absolute right-14 bottom-8 h-12 w-12 rounded-full bg-rose-200"
           />
 
           <div className="relative z-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold">
-                <Coins className="h-3.5 w-3.5 text-[#FBCFE8]" />
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+                <Coins className="h-4 w-4 text-rose-200" />
                 <span>Mes revenus vendeur</span>
               </span>
               <span className="text-xs font-semibold text-[#FBCFE8]">
@@ -124,16 +123,16 @@ export function SellerSpace({
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl bg-white/12 p-3.5">
-                <p className="text-[11px] text-white/75">Articles soumis</p>
+              <div className="rounded-2xl bg-violet-700 p-3.5">
+                <p className="text-[11px] text-violet-100">Articles soumis</p>
                 <p className="mt-1 text-xl font-extrabold tabular-nums">{submissions.length}</p>
               </div>
-              <div className="rounded-2xl bg-white/12 p-3.5">
-                <p className="text-[11px] text-white/75">Ventes réalisées</p>
+              <div className="rounded-2xl bg-violet-700 p-3.5">
+                <p className="text-[11px] text-violet-100">Ventes réalisées</p>
                 <p className="mt-1 text-xl font-extrabold tabular-nums">{soldSubmissions.length}</p>
               </div>
-              <div className="rounded-2xl bg-white/12 p-3.5">
-                <p className="text-[11px] text-white/75">Taux appliqué</p>
+              <div className="rounded-2xl bg-violet-700 p-3.5">
+                <p className="text-[11px] text-violet-100">Taux appliqué</p>
                 <p className="mt-1 text-xl font-extrabold tabular-nums">
                   {100 - commissionRate} / {commissionRate}
                 </p>
@@ -145,11 +144,7 @@ export function SellerSpace({
         {/* Action principale : Proposer un article */}
         <div className="flex flex-col justify-between rounded-[32px] border border-[#EDE9FE] bg-white p-7 shadow-sm lg:col-span-5 animate-ftv-enter-delay-1">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#F3EEFF] px-3.5 py-1 text-xs font-bold text-[#6D28D9]">
-              <Package className="h-3.5 w-3.5" />
-              <span>Espace Vendeur</span>
-            </span>
-            <h1 className="mt-4 text-2xl font-extrabold text-[#2E1065]">
+            <h1 className="text-2xl font-extrabold text-[#2E1065]">
               Vendez vos articles simplement
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#6B6880]">
@@ -270,7 +265,7 @@ export function SellerSpace({
               />
             </div>
 
-            <div className="sm:col-span-2 rounded-2xl bg-[#F3EEFF]/70 p-3.5">
+            <div className="sm:col-span-2 rounded-2xl bg-violet-50 p-3.5">
               <p className="text-xs font-bold text-[#2E1065]">Calcul automatique Footoovine</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs tabular-nums">
                 <span className="text-[#6D28D9]">
@@ -368,7 +363,7 @@ export function SellerSpace({
                               ? 'bg-[#F3EEFF] text-[#6D28D9]'
                               : item.status === 'Refusé'
                                 ? 'bg-[#FDF2F8] text-[#6D28D9] ring-1 ring-[#FBCFE8]'
-                                : 'bg-[#F3EEFF]/60 text-[#6B6880]'
+                                : 'bg-alerte-fond text-alerte'
                         }`}
                       >
                         {item.status}
@@ -426,7 +421,7 @@ export function SellerSpace({
       {/* Rubrique dédiée « Politique de vente » dans la partie inférieure de l'espace Vendeur (Cahier des charges §10) */}
       <section
         id="politique-de-vente"
-        className="rounded-[32px] border border-[#EDE9FE] bg-[#F3EEFF]/45 p-6 sm:p-8"
+        className="rounded-[32px] border border-ligne bg-violet-50 p-6 sm:p-8"
       >
         <div className="flex items-center gap-2.5">
           <FileText className="h-5 w-5 text-[#7C3AED]" />

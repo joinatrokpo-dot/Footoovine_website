@@ -55,7 +55,7 @@ export function ArticleModal({
         </button>
 
         <div className="grid gap-7 md:grid-cols-12">
-          <div className="relative aspect-square overflow-hidden rounded-[24px] bg-[#F3EEFF]/50 md:col-span-6">
+          <div className="relative aspect-square overflow-hidden rounded-[24px] bg-violet-50 md:col-span-6">
             <Image
               src={article.image}
               alt={article.title}
@@ -91,7 +91,7 @@ export function ArticleModal({
 
               <p className="mt-5 text-sm leading-relaxed text-[#2E1065]">{article.description}</p>
 
-              <div className="mt-4 rounded-2xl bg-[#F3EEFF]/70 p-3.5 text-xs text-[#6D28D9]">
+              <div className="mt-4 rounded-2xl bg-violet-50 p-3.5 text-xs text-violet-600">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
                   <span>{article.detailsNote}</span>
@@ -147,7 +147,7 @@ export function ArticleModal({
               {reportOpen && (
                 <form
                   onSubmit={handleSubmitReport}
-                  className="rounded-2xl border border-[#FBCFE8] bg-[#FDF2F8]/60 p-3.5"
+                  className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5"
                 >
                   {reportSent ? (
                     <p className="text-xs font-semibold text-[#6D28D9]">
