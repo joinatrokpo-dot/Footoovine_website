@@ -1,9 +1,8 @@
 name: CI
 
+# Every push, on any branch (a PR from this repository is covered by its branch's push).
 on:
   push:
-    branches: [main]
-  pull_request:
 
 permissions:
   contents: read
