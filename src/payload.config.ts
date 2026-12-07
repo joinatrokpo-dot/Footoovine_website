@@ -9,6 +9,7 @@ import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Notifications } from './collections/Notifications'
+import { Orders } from './collections/Orders'
 import { Users } from './collections/Users'
 import { Settings } from './globals/Settings'
 
@@ -26,7 +27,7 @@ export default buildConfig({
     meta: { titleSuffix: ' — Footoovine CMS' },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-  collections: [Users, Categories, Media, Articles, Notifications],
+  collections: [Users, Categories, Media, Articles, Orders, Notifications],
   globals: [Settings],
   // Applies to uploads over HTTP (the trust boundary): photos are capped at 8 MB.
   upload: { limits: { fileSize: 8_000_000 }, abortOnLimit: true },

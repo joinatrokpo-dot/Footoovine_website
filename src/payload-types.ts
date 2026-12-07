@@ -71,6 +71,7 @@ export interface Config {
     categories: Category;
     media: Media;
     articles: Article;
+    orders: Order;
     notifications: Notification;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,6 +84,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -223,6 +225,40 @@ export interface Article {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  number?: string | null;
+  checkoutId: string;
+  buyer: number | User;
+  seller: number | User;
+  articles: (number | Article)[];
+  priceFcfa: number;
+  deliveryFeeFcfa: number;
+  commissionRate: number;
+  commissionFcfa: number;
+  sellerShareFcfa: number;
+  delivery: {
+    fullName: string;
+    phone: string;
+    address: string;
+    notes?: string | null;
+  };
+  status: 'Payée' | 'Remise au livreur' | 'Livrée' | 'Annulée';
+  paymentStatus: 'retenu' | 'reversé' | 'remboursé';
+  paymentReference?: string | null;
+  deliverySentAt?: string | null;
+  firstNoticeAt?: string | null;
+  lastReminderAt?: string | null;
+  buyerReturnChoice?: ('ok' | 'issue' | 'not_received') | null;
+  payoutStatus:
+    'En attente du retour' | 'Reversement déclenché' | 'Suspendu (réclamation)' | 'Suspendu (non-réception)';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications".
  */
 export interface Notification {
@@ -274,6 +310,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'articles';
         value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
       } | null)
     | ({
         relationTo: 'notifications';
@@ -402,6 +442,40 @@ export interface ArticlesSelect<T extends boolean = true> {
   adminFeedback?: T;
   sold?: T;
   publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  number?: T;
+  checkoutId?: T;
+  buyer?: T;
+  seller?: T;
+  articles?: T;
+  priceFcfa?: T;
+  deliveryFeeFcfa?: T;
+  commissionRate?: T;
+  commissionFcfa?: T;
+  sellerShareFcfa?: T;
+  delivery?:
+    | T
+    | {
+        fullName?: T;
+        phone?: T;
+        address?: T;
+        notes?: T;
+      };
+  status?: T;
+  paymentStatus?: T;
+  paymentReference?: T;
+  deliverySentAt?: T;
+  firstNoticeAt?: T;
+  lastReminderAt?: T;
+  buyerReturnChoice?: T;
+  payoutStatus?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,6 +1,7 @@
 import * as migration_20261207_132735_init from './20261207_132735_init';
 import * as migration_20261207_140501_categories_media_settings from './20261207_140501_categories_media_settings';
 import * as migration_20261207_144552_articles_notifications from './20261207_144552_articles_notifications';
+import * as migration_20261207_145104_orders from './20261207_145104_orders';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261207_144552_articles_notifications.up,
     down: migration_20261207_144552_articles_notifications.down,
-    name: '20261207_144552_articles_notifications'
+    name: '20261207_144552_articles_notifications',
+  },
+  {
+    up: migration_20261207_145104_orders.up,
+    down: migration_20261207_145104_orders.down,
+    name: '20261207_145104_orders'
   },
 ];
