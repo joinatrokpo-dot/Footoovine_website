@@ -12,7 +12,7 @@ const read: Access = ({ req: { user } }) => {
   return { or: [articlePhotos, { owner: { equals: user.id } }] }
 }
 
-const ownerOrAdmin: Access = ({ req: { user } }) => {
+const ownerOrAdmin: Access = ({ req: { user } }): boolean | Where => {
   if (!user) return false
   if (userHasPermission(user, 'reclamations')) return true
   // 'articles' admins moderate article photos only, never claim evidence.

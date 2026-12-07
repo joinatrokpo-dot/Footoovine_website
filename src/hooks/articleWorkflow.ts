@@ -1,0 +1,80 @@
+import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook } from 'payload'
+
+import { userHasPermission } from '@/access/isAdmin'
+import { notifyAdmins, notifyUser } from '@/lib/notify'
+import type { Article } from '@/payload-types'
+
+type Status = Article['status']
+
+// Fields only the team (or trusted server code, which runs without a user) may change.
+const STAFF_FIELDS = ['status', 'reviewStage', 'sold', 'seller', 'publishedAt', 'adminFeedback'] as const
+
+// Double review (CDC): initial check, then the seller sends the final listing, then the final check.
+const TRANSITIONS: Record<string, Status[]> = {
+  'En attente de validation/initiale': ['Accepté', 'Refusé'],
+  'En attente de validation/finale': ['Publié', 'Refusé'],
+}
+
+const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
+const same = (a: unknown, b: unknown) => (idOf(a) ?? null) === (idOf(b) ?? null)
+
+export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = ({ data, originalDoc, operation, req }) => {
+  if (operation === 'create') {
+    if (req.user) {
+      Object.assign(data, {
+        seller: req.user.id,
+        status: 'En attente de validation',
+        reviewStage: 'initiale',
+        sold: false,
+        publishedAt: null,
+        adminFeedback: null,
+      })
+    }
+    return data
+  }
+  if (!originalDoc) return data
+
+  const isStaff = !req.user || userHasPermission(req.user, 'articles')
+  if (!isStaff) {
+    const changed = STAFF_FIELDS.filter((f) => f in data && !same(data[f], originalDoc[f]))
+    if (changed.length) throw new APIError(`Modification non autorisée : ${changed.join(', ')}`, 403)
+    // Any edit of an accepted article by its seller is the final listing, sent for the second review.
+    if (originalDoc.status === 'Accepté') Object.assign(data, { status: 'En attente de validation', reviewStage: 'finale' })
+    return data
+  }
+
+  if (data.status && data.status !== originalDoc.status) {
+    const allowed = TRANSITIONS[`${originalDoc.status}/${originalDoc.reviewStage}`] ?? []
+    if (!allowed.includes(data.status)) throw new APIError('Transition non autorisée', 400)
+    if (data.status === 'Publié') data.publishedAt = new Date().toISOString()
+  }
+  return data
+}
+
+const SELLER_MESSAGES: Partial<Record<Status, string>> = {
+  Accepté: 'est accepté : envoyez maintenant l’annonce finale.',
+  Refusé: 'a été refusé.',
+  Publié: 'est publié dans le catalogue.',
+  'En attente de validation': 'est envoyé pour la validation finale.',
+}
+
+export const notifyArticleChange: CollectionAfterChangeHook<Article> = async ({ doc, previousDoc, operation, req }) => {
+  const statusChanged = operation === 'create' || doc.status !== previousDoc?.status
+  const link = `/compte/vendeur/articles/${doc.id}`
+  if (statusChanged && doc.status === 'En attente de validation') {
+    await notifyAdmins(req, 'articles', { kind: 'article', message: `Article à valider : « ${doc.title} »`, link })
+  }
+  if (operation !== 'update') return doc
+  const seller = idOf(doc.seller) as number
+  if (statusChanged) {
+    const text = SELLER_MESSAGES[doc.status]
+    if (text) await notifyUser(req, seller, { kind: 'article', message: `Votre article « ${doc.title} » ${text}`, link })
+  } else if (doc.adminFeedback && doc.adminFeedback !== previousDoc.adminFeedback) {
+    await notifyUser(req, seller, {
+      kind: 'article',
+      message: `Complément demandé pour « ${doc.title} » : ${doc.adminFeedback}`,
+      link,
+    })
+  }
+  return doc
+}

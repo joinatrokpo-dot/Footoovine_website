@@ -8,8 +8,13 @@ export async function getTestPayload(): Promise<Payload> {
   return getPayload({ config })
 }
 
-export async function resetCollections(payload: Payload, slugs: Parameters<Payload['delete']>[0]['collection'][]) {
-  for (const collection of slugs) {
+type Slug = Parameters<Payload['delete']>[0]['collection']
+
+// Collections that point to users/media are always emptied first, so the deletes never hit a foreign key.
+const DEPENDENTS: Slug[] = ['notifications', 'articles']
+
+export async function resetCollections(payload: Payload, slugs: Slug[]) {
+  for (const collection of new Set([...DEPENDENTS, ...slugs])) {
     await payload.delete({ collection, where: { id: { exists: true } }, overrideAccess: true })
   }
 }
