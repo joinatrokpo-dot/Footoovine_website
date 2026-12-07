@@ -1,0 +1,35 @@
+import { sql } from '@payloadcms/db-postgres'
+import type { Payload } from 'payload'
+
+import { userHasPermission } from '@/access/isAdmin'
+import { notifyUser } from '@/lib/notify'
+import { refund } from '@/lib/payment/simulated'
+import { withTransaction } from '@/lib/transaction'
+import type { User } from '@/payload-types'
+
+type Result = { ok: true } | { ok: false; error: string }
+
+const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
+
+// The article cannot be delivered: cancel the order and refund the buyer in full (price + delivery fee).
+export async function cancelUnavailableOrderAs(payload: Payload, user: User | null, orderId: number): Promise<Result> {
+  if (!userHasPermission(user, 'commandes')) return { ok: false, error: 'Action réservée à l’équipe.' }
+  const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, disableErrors: true })
+  if (!order) return { ok: false, error: 'Commande introuvable.' }
+
+  const total = order.priceFcfa + order.deliveryFeeFcfa
+  // Conditional update: only an order whose money is still held can be refunded, and only once.
+  const cancelled = await withTransaction(payload, async (req, db) => {
+    const res = await db.execute(sql`
+      UPDATE orders SET status = 'Annulée', payment_status = 'remboursé', updated_at = now()
+      WHERE id = ${order.id} AND payment_status = 'retenu' RETURNING id`)
+    if (res.rows.length !== 1) return false
+    // shortcut: simulated provider; with a real one, refund after commit (or idempotently keyed by order id).
+    await refund(order.id, total)
+    const message = `Commande ${order.number} annulée : article indisponible. L’acheteur est remboursé de ${total} FCFA.`
+    await notifyUser(req, idOf(order.buyer) as number, { kind: 'commande', message, order: order.id })
+    await notifyUser(req, idOf(order.seller) as number, { kind: 'commande', message, order: order.id })
+    return true
+  })
+  return cancelled ? { ok: true } : { ok: false, error: 'Le paiement de cette commande est déjà réglé.' }
+}

@@ -1,0 +1,70 @@
+import type { Payload } from 'payload'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { respondToDeliveryAs } from '@/lib/orders/buyerReturn'
+import { cancelUnavailableOrderAs } from '@/lib/orders/cancel'
+import { markDeliverySentAs } from '@/lib/orders/delivery'
+import { placeOrderAs } from '@/lib/orders/placeOrder'
+
+import { createArticle, publishArticle } from '../helpers/articles'
+import { getTestPayload, resetCollections } from '../helpers/payload'
+import { makeUsers } from '../helpers/users'
+
+let payload: Payload
+
+const delivery = { fullName: 'Awa Dossou', phone: '+229 97 00 00 00', address: 'Haie Vive, Cotonou' }
+
+// A paid 5 000 FCFA order (+ 1 000 delivery fee).
+async function paidOrder() {
+  const { member, adminWith } = await makeUsers(payload)
+  const admin = await adminWith('art@test.bj', ['articles'])
+  const gestion = await adminWith('cmd@test.bj', ['commandes'])
+  const vendeur = await member('v@test.bj')
+  const acheteur = await member('a@test.bj')
+  const article = await publishArticle(payload, await createArticle(payload, vendeur), vendeur, admin)
+  const res = await placeOrderAs(payload, acheteur, { articleIds: [String(article.id)], delivery })
+  if (!res.ok) throw new Error(res.error)
+  return { admin, gestion, vendeur, acheteur, orderId: Number(res.orders[0].id) }
+}
+
+const messages = async (userId: number) =>
+  (await payload.find({ collection: 'notifications', where: { recipient: { equals: userId } } })).docs.map(
+    (n) => n.message,
+  )
+
+describe('Article indisponible : annulation et remboursement', () => {
+  beforeEach(async () => {
+    payload ??= await getTestPayload()
+    await resetCollections(payload, ['media', 'users'])
+  })
+  afterAll(async () => payload?.destroy())
+
+  it('remboursement intégral de 6 000, acheteur et vendeur prévenus', async () => {
+    const { gestion, vendeur, acheteur, orderId } = await paidOrder()
+    expect(await cancelUnavailableOrderAs(payload, gestion, orderId)).toEqual({ ok: true })
+    expect(await payload.findByID({ collection: 'orders', id: orderId })).toMatchObject({
+      status: 'Annulée',
+      paymentStatus: 'remboursé',
+    })
+    for (const id of [acheteur.id, vendeur.id]) {
+      expect((await messages(id)).some((m) => m.includes('annulée') && m.includes('6000 FCFA'))).toBe(true)
+    }
+    expect((await cancelUnavailableOrderAs(payload, gestion, orderId)).ok).toBe(false)
+  })
+
+  it('membre ou admin sans la permission « commandes » refusé', async () => {
+    const { admin, vendeur, acheteur, orderId } = await paidOrder()
+    for (const user of [admin, vendeur, acheteur, null]) {
+      expect((await cancelUnavailableOrderAs(payload, user, orderId)).ok).toBe(false)
+    }
+    expect((await payload.findByID({ collection: 'orders', id: orderId })).paymentStatus).toBe('retenu')
+  })
+
+  it('après reversement → refusé', async () => {
+    const { gestion, vendeur, acheteur, orderId } = await paidOrder()
+    await markDeliverySentAs(payload, vendeur, orderId)
+    await respondToDeliveryAs(payload, acheteur, orderId, 'ok')
+    expect((await cancelUnavailableOrderAs(payload, gestion, orderId)).ok).toBe(false)
+    expect((await payload.findByID({ collection: 'orders', id: orderId })).paymentStatus).toBe('reversé')
+  })
+})
