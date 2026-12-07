@@ -72,6 +72,8 @@ export interface Config {
     media: Media;
     articles: Article;
     orders: Order;
+    claims: Claim;
+    payouts: Payout;
     notifications: Notification;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -86,6 +88,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    claims: ClaimsSelect<false> | ClaimsSelect<true>;
+    payouts: PayoutsSelect<false> | PayoutsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -269,6 +273,45 @@ export interface Order {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "claims".
+ */
+export interface Claim {
+  id: number;
+  order: number | Order;
+  buyer: number | User;
+  type: 'reclamation' | 'non_reception';
+  motif?:
+    | (
+        | 'Article endommagé'
+        | 'Défaut non signalé'
+        | "Article différent de l'annonce"
+        | 'Élément manquant ou incomplet'
+        | 'Autre'
+      )
+    | null;
+  description: string;
+  photos?: (number | Media)[] | null;
+  status: 'ouverte' | 'résolue_reversement' | 'résolue_remboursement';
+  adminNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payouts".
+ */
+export interface Payout {
+  id: number;
+  order: number | Order;
+  seller: number | User;
+  amountFcfa: number;
+  reference?: string | null;
+  trigger: 'acheteur' | 'automatique' | 'admin';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications".
  */
 export interface Notification {
@@ -426,6 +469,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'claims';
+        value: number | Claim;
+      } | null)
+    | ({
+        relationTo: 'payouts';
+        value: number | Payout;
       } | null)
     | ({
         relationTo: 'notifications';
@@ -588,6 +639,35 @@ export interface OrdersSelect<T extends boolean = true> {
   lastReminderAt?: T;
   buyerReturnChoice?: T;
   payoutStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "claims_select".
+ */
+export interface ClaimsSelect<T extends boolean = true> {
+  order?: T;
+  buyer?: T;
+  type?: T;
+  motif?: T;
+  description?: T;
+  photos?: T;
+  status?: T;
+  adminNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payouts_select".
+ */
+export interface PayoutsSelect<T extends boolean = true> {
+  order?: T;
+  seller?: T;
+  amountFcfa?: T;
+  reference?: T;
+  trigger?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,12 +1,14 @@
 import { createLocalReq, type Payload, type TaskConfig } from 'payload'
 
 import { notifyUser } from '@/lib/notify'
+import { releasePayout } from '@/lib/payouts'
 import { returnTimeline } from '@/lib/rules/returnTimeline'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
 const date = (v?: string | null) => (v ? new Date(v) : null)
 
-// Runs every 15 min: first "did you receive your parcel?" notice at +6 h, then at most one reminder per run.
+// Runs every 15 min: first "did you receive your parcel?" notice at +6 h, then at most one reminder per run,
+// automatic payout after 48 h without an answer (unless a claim or alert is open).
 // `now` is injectable so tests can move the clock.
 export async function processReturnTimers(payload: Payload, now = new Date()) {
   const req = await createLocalReq({}, payload)
@@ -17,7 +19,6 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
       and: [
         { status: { equals: 'Remise au livreur' } },
         { deliverySentAt: { exists: true } },
-        { buyerReturnChoice: { exists: false } },
         { payoutStatus: { equals: 'En attente du retour' } },
       ],
     },
@@ -27,6 +28,11 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
   })
 
   for (const order of docs) {
+    // Answered 'ok' but still unpaid (the payout after the answer failed): retry it.
+    if (order.buyerReturnChoice) {
+      if ((await releasePayout(payload, order.id, 'acheteur', now)) === 'released') stats.payouts++
+      continue
+    }
     const firstNoticeAt = date(order.firstNoticeAt)
     const t = returnTimeline(firstNoticeAt, new Date(order.deliverySentAt!), now, date(order.lastReminderAt))
     const buyer = idOf(order.buyer) as number
@@ -44,8 +50,10 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
       stats.notices++
       continue
     }
-    // Deadline passed with no answer: the payout decision (decidePayout → releasePayout) comes with task 7.
-    if (t.deadlinePassed) continue
+    if (t.deadlinePassed) {
+      if ((await releasePayout(payload, order.id, 'automatique', now)) === 'released') stats.payouts++
+      continue
+    }
     if (t.nextReminderAt && now >= t.nextReminderAt) {
       await notifyUser(req, buyer, {
         kind: 'rappel_retour',

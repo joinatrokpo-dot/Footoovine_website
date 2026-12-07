@@ -3,6 +3,7 @@ import * as migration_20261207_140501_categories_media_settings from './20261207
 import * as migration_20261207_144552_articles_notifications from './20261207_144552_articles_notifications';
 import * as migration_20261207_145104_orders from './20261207_145104_orders';
 import * as migration_20261207_152058_return_timers from './20261207_152058_return_timers';
+import * as migration_20261207_161405_claims_payouts from './20261207_161405_claims_payouts';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261207_152058_return_timers.up,
     down: migration_20261207_152058_return_timers.down,
-    name: '20261207_152058_return_timers'
+    name: '20261207_152058_return_timers',
+  },
+  {
+    up: migration_20261207_161405_claims_payouts.up,
+    down: migration_20261207_161405_claims_payouts.down,
+    name: '20261207_161405_claims_payouts'
   },
 ];
