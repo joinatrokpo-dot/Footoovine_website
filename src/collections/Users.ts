@@ -1,0 +1,79 @@
+import type { CollectionConfig } from 'payload'
+
+import { ADMIN_PERMISSIONS, isAdminField, userHasPermission, userIsAdmin } from '@/access/isAdmin'
+
+// One account per person: the same user buys and sells. Admins are users with the 'admin' role.
+export const Users: CollectionConfig = {
+  slug: 'users',
+  labels: { singular: 'Utilisateur', plural: 'Utilisateurs' },
+  auth: true,
+  admin: {
+    useAsTitle: 'email',
+    defaultColumns: ['email', 'firstName', 'lastName', 'roles'],
+  },
+  access: {
+    admin: ({ req }) => userIsAdmin(req.user),
+    create: () => true,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (userHasPermission(user, 'comptes')) return true
+      return { id: { equals: user.id } }
+    },
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (userHasPermission(user, 'comptes')) return true
+      return { id: { equals: user.id } }
+    },
+    delete: ({ req: { user } }) => userHasPermission(user, 'comptes'),
+  },
+  hooks: {
+    beforeChange: [
+      // The first account ever created (via /cms) becomes a full admin, otherwise nobody could manage the site.
+      async ({ data, operation, req }) => {
+        if (operation !== 'create') return data
+        const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+        if (totalDocs === 0) {
+          data.roles = ['membre', 'admin']
+          data.adminPermissions = ADMIN_PERMISSIONS.map((p) => p.value)
+        }
+        return data
+      },
+    ],
+  },
+  fields: [
+    { name: 'firstName', label: 'Prénom', type: 'text' },
+    { name: 'lastName', label: 'Nom', type: 'text' },
+    { name: 'phone', label: 'Téléphone', type: 'text' },
+    { name: 'city', label: 'Ville', type: 'text' },
+    {
+      name: 'sellerLabel',
+      label: 'Pseudonyme vendeur (public)',
+      type: 'text',
+      admin: { description: 'Affiché sur les annonces, ex. « Vendeuse Cotonou-01 ».' },
+    },
+    {
+      name: 'roles',
+      label: 'Rôles',
+      type: 'select',
+      hasMany: true,
+      required: true,
+      defaultValue: ['membre'],
+      saveToJWT: true,
+      options: [
+        { label: 'Membre', value: 'membre' },
+        { label: 'Administrateur', value: 'admin' },
+      ],
+      access: { create: isAdminField, update: isAdminField },
+    },
+    {
+      name: 'adminPermissions',
+      label: 'Permissions admin',
+      type: 'select',
+      hasMany: true,
+      saveToJWT: true,
+      options: [...ADMIN_PERMISSIONS],
+      admin: { condition: (data) => Boolean(data?.roles?.includes('admin')) },
+      access: { create: isAdminField, update: isAdminField },
+    },
+  ],
+}

@@ -19,7 +19,7 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['.next/', 'out/', 'build/', 'node_modules/'],
+    ignores: ['.next/', 'out/', 'build/', 'node_modules/', 'src/migrations/', 'src/payload-types.ts', 'src/app/(payload)/'],
   },
 ]
 

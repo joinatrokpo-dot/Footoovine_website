@@ -15,14 +15,14 @@ Chacun ne touche **que ses fichiers**. Le contrat entre nous, ce sont les types 
 Fichiers : `src/components/**`, `src/app/(frontend)/**` (pages et styles), `public/**`.
 1. Corriger les avertissements : parents `relative` pour les images `fill`, `loading="eager"` sur la première image, favicon et logo (dès que les fichiers `IMG_607753/607754.jpg` sont fournis).
 2. Mobile : remplacer la barre d'onglets qui défile par une navigation adaptée au téléphone.
-3. Découper la page unique en vraies routes : `/`, `/catalogue`, `/article/[id]`, `/panier`, `/compte/acheteur/...`, `/compte/vendeur/...` (avec la rubrique « Politique de vente »), `/contact`. L'onglet Admin disparaît du site public : l'admin passe par Payload (`/admin`).
+3. Découper la page unique en vraies routes : `/`, `/catalogue`, `/article/[id]`, `/panier`, `/compte/acheteur/...`, `/compte/vendeur/...` (avec la rubrique « Politique de vente »), `/contact`. L'espace admin reste sur `/admin` (conservé, il sera branché sur les fonctions admin de Claude et réservé aux comptes admin) ; l'interface technique de Payload est sur `/cms`.
 4. Catalogue : panneau de filtres conforme au cahier (catégorie, état Tout/Neuf/Seconde main, taille, prix min/max, bouton « Appliquer »), tri (prix ↑, prix ↓, plus récents), recherche « Rechercher un article… ».
 5. Pages de connexion et d'inscription (écrans seulement, branchées sur l'auth de Claude).
 6. Écrans de la cloche de notifications et du formulaire de réclamation (motifs, description, plusieurs photos).
 
 ## Claude — données, règles métier, sécurité, tests
 Fichiers : `package.json` (dépendances), `src/collections/**`, `src/globals/**`, `src/access/**`, `src/hooks/**`, `src/jobs/**`, `src/lib/` (hors composants), `src/app/(payload)/**`, `src/migrations/**`, `seed/**`, `tests/**`, `.github/workflows/**`.
-1. Installer Payload 3 (adaptateur Postgres) et faire tourner `/admin`.
+1. Installer Payload 3 (adaptateur Postgres), interface technique sur `/cms` ; `/admin` reste l'espace admin du site.
 2. Collections : Users (compte unique acheteur et vendeur, rôles admin avec permissions), Categories (modifiables par l'admin), Articles (statuts : en attente / accepté / refusé / publié, double validation, photos), Orders, Claims, Notifications, Payouts ; réglage global `commissionRate` (30 % par défaut).
 3. Règles d'accès : chacun ne lit et ne modifie que ses propres données ; commandes, coordonnées et montants réservés aux personnes autorisées.
 4. Règles métier : calcul commission/part vendeur (hors frais de livraison) ; « Livraison envoyée » → notification à +6 h, rappels toutes les 4 h, délai de 48 h ; les 3 réponses de l'acheteur → reversement immédiat, réclamation ou alerte (reversement suspendu) ; reversement automatique à 48 h s'il n'y a rien en attente ; article indisponible → annulation et remboursement.

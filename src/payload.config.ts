@@ -1,0 +1,34 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { fr } from '@payloadcms/translations/languages/fr'
+import path from 'path'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+import { fileURLToPath } from 'url'
+
+import { Users } from './collections/Users'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+if (!process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET manquant dans .env')
+if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL manquant dans .env')
+
+export default buildConfig({
+  // /admin is the site's own admin space; Payload's technical back-office lives on /cms.
+  routes: { admin: '/cms' },
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: path.resolve(dirname) },
+    meta: { titleSuffix: ' — Footoovine CMS' },
+  },
+  i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
+  collections: [Users],
+  secret: process.env.PAYLOAD_SECRET,
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URL },
+    // Schema changes go through migrations only: dev "push" would try to drop PostGIS's spatial_ref_sys table.
+    push: false,
+    migrationDir: path.resolve(dirname, 'migrations'),
+  }),
+  sharp,
+})
