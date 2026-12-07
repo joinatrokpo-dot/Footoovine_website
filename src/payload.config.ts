@@ -12,6 +12,7 @@ import { Notifications } from './collections/Notifications'
 import { Orders } from './collections/Orders'
 import { Users } from './collections/Users'
 import { Settings } from './globals/Settings'
+import { processReturnTimersTask } from './jobs/processReturnTimers'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -29,6 +30,12 @@ export default buildConfig({
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
   collections: [Users, Categories, Media, Articles, Orders, Notifications],
   globals: [Settings],
+  jobs: {
+    tasks: [processReturnTimersTask],
+    // Picks up (and schedules) queued jobs every minute; never during tests, which drive the clock themselves.
+    autoRun: [{ cron: '0 * * * * *', queue: 'default' }],
+    shouldAutoRun: () => !process.env.VITEST,
+  },
   // Applies to uploads over HTTP (the trust boundary): photos are capped at 8 MB.
   upload: { limits: { fileSize: 8_000_000 }, abortOnLimit: true },
   secret: process.env.PAYLOAD_SECRET,

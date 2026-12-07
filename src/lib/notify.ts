@@ -3,7 +3,7 @@ import type { PayloadRequest } from 'payload'
 import type { AdminPermission } from '@/access/isAdmin'
 import type { Notification } from '@/payload-types'
 
-type Notice = { kind: Notification['kind']; message: string; link?: string }
+type Notice = { kind: Notification['kind']; message: string; link?: string; order?: number }
 
 // Runs inside the caller's request so notifications commit or roll back with the change that caused them.
 export async function notifyUser(req: PayloadRequest, recipient: number, notice: Notice) {

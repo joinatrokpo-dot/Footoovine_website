@@ -30,11 +30,17 @@ export const Notifications: CollectionConfig = {
       options: [
         { label: 'Article', value: 'article' },
         { label: 'Commande', value: 'commande' },
+        { label: 'Retour du colis', value: 'retour_colis' },
+        { label: 'Rappel de retour', value: 'rappel_retour' },
+        { label: 'Réclamation', value: 'reclamation' },
+        { label: 'Alerte', value: 'alerte' },
+        { label: 'Reversement', value: 'reversement' },
       ],
       access: { update: () => false },
     },
     { name: 'message', type: 'text', required: true, access: { update: () => false } },
     { name: 'link', type: 'text', access: { update: () => false } },
+    { name: 'order', type: 'relationship', relationTo: 'orders', access: { update: () => false } },
     { name: 'readAt', label: 'Lue le', type: 'date' },
   ],
 }
