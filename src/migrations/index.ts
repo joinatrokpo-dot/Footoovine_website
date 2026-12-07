@@ -4,6 +4,7 @@ import * as migration_20261207_144552_articles_notifications from './20261207_14
 import * as migration_20261207_145104_orders from './20261207_145104_orders';
 import * as migration_20261207_152058_return_timers from './20261207_152058_return_timers';
 import * as migration_20261207_161405_claims_payouts from './20261207_161405_claims_payouts';
+import * as migration_20261207_215554_seller_reports from './20261207_215554_seller_reports';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261207_161405_claims_payouts.up,
     down: migration_20261207_161405_claims_payouts.down,
-    name: '20261207_161405_claims_payouts'
+    name: '20261207_161405_claims_payouts',
+  },
+  {
+    up: migration_20261207_215554_seller_reports.up,
+    down: migration_20261207_215554_seller_reports.down,
+    name: '20261207_215554_seller_reports'
   },
 ];

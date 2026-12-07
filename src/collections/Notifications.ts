@@ -35,6 +35,7 @@ export const Notifications: CollectionConfig = {
         { label: 'Réclamation', value: 'reclamation' },
         { label: 'Alerte', value: 'alerte' },
         { label: 'Reversement', value: 'reversement' },
+        { label: 'Signalement', value: 'signalement' },
       ],
       access: { update: () => false },
     },

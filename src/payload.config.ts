@@ -12,6 +12,7 @@ import { Media } from './collections/Media'
 import { Notifications } from './collections/Notifications'
 import { Orders } from './collections/Orders'
 import { Payouts } from './collections/Payouts'
+import { SellerReports } from './collections/SellerReports'
 import { Users } from './collections/Users'
 import { Settings } from './globals/Settings'
 import { processReturnTimersTask } from './jobs/processReturnTimers'
@@ -30,7 +31,7 @@ export default buildConfig({
     meta: { titleSuffix: ' — Footoovine CMS' },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, Notifications],
+  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications],
   globals: [Settings],
   jobs: {
     tasks: [processReturnTimersTask],

@@ -74,6 +74,7 @@ export interface Config {
     orders: Order;
     claims: Claim;
     payouts: Payout;
+    'seller-reports': SellerReport;
     notifications: Notification;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -90,6 +91,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     claims: ClaimsSelect<false> | ClaimsSelect<true>;
     payouts: PayoutsSelect<false> | PayoutsSelect<true>;
+    'seller-reports': SellerReportsSelect<false> | SellerReportsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -312,12 +314,35 @@ export interface Payout {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seller-reports".
+ */
+export interface SellerReport {
+  id: number;
+  article: number | Article;
+  seller: number | User;
+  reporter: number | User;
+  reason: string;
+  details?: string | null;
+  status: 'ouvert' | 'traité';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications".
  */
 export interface Notification {
   id: number;
   recipient: number | User;
-  kind: 'article' | 'commande' | 'retour_colis' | 'rappel_retour' | 'reclamation' | 'alerte' | 'reversement';
+  kind:
+    | 'article'
+    | 'commande'
+    | 'retour_colis'
+    | 'rappel_retour'
+    | 'reclamation'
+    | 'alerte'
+    | 'reversement'
+    | 'signalement';
   message: string;
   link?: string | null;
   order?: (number | null) | Order;
@@ -477,6 +502,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payouts';
         value: number | Payout;
+      } | null)
+    | ({
+        relationTo: 'seller-reports';
+        value: number | SellerReport;
       } | null)
     | ({
         relationTo: 'notifications';
@@ -668,6 +697,20 @@ export interface PayoutsSelect<T extends boolean = true> {
   amountFcfa?: T;
   reference?: T;
   trigger?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seller-reports_select".
+ */
+export interface SellerReportsSelect<T extends boolean = true> {
+  article?: T;
+  seller?: T;
+  reporter?: T;
+  reason?: T;
+  details?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
