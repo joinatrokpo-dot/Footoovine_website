@@ -70,6 +70,25 @@ describe('Users', () => {
     expect(await canAccess({ req: { user: { ...admin, collection: 'users' } } } as never)).toBe(true)
   })
 
+  it("un admin limité aux articles ne peut pas s'ajouter d'autres permissions", async () => {
+    const chef = await newUser('chef@test.bj')
+    const limite = await payload.update({
+      collection: 'users',
+      id: (await newUser('limite@test.bj')).id,
+      data: { roles: ['membre', 'admin'], adminPermissions: ['articles'] },
+      user: chef,
+      overrideAccess: false,
+    })
+    const updated = await payload.update({
+      collection: 'users',
+      id: limite.id,
+      data: { roles: ['membre', 'admin'], adminPermissions: ['articles', 'comptes', 'reglages'] },
+      user: limite,
+      overrideAccess: false,
+    })
+    expect(updated.adminPermissions).toEqual(['articles'])
+  })
+
   it("un membre ne peut pas supprimer un autre compte", async () => {
     await newUser('admin@test.bj')
     const a = await newUser('a@test.bj')

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { ADMIN_PERMISSIONS, isAdminField, userHasPermission, userIsAdmin } from '@/access/isAdmin'
+import { ADMIN_PERMISSIONS, canManageAccountsField, userHasPermission, userIsAdmin } from '@/access/isAdmin'
 
 // One account per person: the same user buys and sells. Admins are users with the 'admin' role.
 export const Users: CollectionConfig = {
@@ -63,7 +63,7 @@ export const Users: CollectionConfig = {
         { label: 'Membre', value: 'membre' },
         { label: 'Administrateur', value: 'admin' },
       ],
-      access: { create: isAdminField, update: isAdminField },
+      access: { create: canManageAccountsField, update: canManageAccountsField },
     },
     {
       name: 'adminPermissions',
@@ -73,7 +73,7 @@ export const Users: CollectionConfig = {
       saveToJWT: true,
       options: [...ADMIN_PERMISSIONS],
       admin: { condition: (data) => Boolean(data?.roles?.includes('admin')) },
-      access: { create: isAdminField, update: isAdminField },
+      access: { create: canManageAccountsField, update: canManageAccountsField },
     },
   ],
 }

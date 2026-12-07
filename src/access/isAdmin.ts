@@ -21,7 +21,8 @@ export const userHasPermission = (user: MaybeUser, permission: AdminPermission):
 
 export const isAdmin = ({ req }: { req: PayloadRequest }): boolean => userIsAdmin(req.user)
 
-export const isAdminField: FieldAccess = ({ req }) => userIsAdmin(req.user)
+// Roles and permissions are only writable by account managers, so a limited admin cannot widen their own rights.
+export const canManageAccountsField: FieldAccess = ({ req }) => userHasPermission(req.user, 'comptes')
 
 export const hasPermission =
   (permission: AdminPermission): Access =>
