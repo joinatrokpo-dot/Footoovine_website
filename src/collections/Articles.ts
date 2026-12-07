@@ -47,7 +47,6 @@ export const Articles: CollectionConfig = {
     { name: 'size', label: 'Taille', type: 'text' },
     { name: 'description', label: 'Description', type: 'textarea', required: true },
     { name: 'detailsNote', label: 'Note de vérification', type: 'textarea' },
-    // shortcut: a seller could attach another member's article photo; check photo ownership if that gets abused.
     {
       name: 'photos',
       label: 'Photos',
@@ -56,6 +55,8 @@ export const Articles: CollectionConfig = {
       hasMany: true,
       required: true,
       minRows: 1,
+      // Ownership is enforced in enforceArticleWorkflow; claim evidence is never an article photo.
+      filterOptions: { usage: { equals: 'article' } },
     },
     {
       name: 'seller',

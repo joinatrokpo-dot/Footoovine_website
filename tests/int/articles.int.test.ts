@@ -104,4 +104,13 @@ describe('Articles et double validation', () => {
     await publishArticle(payload, a, vendeur, admin)
     await expect(update(vendeur)).rejects.toThrow()
   })
+  it("un vendeur ne peut pas joindre la photo d'un autre membre", async () => {
+    const { member } = await makeUsers(payload)
+    const vendeur = await member('v@test.bj')
+    const autre = await member('autre@test.bj')
+    const photoAutre = (await createArticle(payload, autre)).photos[0]
+    await expect(
+      createArticle(payload, vendeur, { photos: [typeof photoAutre === 'object' ? photoAutre.id : photoAutre] }),
+    ).rejects.toThrow('Photo non autorisée')
+  })
 })

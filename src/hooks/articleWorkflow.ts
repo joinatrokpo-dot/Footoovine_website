@@ -1,4 +1,4 @@
-import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook } from 'payload'
+import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook, type PayloadRequest } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
@@ -18,7 +18,22 @@ const TRANSITIONS: Record<string, Status[]> = {
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
 const same = (a: unknown, b: unknown) => (idOf(a) ?? null) === (idOf(b) ?? null)
 
-export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = ({ data, originalDoc, operation, req }) => {
+// A member may only attach their own article photos (never someone else's, nor claim evidence).
+async function assertOwnPhotos(req: PayloadRequest, photos: unknown) {
+  const ids = Array.isArray(photos) ? [...new Set(photos.map(idOf))] : []
+  if (!req.user || ids.length === 0) return
+  const { totalDocs } = await req.payload.count({
+    collection: 'media',
+    where: { and: [{ id: { in: ids } }, { owner: { equals: req.user.id } }, { usage: { equals: 'article' } }] },
+    req,
+  })
+  if (totalDocs !== ids.length) throw new APIError('Photo non autorisée', 403)
+}
+
+export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async ({ data, originalDoc, operation, req }) => {
+  const isStaff = !req.user || userHasPermission(req.user, 'articles')
+  if (!isStaff && 'photos' in data) await assertOwnPhotos(req, data.photos)
+
   if (operation === 'create') {
     if (req.user) {
       Object.assign(data, {
@@ -34,7 +49,6 @@ export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = ({ da
   }
   if (!originalDoc) return data
 
-  const isStaff = !req.user || userHasPermission(req.user, 'articles')
   if (!isStaff) {
     const changed = STAFF_FIELDS.filter((f) => f in data && !same(data[f], originalDoc[f]))
     if (changed.length) throw new APIError(`Modification non autorisée : ${changed.join(', ')}`, 403)
