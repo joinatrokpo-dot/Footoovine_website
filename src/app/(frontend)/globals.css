@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Footoovine — Tokens de design (Design.md)
+   Répartition cible : ~70 % blanc, ~20 % violet, ~10 % rose.
+   Règle stricte : aucun bouton rose.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-white: #ffffff;
+  --color-black: #0f0a1e;
+
+  --color-violet-primary: #7c3aed;
+  --color-violet-hover: #6d28d9;
+  --color-violet-decor: #9461f5;
+  --color-violet-title: #2e1065;
+  --color-violet-soft: #f3eeff;
+
+  --color-rose-accent: #ec4899;
+  --color-rose-mid: #f472b6;
+  --color-rose-powder: #fbcfe8;
+  --color-rose-soft: #fdf2f8;
+
+  --color-ink-secondary: #6b6880;
+  --color-border-soft: #ede9fe;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #2e1065;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ftv-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ftv-float-soft {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+.animate-ftv-enter {
+  animation: ftv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ftv-enter-delay-1 {
+  animation: ftv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.animate-ftv-enter-delay-2 {
+  animation: ftv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.animate-ftv-float {
+  animation: ftv-float-soft 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ftv-enter,
+  .animate-ftv-enter-delay-1,
+  .animate-ftv-enter-delay-2,
+  .animate-ftv-float {
+    animation: none;
+  }
+}
