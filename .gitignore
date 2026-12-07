@@ -28,3 +28,6 @@ next-env.d.ts
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Uploaded photos (MEDIA_DIR)
+/media/

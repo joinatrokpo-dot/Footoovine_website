@@ -5,7 +5,10 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Categories } from './collections/Categories'
+import { Media } from './collections/Media'
 import { Users } from './collections/Users'
+import { Settings } from './globals/Settings'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -21,7 +24,10 @@ export default buildConfig({
     meta: { titleSuffix: ' — Footoovine CMS' },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-  collections: [Users],
+  collections: [Users, Categories, Media],
+  globals: [Settings],
+  // Applies to uploads over HTTP (the trust boundary): photos are capped at 8 MB.
+  upload: { limits: { fileSize: 8_000_000 }, abortOnLimit: true },
   secret: process.env.PAYLOAD_SECRET,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
