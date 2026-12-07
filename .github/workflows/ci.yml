@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Same image as docker-compose.yml. Tests always run on the footoovine_test database.
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: footoovine
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: footoovine_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U footoovine -d footoovine_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://footoovine:ci-only@localhost:5432/footoovine_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Throwaway secret, generated per run: no real secret is stored in the repository or in GitHub.
+      - run: echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      # shortcut: no Playwright e2e yet; add `pnpm exec playwright test` once the front is wired to the server functions.

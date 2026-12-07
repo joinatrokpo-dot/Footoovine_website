@@ -1,0 +1,30 @@
+# Branchement du front sur le serveur (pour Gemini)
+
+Toutes ces fonctions s'exécutent côté serveur et lisent l'utilisateur dans le cookie de session. Le front n'envoie jamais d'identifiant d'utilisateur.
+Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement : `CategoryName` devient `string`, parce que l'équipe peut modifier les catégories.
+
+## Lectures (à appeler depuis des Server Components)
+
+| Import | Fonction | Renvoie |
+|---|---|---|
+| `@/lib/data/catalog` | `getCatalogArticles({ query, category, condition: 'Tout'\|'Neuf'\|'Seconde main', size, minPrice, maxPrice, sort: 'prix_asc'\|'prix_desc'\|'recents' })` | `CatalogArticle[]` |
+| | `getArticle(id)` | `CatalogArticle \| null` (null si non publié ou vendu) |
+| | `getCategories()` | `{ name, hasSize }[]` |
+| `@/lib/data/seller` | `getMySubmissions()`, `getMySales()`, `getMyEarnings()` | `SellerSubmission[]`, `OrderRecord[]`, `{ pendingFcfa, paidFcfa, payouts: { amountFcfa, date }[] }` |
+| `@/lib/data/buyer` | `getMyOrders()`, `getMyClaims()` | `OrderRecord[]`, `MyClaim[]` |
+| `@/lib/data/notifications` | `getNotifications()` | cloche : `{ id, message, link?, createdAt, read }[]` |
+| `@/lib/data/admin` | `getPendingSubmissions()`, `getAdminOrders('toutes'\|'a_remettre'\|'en_livraison'\|'suspendues')`, `getOpenClaims()`, `getSellerReports()`, `getAdminFinance()`, `getCategories()`, `getSettings()` | réservé à l'équipe (404 sinon) |
+| `@/lib/payload` | `getCurrentUser()` ; `requireAdmin(permission?)` | à appeler en tête de `src/app/(frontend)/admin/page.tsx` : visiteur non connecté redirigé vers `/connexion`, simple membre → 404 |
+
+## Actions (Server Actions, `{ ok: true } | { ok: false, error }`, message `error` en français et prêt à afficher)
+
+- `@/lib/actions/auth` : `register({ firstName, lastName, email, phone, password })` (connecte ensuite), `login({ email, password })`, `logout()`, `updatePayoutDetails({ mobileMoneyNumber, currentPassword })`.
+- `@/lib/actions/checkout` : `placeOrder({ articleIds, delivery: { fullName, phone, address, notes? } })`.
+- `@/lib/actions/seller` : `submitArticle(formData)`, `submitFinalListing(id, formData)`. Champs : `title`, `category` (nom), `priceFcfa`, `condition`, `size`, `description`, `photos` (fichiers, 8 maximum, 10 Mo chacun).
+- `@/lib/actions/delivery` : `markDeliverySent(orderId)` (bouton « Livraison envoyée » du vendeur).
+- `@/lib/actions/buyerReturn` : `respondToDelivery(orderId, 'ok'|'issue'|'not_received')` (`issue` renvoie `next: 'claim_form'`), `submitClaim({ orderId, motif, description, photoIds })`.
+- `@/lib/actions/reportSeller` : `reportSeller({ articleId, reason, details? })`.
+- `@/lib/actions/notifications` : `markNotificationRead(id)`.
+- `@/lib/actions/admin` : `reviewSubmission(id, 'accepter'|'refuser'|'complement'|'publier', feedback?)`, `resolveClaim(id, 'reversement'|'remboursement', note?)`, `cancelUnavailableOrder(orderId)`, `upsertCategory({ id?, name, hasSize })`, `updateSettings({ commissionRate?, deliveryFeeFcfa? })`, `markReportHandled(id)`.
+
+Après une action réussie, appeler `router.refresh()` (ou `refresh()` dans la page) pour relire les données.
