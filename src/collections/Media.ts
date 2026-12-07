@@ -14,7 +14,9 @@ const read: Access = ({ req: { user } }) => {
 
 const ownerOrAdmin: Access = ({ req: { user } }) => {
   if (!user) return false
-  if (userHasPermission(user, 'articles') || userHasPermission(user, 'reclamations')) return true
+  if (userHasPermission(user, 'reclamations')) return true
+  // 'articles' admins moderate article photos only, never claim evidence.
+  if (userHasPermission(user, 'articles')) return { or: [articlePhotos, { owner: { equals: user.id } }] }
   return { owner: { equals: user.id } }
 }
 
