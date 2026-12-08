@@ -67,7 +67,6 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
 | `collections/Media.ts` | les photos sont lisibles par tout le monde, même avant la publication de l'article | avant la mise en production |
 | `lib/account.ts` | le mot de passe actuel est vérifié par une connexion (un échec compte comme une tentative ratée) | si Payload ajoute une fonction de vérification |
 | `lib/orders/delivery.ts` | « Livraison envoyée » : la vérification puis l'écriture ne sont pas atomiques (sans conséquence aujourd'hui) | si l'action déclenche un jour un paiement |
-| `.github/workflows/ci.yml` | pas encore de test de bout en bout | lot 3 |
 | Infrastructure | PostGIS est installé, mais rien ne l'utilise | à garder ou retirer à la mise en production |
 
 ## Décisions attendues de la propriétaire

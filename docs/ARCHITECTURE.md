@@ -66,7 +66,7 @@ M8 Administration : lit et pilote M2 à M9.  M9 Confiance : M2 + M1.  M10 Conten
 |---|---|---|---|
 | **1. Fondations serveur** | données, règles, droits, tests, seed, CI | M0 à M9 côté serveur | **terminé** |
 | **2. Branchement du front** | vraies routes, connexion et inscription, catalogue branché, espaces acheteur, vendeur et admin, cloche, réclamation | M1 à M10 côté front | à faire (Gemini) |
-| **3. Parcours de bout en bout** | test Playwright de l'achat complet, ajouté à la CI | M2, M4, M5 | après le lot 2 |
+| **3. Parcours de bout en bout** | tests Playwright : achat, livraison → « tout est bon » → reversement, non-réception → remboursement par l'admin ; dans la CI | M2, M4, M5, M6, M8 | **terminé** |
 | **4. Mise en production** | ~~`Dockerfile`~~ (fait : image standalone, migrations au démarrage, `scripts/backup.sh`), e-mails SMTP, sauvegardes programmées, domaine, `robots` | M0 | à faire |
 | **5. Paiement réel** | adaptateur du prestataire, fonds conservés, reversements différés, remboursements | M4, M6 | dépend du prestataire (§9) |
 | **6. Livraison** | coordination avec les prestataires béninois, instructions au vendeur | M5 | à définir avec la propriétaire (§8) |
