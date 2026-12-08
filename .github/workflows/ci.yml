@@ -45,4 +45,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      # shortcut: no Playwright e2e yet; add `pnpm exec playwright test` once the front is wired to the server functions.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

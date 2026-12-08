@@ -31,3 +31,10 @@ pnpm-debug.log*
 
 # Uploaded photos (MEDIA_DIR)
 /media/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Sauvegardes (scripts/backup.sh)
+/backups/
