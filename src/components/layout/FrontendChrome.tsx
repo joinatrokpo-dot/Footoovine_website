@@ -3,11 +3,13 @@
 import { CheckCircle2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { ArticleModal } from '@/components/sections/home/ArticleModal'
 import { CartDrawer } from '@/components/sections/home/CartDrawer'
-import { FootoovineProvider, useFootoovine } from '@/context/FootoovineContext'
+import { FootoovineProvider, type SessionUserSummary, useFootoovine } from '@/context/FootoovineContext'
+import type { BellNotification } from '@/lib/data/notifications'
 
 function FrontendChromeInner({ children }: { children: ReactNode }) {
   const {
@@ -16,12 +18,10 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
     favorites,
     toggleFavorite,
     addToCart,
-    reportSeller,
     cartOpen,
     setCartOpen,
     cartItems,
     removeFromCart,
-    confirmOrder,
     toastMessage,
   } = useFootoovine()
 
@@ -30,6 +30,7 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <MobileBottomNav />
 
       <ArticleModal
         article={selectedArticle}
@@ -37,7 +38,6 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
         onClose={() => setSelectedArticle(null)}
         onToggleFavorite={toggleFavorite}
         onAddToCart={addToCart}
-        onReportSeller={reportSeller}
       />
 
       <CartDrawer
@@ -45,14 +45,13 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
         items={cartItems}
         onClose={() => setCartOpen(false)}
         onRemoveItem={removeFromCart}
-        onConfirmOrder={confirmOrder}
       />
 
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-5 bottom-5 z-50 inline-flex items-center gap-2.5 rounded-2xl bg-[#2E1065] px-4 py-3 text-xs font-bold text-white shadow-xl animate-ftv-enter"
+          className="fixed right-5 bottom-20 z-50 inline-flex items-center gap-2.5 rounded-2xl bg-[#2E1065] px-4 py-3 text-xs font-bold text-white shadow-xl animate-ftv-enter md:bottom-5"
         >
           <CheckCircle2 className="h-4 w-4 text-[#F472B6]" />
           <span>{toastMessage}</span>
@@ -62,9 +61,26 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
   )
 }
 
-export function FrontendChrome({ children }: { children: ReactNode }) {
+export function FrontendChrome({
+  children,
+  initialUser,
+  initialCommissionRate,
+  initialDeliveryFeeFcfa,
+  initialNotifications,
+}: {
+  children: ReactNode
+  initialUser: SessionUserSummary | null
+  initialCommissionRate: number
+  initialDeliveryFeeFcfa: number
+  initialNotifications: BellNotification[]
+}) {
   return (
-    <FootoovineProvider>
+    <FootoovineProvider
+      initialUser={initialUser}
+      initialCommissionRate={initialCommissionRate}
+      initialDeliveryFeeFcfa={initialDeliveryFeeFcfa}
+      initialNotifications={initialNotifications}
+    >
       <FrontendChromeInner>{children}</FrontendChromeInner>
     </FootoovineProvider>
   )

@@ -1,0 +1,283 @@
+'use client'
+
+import { Lock, Mail, Phone, User } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+import { useFootoovine } from '@/context/FootoovineContext'
+import { login, register } from '@/lib/actions/auth'
+
+const safeNext = (next?: string) => (next && next.startsWith('/') && !next.startsWith('//') ? next : '/')
+
+export function LoginForm({ nextPath }: { nextPath?: string }) {
+  const router = useRouter()
+  const { showToast } = useFootoovine()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const target = safeNext(nextPath)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (submitting) return
+    setError(null)
+    setSubmitting(true)
+    const res = await login({ email, password })
+    setSubmitting(false)
+    if (!res.ok) {
+      setError(res.error)
+      return
+    }
+    showToast('Heureuse de te revoir !')
+    router.push(target)
+    router.refresh()
+  }
+
+  return (
+    <section className="relative overflow-hidden py-10 sm:py-16">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-[#F3EEFF]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-8 bottom-8 h-36 w-36 rounded-full bg-[#FBCFE8]" />
+
+      <div className="relative z-10 mx-auto max-w-md px-4">
+        <div className="rounded-[32px] border border-[#E9E2F7] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] sm:p-9 animate-ftv-enter">
+          <p className="ftv-legende text-[#6D28D9]">Compte unique</p>
+          <h1 className="mt-2 ftv-titre-1 text-[#2E1065]">Connexion</h1>
+          <p className="mt-1.5 text-sm text-[#6B6880]">
+            Un seul compte pour acheter et vendre sur Footoovine.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-xs font-bold text-[#2E1065]">
+                Adresse e-mail
+              </label>
+              <div className="relative mt-1.5">
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="toi@exemple.com"
+                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="login-password" className="block text-xs font-bold text-[#2E1065]">
+                Mot de passe
+              </label>
+              <div className="relative mt-1.5">
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <input
+                  id="login-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-12 w-full rounded-full bg-[#7C3AED] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+            >
+              {submitting ? 'Connexion…' : 'Se connecter'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-[#6B6880]">
+            Pas encore de compte ?{' '}
+            <Link
+              href={nextPath ? `/inscription?next=${encodeURIComponent(target)}` : '/inscription'}
+              className="font-bold text-[#6D28D9] hover:underline"
+            >
+              Créer un compte
+            </Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function RegisterForm({ nextPath }: { nextPath?: string }) {
+  const router = useRouter()
+  const { showToast } = useFootoovine()
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const target = safeNext(nextPath)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (submitting) return
+    setError(null)
+    setSubmitting(true)
+    const res = await register({ firstName, lastName, email, phone, password })
+    setSubmitting(false)
+    if (!res.ok) {
+      setError(res.error)
+      return
+    }
+    showToast('Bienvenue sur Footoovine !')
+    router.push(target)
+    router.refresh()
+  }
+
+  return (
+    <section className="relative overflow-hidden py-10 sm:py-14">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#F3EEFF]" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-8 left-8 h-36 w-36 rounded-full bg-[#FBCFE8]" />
+
+      <div className="relative z-10 mx-auto max-w-md px-4">
+        <div className="rounded-[32px] border border-[#E9E2F7] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] sm:p-9 animate-ftv-enter">
+          <p className="ftv-legende text-[#6D28D9]">Compte unique</p>
+          <h1 className="mt-2 ftv-titre-1 text-[#2E1065]">Créer mon compte</h1>
+          <p className="mt-1.5 text-sm text-[#6B6880]">
+            Rejoins Footoovine pour chiner et vider ton dressing en toute confiance.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reg-firstname" className="block text-xs font-bold text-[#2E1065]">
+                  Prénom
+                </label>
+                <div className="relative mt-1.5">
+                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                  <input
+                    id="reg-firstname"
+                    type="text"
+                    required
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Awa"
+                    className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-3 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="reg-lastname" className="block text-xs font-bold text-[#2E1065]">
+                  Nom
+                </label>
+                <input
+                  id="reg-lastname"
+                  type="text"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Dossou"
+                  className="mt-1.5 h-12 w-full rounded-2xl border border-[#E9E2F7] px-3.5 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className="block text-xs font-bold text-[#2E1065]">
+                Adresse e-mail
+              </label>
+              <div className="relative mt-1.5">
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <input
+                  id="reg-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="awa@exemple.com"
+                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-phone" className="block text-xs font-bold text-[#2E1065]">
+                Téléphone
+              </label>
+              <div className="relative mt-1.5">
+                <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+229 97 00 00 00"
+                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-password" className="block text-xs font-bold text-[#2E1065]">
+                Mot de passe (8 caractères minimum)
+              </label>
+              <div className="relative mt-1.5">
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <input
+                  id="reg-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-12 w-full rounded-full bg-[#7C3AED] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+            >
+              {submitting ? 'Création…' : 'Créer mon compte'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-[#6B6880]">
+            Déjà inscrite ?{' '}
+            <Link
+              href={nextPath ? `/connexion?next=${encodeURIComponent(target)}` : '/connexion'}
+              className="font-bold text-[#6D28D9] hover:underline"
+            >
+              Se connecter
+            </Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}

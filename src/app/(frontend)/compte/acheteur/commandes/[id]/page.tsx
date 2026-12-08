@@ -1,0 +1,24 @@
+import { redirect } from 'next/navigation'
+
+import { OrderTrackingPanel } from '@/components/sections/home/OrderTrackingPanel'
+import { getMyClaimsAs, getMyOrdersAs } from '@/lib/data/buyer'
+import { getSession } from '@/lib/payload'
+
+export const dynamic = 'force-dynamic'
+
+export default async function BuyerOrderDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+  const { payload, user } = await getSession()
+  if (!user) redirect(`/connexion?next=/compte/acheteur/commandes/${id}`)
+
+  const [orders, claims] = await Promise.all([
+    getMyOrdersAs(payload, user),
+    getMyClaimsAs(payload, user),
+  ])
+
+  return <OrderTrackingPanel orders={orders} claims={claims} highlightedOrderId={id} />
+}

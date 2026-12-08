@@ -2,140 +2,168 @@
 
 import { ArrowUpDown, Heart, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import Image from 'next/image'
-import { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useMemo, useState, useTransition } from 'react'
 
-import {
-  CATEGORIES,
-  formatFcfa,
-  type ArticleCondition,
-  type CatalogArticle,
-  type CategoryName,
-} from '@/lib/prototype-data'
+import { useFootoovine } from '@/context/FootoovineContext'
+import { formatFcfa, type ArticleCondition, type CatalogArticle } from '@/lib/prototype-data'
 
-export type SortOption = 'recent' | 'price-asc' | 'price-desc'
+export type SortOption = 'recents' | 'prix_asc' | 'prix_desc'
 
-export interface CatalogFilters {
-  category: CategoryName | 'Toutes'
+export interface CatalogFilterState {
+  query: string
+  category: string
   condition: ArticleCondition | 'Tout'
   size: string
   minPrice: string
   maxPrice: string
   sort: SortOption
+  favoritesOnly: boolean
 }
 
 interface CatalogSectionProps {
   articles: CatalogArticle[]
-  searchQuery: string
-  onSearchChange: (value: string) => void
-  filters: CatalogFilters
-  onApplyFilters: (nextFilters: CatalogFilters) => void
-  onResetFilters: () => void
-  favorites: string[]
-  favoritesOnly: boolean
-  onToggleFavoritesOnly: () => void
-  onToggleFavorite: (articleId: string) => void
-  onAddToCart: (article: CatalogArticle) => void
-  onSelectArticle: (article: CatalogArticle) => void
+  categories: { name: string; hasSize: boolean }[]
+  initialFilters: CatalogFilterState
 }
 
-const AVAILABLE_SIZES = ['Toutes', 'S', 'M', 'M (38)', '39']
+const STANDARD_SIZES = ['Toutes', 'XS', 'S', 'M', 'M (38)', 'L', 'XL', '36', '38', '39', '40', '42', 'Unique']
 
 export function CatalogSection({
   articles,
-  searchQuery,
-  onSearchChange,
-  filters,
-  onApplyFilters,
-  onResetFilters,
-  favorites,
-  favoritesOnly,
-  onToggleFavoritesOnly,
-  onToggleFavorite,
-  onAddToCart,
-  onSelectArticle,
+  categories,
+  initialFilters,
 }: CatalogSectionProps) {
-  const [filterPanelOpen, setFilterPanelOpen] = useState(false)
-  const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters)
+  const router = useRouter()
+  const { favorites, toggleFavorite, addToCart } = useFootoovine()
+  const [isPending, startTransition] = useTransition()
 
-  const handleOpenFilters = () => {
-    setDraftFilters(filters)
-    setFilterPanelOpen((prev) => !prev)
+  const applied = initialFilters
+  const [searchQuery, setSearchQuery] = useState(initialFilters.query)
+  const [draft, setDraft] = useState<CatalogFilterState>(initialFilters)
+  const [filterPanelOpen, setFilterPanelOpen] = useState(false)
+
+  const sizeOptions = useMemo(() => {
+    const set = new Set(STANDARD_SIZES)
+    for (const a of articles) {
+      if (a.size) set.add(a.size)
+    }
+    return Array.from(set)
+  }, [articles])
+
+  const navigateWith = (next: CatalogFilterState) => {
+    const params = new URLSearchParams()
+    if (next.query.trim()) params.set('q', next.query.trim())
+    if (next.category && next.category !== 'Toutes') params.set('categorie', next.category)
+    if (next.condition !== 'Tout') params.set('etat', next.condition)
+    if (next.size && next.size !== 'Toutes') params.set('taille', next.size)
+    if (next.minPrice.trim()) params.set('min', next.minPrice.trim())
+    if (next.maxPrice.trim()) params.set('max', next.maxPrice.trim())
+    if (next.sort !== 'recents') params.set('tri', next.sort)
+    if (next.favoritesOnly) params.set('favoris', '1')
+    const qs = params.toString()
+    startTransition(() => {
+      router.push(qs ? `/catalogue?${qs}` : '/catalogue', { scroll: false })
+    })
   }
 
-  const handleCategoryQuickClick = (cat: CategoryName | 'Toutes') => {
-    const updated = { ...filters, category: cat }
-    setDraftFilters(updated)
-    onApplyFilters(updated)
+  const visibleArticles = useMemo(() => {
+    if (!applied.favoritesOnly) return articles
+    return articles.filter((a) => favorites.includes(a.id))
+  }, [applied.favoritesOnly, articles, favorites])
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    navigateWith({ ...applied, query: searchQuery })
+  }
+
+  const handleCategoryQuickClick = (cat: string) => {
+    const next = { ...applied, category: cat, favoritesOnly: false }
+    setDraft(next)
+    navigateWith(next)
   }
 
   const handleSortChange = (sort: SortOption) => {
-    const updated = { ...filters, sort }
-    setDraftFilters(updated)
-    onApplyFilters(updated)
+    const next = { ...applied, sort }
+    setDraft(next)
+    navigateWith(next)
   }
 
   const handleApplyClick = () => {
-    onApplyFilters(draftFilters)
+    navigateWith({ ...draft, query: searchQuery })
     setFilterPanelOpen(false)
   }
 
   const handleResetClick = () => {
-    const base: CatalogFilters = {
+    const reset: CatalogFilterState = {
+      query: '',
       category: 'Toutes',
       condition: 'Tout',
       size: 'Toutes',
       minPrice: '',
       maxPrice: '',
-      sort: 'recent',
+      sort: 'recents',
+      favoritesOnly: false,
     }
-    setDraftFilters(base)
-    onResetFilters()
+    setSearchQuery('')
+    setDraft(reset)
+    setFilterPanelOpen(false)
+    navigateWith(reset)
   }
 
   const activeFilterCount =
-    (filters.category !== 'Toutes' ? 1 : 0) +
-    (filters.condition !== 'Tout' ? 1 : 0) +
-    (filters.size !== 'Toutes' ? 1 : 0) +
-    (filters.minPrice !== '' ? 1 : 0) +
-    (filters.maxPrice !== '' ? 1 : 0)
+    (applied.category !== 'Toutes' ? 1 : 0) +
+    (applied.condition !== 'Tout' ? 1 : 0) +
+    (applied.size !== 'Toutes' ? 1 : 0) +
+    (applied.minPrice !== '' ? 1 : 0) +
+    (applied.maxPrice !== '' ? 1 : 0)
 
   return (
     <section id="catalogue" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* En-tête catalogue + barre de recherche + bouton Filtres */}
+      {/* En-tête catalogue + barre de recherche + bouton Filtres + tri */}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#2E1065] sm:text-3xl">
-            {favoritesOnly ? 'Mes articles favoris' : 'Catalogue du moment'}
+          <h2 className="ftv-titre-1 text-[#2E1065]">
+            {applied.favoritesOnly ? 'Mes coups de cœur' : 'Nouveautés près de chez toi'}
           </h2>
           <p className="mt-1 text-sm text-[#6B6880]">
-            {articles.length} {articles.length > 1 ? 'articles disponibles' : 'article disponible'} ·
-            Prix affichés en FCFA
+            {visibleArticles.length}{' '}
+            {visibleArticles.length > 1 ? 'articles disponibles' : 'article disponible'} · Prix en
+            FCFA
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Barre de recherche */}
-          <div className="relative min-w-[240px] flex-1 sm:w-80 sm:flex-none">
+          <form onSubmit={handleSearchSubmit} className="relative min-w-[240px] flex-1 sm:w-80 sm:flex-none">
             <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value
+                setSearchQuery(val)
+                if (val === '' && applied.query !== '') {
+                  navigateWith({ ...applied, query: '' })
+                }
+              }}
               placeholder="Rechercher un article…"
               aria-label="Rechercher un article"
-              className="h-12 w-full rounded-2xl border border-[#EDE9FE] bg-white pr-4 pl-11 text-sm text-[#2E1065] placeholder:text-[#6B6880] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#F3EEFF]"
+              className="h-12 w-full rounded-full border border-[#E9E2F7] bg-[#F3EEFF]/55 pr-4 pl-11 text-sm text-[#2E1065] placeholder:text-[#6B6880] focus:border-[#7C3AED] focus:bg-white focus:outline-none"
             />
-          </div>
+          </form>
 
-          {/* Bouton panneau de filtres à la demande */}
           <button
             type="button"
-            onClick={handleOpenFilters}
+            onClick={() => {
+              setDraft(applied)
+              setFilterPanelOpen((prev) => !prev)
+            }}
             aria-expanded={filterPanelOpen}
-            className={`inline-flex h-12 items-center gap-2 rounded-2xl border px-4 text-sm font-semibold transition cursor-pointer ${
+            className={`inline-flex h-12 items-center gap-2 rounded-full border px-5 text-sm font-bold transition cursor-pointer ${
               filterPanelOpen || activeFilterCount > 0
                 ? 'border-[#7C3AED] bg-[#F3EEFF] text-[#6D28D9]'
-                : 'border-[#EDE9FE] bg-white text-[#2E1065] hover:border-[#7C3AED]'
+                : 'border-[#E9E2F7] bg-white text-[#2E1065] hover:border-[#7C3AED]'
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -147,112 +175,107 @@ export function CatalogSection({
             )}
           </button>
 
-          {/* Tri rapide */}
           <div className="relative inline-flex items-center">
-            <ArrowUpDown className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6D28D9]" />
+            <ArrowUpDown className="pointer-events-none absolute left-4 h-4 w-4 text-[#6D28D9]" />
             <select
               aria-label="Trier les articles"
-              value={filters.sort}
+              value={applied.sort}
               onChange={(e) => handleSortChange(e.target.value as SortOption)}
-              className="h-12 appearance-none rounded-2xl border border-[#EDE9FE] bg-white pr-9 pl-10 text-sm font-semibold text-[#2E1065] focus:border-[#7C3AED] focus:outline-none cursor-pointer"
+              className="h-12 appearance-none rounded-full border border-[#E9E2F7] bg-white pr-9 pl-10 text-sm font-bold text-[#2E1065] focus:border-[#7C3AED] focus:outline-none cursor-pointer"
             >
-              <option value="recent">Plus récents</option>
-              <option value="price-asc">Prix croissant</option>
-              <option value="price-desc">Prix décroissant</option>
+              <option value="recents">Plus récents</option>
+              <option value="prix_asc">Prix croissant</option>
+              <option value="prix_desc">Prix décroissant</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Accès rapide aux catégories */}
+      {/* Accès rapide aux catégories (Charte p. 10 : puce active violet-900, inactives violet-50) */}
       <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1">
         <button
           type="button"
           onClick={() => handleCategoryQuickClick('Toutes')}
           className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer ${
-            filters.category === 'Toutes' && !favoritesOnly
-              ? 'bg-[#7C3AED] text-white'
+            applied.category === 'Toutes' && !applied.favoritesOnly
+              ? 'bg-[#2E1065] text-white'
               : 'bg-[#F3EEFF] text-[#6D28D9] hover:bg-[#EDE9FE]'
           }`}
         >
-          Toutes les catégories
+          Tout
         </button>
-        {CATEGORIES.map((category) => (
+        {categories.map((cat) => (
           <button
-            key={category}
+            key={cat.name}
             type="button"
-            onClick={() => handleCategoryQuickClick(category)}
+            onClick={() => handleCategoryQuickClick(cat.name)}
             className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer ${
-              filters.category === category
-                ? 'bg-[#7C3AED] text-white'
-                : 'border border-[#EDE9FE] bg-white text-[#6B6880] hover:border-[#7C3AED] hover:text-[#6D28D9]'
+              applied.category === cat.name
+                ? 'bg-[#2E1065] text-white'
+                : 'bg-[#F3EEFF] text-[#6D28D9] hover:bg-[#EDE9FE]'
             }`}
           >
-            {category}
+            {cat.name}
           </button>
         ))}
-        {favoritesOnly && (
+        {applied.favoritesOnly && (
           <button
             type="button"
-            onClick={onToggleFavoritesOnly}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FDF2F8] px-4 py-2 text-xs font-bold text-[#6D28D9] cursor-pointer"
+            onClick={() => navigateWith({ ...applied, favoritesOnly: false })}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FDF2F8] px-4 py-2 text-xs font-bold text-[#BE185D] ring-1 ring-[#FBCFE8] cursor-pointer"
           >
             <span>Favoris uniquement</span>
-            <X className="h-3.5 w-3.5 text-[#EC4899]" />
+            <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      {/* Panneau de filtres dépliable à la demande */}
+      {/* Panneau de filtres dépliable à la demande (CDC §4) */}
       {filterPanelOpen && (
-        <div className="mt-5 rounded-[28px] border border-[#EDE9FE] bg-white p-6 shadow-sm animate-ftv-enter">
-          <div className="flex items-center justify-between gap-4 border-b border-[#EDE9FE] pb-4">
-            <h3 className="text-base font-bold text-[#2E1065]">Affiner la recherche</h3>
+        <div className="mt-5 rounded-[24px] border border-[#E9E2F7] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] animate-ftv-enter">
+          <div className="flex items-center justify-between gap-4 border-b border-[#E9E2F7] pb-4">
+            <h3 className="ftv-titre-3 text-[#2E1065]">Affiner la recherche</h3>
             <button
               type="button"
               onClick={() => setFilterPanelOpen(false)}
               aria-label="Fermer le panneau de filtres"
-              className="rounded-xl p-1.5 text-[#6B6880] hover:bg-[#F3EEFF] hover:text-[#6D28D9] cursor-pointer"
+              className="rounded-full p-1.5 text-[#6B6880] hover:bg-[#F3EEFF] hover:text-[#6D28D9] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {/* Catégorie */}
             <div>
-              <label className="block text-xs font-bold text-[#2E1065]">Catégorie</label>
+              <label htmlFor="filter-category" className="block text-xs font-bold text-[#2E1065]">
+                Catégorie
+              </label>
               <select
-                value={draftFilters.category}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({
-                    ...prev,
-                    category: e.target.value as CategoryName | 'Toutes',
-                  }))
-                }
-                className="mt-2 h-11 w-full rounded-xl border border-[#EDE9FE] bg-white px-3 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                id="filter-category"
+                value={draft.category}
+                onChange={(e) => setDraft((prev) => ({ ...prev, category: e.target.value }))}
+                className="mt-2 h-11 w-full rounded-2xl border border-[#E9E2F7] bg-white px-3 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
               >
                 <option value="Toutes">Toutes</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
+                {categories.map((cat) => (
+                  <option key={cat.name} value={cat.name}>
+                    {cat.name}
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* État : Tout, Neuf, Seconde main */}
             <div>
-              <label className="block text-xs font-bold text-[#2E1065]">État</label>
+              <span className="block text-xs font-bold text-[#2E1065]">État</span>
               <div className="mt-2 flex gap-1.5">
                 {(['Tout', 'Neuf', 'Seconde main'] as const).map((cond) => (
                   <button
                     key={cond}
                     type="button"
-                    onClick={() => setDraftFilters((prev) => ({ ...prev, condition: cond }))}
-                    className={`flex-1 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition cursor-pointer ${
-                      draftFilters.condition === cond
-                        ? 'bg-[#7C3AED] text-white'
+                    onClick={() => setDraft((prev) => ({ ...prev, condition: cond }))}
+                    className={`flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
+                      draft.condition === cond
+                        ? 'bg-[#2E1065] text-white'
                         : 'bg-[#F3EEFF] text-[#6D28D9] hover:bg-[#EDE9FE]'
                     }`}
                   >
@@ -262,17 +285,17 @@ export function CatalogSection({
               </div>
             </div>
 
-            {/* Taille */}
             <div>
-              <label className="block text-xs font-bold text-[#2E1065]">Taille</label>
+              <label htmlFor="filter-size" className="block text-xs font-bold text-[#2E1065]">
+                Taille
+              </label>
               <select
-                value={draftFilters.size}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, size: e.target.value }))
-                }
-                className="mt-2 h-11 w-full rounded-xl border border-[#EDE9FE] bg-white px-3 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                id="filter-size"
+                value={draft.size}
+                onChange={(e) => setDraft((prev) => ({ ...prev, size: e.target.value }))}
+                className="mt-2 h-11 w-full rounded-2xl border border-[#E9E2F7] bg-white px-3 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
               >
-                {AVAILABLE_SIZES.map((sz) => (
+                {sizeOptions.map((sz) => (
                   <option key={sz} value={sz}>
                     {sz}
                   </option>
@@ -280,51 +303,51 @@ export function CatalogSection({
               </select>
             </div>
 
-            {/* Prix min */}
             <div>
-              <label className="block text-xs font-bold text-[#2E1065]">Prix minimum (FCFA)</label>
+              <label htmlFor="filter-min-price" className="block text-xs font-bold text-[#2E1065]">
+                Prix minimum (FCFA)
+              </label>
               <input
+                id="filter-min-price"
                 type="number"
                 min={0}
                 step={500}
-                value={draftFilters.minPrice}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, minPrice: e.target.value }))
-                }
+                value={draft.minPrice}
+                onChange={(e) => setDraft((prev) => ({ ...prev, minPrice: e.target.value }))}
                 placeholder="Ex. 2000"
-                className="mt-2 h-11 w-full rounded-xl border border-[#EDE9FE] bg-white px-3 text-sm text-[#2E1065] tabular-nums focus:border-[#7C3AED] focus:outline-none"
+                className="mt-2 h-11 w-full rounded-2xl border border-[#E9E2F7] bg-white px-3 text-sm text-[#2E1065] tabular-nums focus:border-[#7C3AED] focus:outline-none"
               />
             </div>
 
-            {/* Prix max */}
             <div>
-              <label className="block text-xs font-bold text-[#2E1065]">Prix maximum (FCFA)</label>
+              <label htmlFor="filter-max-price" className="block text-xs font-bold text-[#2E1065]">
+                Prix maximum (FCFA)
+              </label>
               <input
+                id="filter-max-price"
                 type="number"
                 min={0}
                 step={500}
-                value={draftFilters.maxPrice}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, maxPrice: e.target.value }))
-                }
+                value={draft.maxPrice}
+                onChange={(e) => setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))}
                 placeholder="Ex. 10000"
-                className="mt-2 h-11 w-full rounded-xl border border-[#EDE9FE] bg-white px-3 text-sm text-[#2E1065] tabular-nums focus:border-[#7C3AED] focus:outline-none"
+                className="mt-2 h-11 w-full rounded-2xl border border-[#E9E2F7] bg-white px-3 text-sm text-[#2E1065] tabular-nums focus:border-[#7C3AED] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#EDE9FE] pt-4">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#E9E2F7] pt-4">
             <button
               type="button"
               onClick={handleResetClick}
-              className="rounded-2xl border border-[#EDE9FE] bg-white px-5 py-2.5 text-sm font-semibold text-[#6B6880] hover:border-[#7C3AED] hover:text-[#6D28D9] cursor-pointer"
+              className="h-12 rounded-full border border-[#7C3AED] bg-white px-6 text-sm font-bold text-[#6D28D9] transition hover:bg-[#F3EEFF] cursor-pointer"
             >
               Réinitialiser
             </button>
             <button
               type="button"
               onClick={handleApplyClick}
-              className="rounded-2xl bg-[#7C3AED] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#6D28D9] cursor-pointer"
+              className="h-12 rounded-full bg-[#7C3AED] px-7 text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition hover:bg-[#6D28D9] cursor-pointer"
             >
               Appliquer
             </button>
@@ -332,68 +355,69 @@ export function CatalogSection({
         </div>
       )}
 
-      {/* Grille des fiches articles */}
-      {articles.length === 0 ? (
-        <div className="mt-8 rounded-[28px] border border-ligne bg-violet-50 p-10 text-center">
+      {/* Grille des fiches articles — photos format 4:5 (Charte p. 8-9) */}
+      {visibleArticles.length === 0 ? (
+        <div className="mt-8 rounded-[24px] border border-[#E9E2F7] bg-[#F3EEFF]/60 p-10 text-center">
           <p className="text-base font-bold text-[#2E1065]">
             Aucun article ne correspond à ces critères.
           </p>
           <p className="mt-1 text-sm text-[#6B6880]">
-            Modifiez la recherche ou réinitialisez les filtres pour afficher tout le catalogue.
+            Modifie ta recherche ou réinitialise les filtres pour tout afficher.
           </p>
           <button
             type="button"
             onClick={handleResetClick}
-            className="mt-5 rounded-2xl bg-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9] cursor-pointer"
+            className="mt-5 h-12 rounded-full bg-[#7C3AED] px-7 text-sm font-bold text-white hover:bg-[#6D28D9] cursor-pointer"
           >
             Voir tous les articles
           </button>
         </div>
       ) : (
-        <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article, idx) => {
+        <div
+          className={`mt-7 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 ${
+            isPending ? 'opacity-70 transition-opacity' : ''
+          }`}
+        >
+          {visibleArticles.map((article, idx) => {
             const isFav = favorites.includes(article.id)
             return (
               <article
                 key={article.id}
-                style={{ animationDelay: `${Math.min(idx * 60, 240)}ms` }}
-                className="group flex flex-col overflow-hidden rounded-[28px] border border-[#EDE9FE] bg-white p-4 shadow-[0_10px_30px_-20px_rgba(46,16,101,0.18)] transition hover:-translate-y-0.5 hover:border-[#C4B5FD] hover:shadow-[0_20px_40px_-22px_rgba(124,58,237,0.25)] animate-ftv-enter"
+                style={{ animationDelay: `${Math.min(idx * 50, 240)}ms` }}
+                className="group flex flex-col overflow-hidden rounded-[24px] border border-[#E9E2F7] bg-white p-3 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] transition hover:-translate-y-0.5 hover:border-[#C4B5FD] sm:p-4 animate-ftv-enter"
               >
-                {/* Photo réelle de l'article */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-violet-50">
-                  <button
-                    type="button"
-                    onClick={() => onSelectArticle(article)}
-                    className="block h-full w-full cursor-pointer text-left"
-                    aria-label={`Ouvrir la fiche de ${article.title}`}
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[16px] bg-[#FAF9FC]">
+                  <Link
+                    href={`/article/${article.id}`}
+                    className="block h-full w-full"
+                    aria-label={`Voir la fiche de ${article.title}`}
                   >
                     <Image
-                      src={article.image}
+                      src={article.image || '/images/articles/chemise-lin.jpg'}
                       alt={article.title}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                       className="object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
-                  </button>
+                  </Link>
 
-                  {/* Badge état */}
                   <span
-                    className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold ${
+                    className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                       article.condition === 'Neuf'
-                        ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
-                        : 'bg-blanc text-violet-600'
+                        ? 'bg-[#FDF2F8] text-[#BE185D] ring-1 ring-[#FBCFE8]'
+                        : 'bg-white/95 text-[#6D28D9]'
                     }`}
                   >
                     {article.condition}
                   </span>
 
-                  {/* Bouton favori (blanc avec cœur rose — jamais de bouton rose) */}
                   <button
                     type="button"
-                    onClick={() => onToggleFavorite(article.id)}
+                    onClick={() => toggleFavorite(article.id)}
                     aria-label={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
                     aria-pressed={isFav}
-                    className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-blanc shadow-sm transition hover:scale-105 cursor-pointer"
+                    className="absolute top-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition hover:scale-105 cursor-pointer"
                   >
                     <Heart
                       className={`h-4 w-4 ${
@@ -403,56 +427,39 @@ export function CatalogSection({
                   </button>
                 </div>
 
-                {/* Informations article */}
-                <div className="mt-4 flex flex-1 flex-col justify-between px-1">
+                <div className="mt-3.5 flex flex-1 flex-col justify-between px-0.5">
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#6B6880]">
-                      <span>{article.category}</span>
-                      {article.size && (
-                        <span className="rounded-full bg-[#F3EEFF] px-2.5 py-0.5 font-semibold text-[#6D28D9]">
-                          Taille {article.size}
-                        </span>
+                    <Link
+                      href={`/article/${article.id}`}
+                      className="block text-[15px] font-bold leading-snug text-[#2E1065] transition hover:text-[#6D28D9] sm:text-[17px]"
+                    >
+                      {article.title}
+                    </Link>
+                    <p className="mt-1 text-xs font-medium text-[#6B6880] sm:text-sm">
+                      {article.size ? `Taille ${article.size} · ` : ''}
+                      {article.category}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-2 pt-2">
+                    <div>
+                      <p className="text-base font-extrabold text-[#7C3AED] tabular-nums sm:text-xl">
+                        {formatFcfa(article.priceFcfa)}
+                      </p>
+                      {article.city && (
+                        <p className="text-[11px] text-[#6B6880]">{article.city}</p>
                       )}
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => onSelectArticle(article)}
-                      className="mt-2 block text-left text-base font-bold text-[#2E1065] transition hover:text-[#6D28D9] cursor-pointer"
+                      onClick={() => addToCart(article)}
+                      aria-label={`Ajouter ${article.title} au panier`}
+                      className="inline-flex h-10 items-center gap-1 rounded-full bg-[#F3EEFF] px-3.5 text-xs font-bold text-[#6D28D9] transition hover:bg-[#7C3AED] hover:text-white cursor-pointer"
                     >
-                      {article.title}
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Panier</span>
                     </button>
-
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6B6880]">
-                      {article.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F3EEFF] pt-3.5">
-                    <div>
-                      <p className="text-lg font-extrabold text-[#7C3AED] tabular-nums">
-                        {formatFcfa(article.priceFcfa)}
-                      </p>
-                      <p className="text-[11px] text-[#6B6880]">{article.city}</p>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelectArticle(article)}
-                        className="rounded-xl border border-[#EDE9FE] bg-white px-3 py-2 text-xs font-semibold text-[#6D28D9] transition hover:border-[#7C3AED] cursor-pointer"
-                      >
-                        Détails
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onAddToCart(article)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#7C3AED] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#6D28D9] cursor-pointer"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Panier</span>
-                      </button>
-                    </div>
                   </div>
                 </div>
               </article>

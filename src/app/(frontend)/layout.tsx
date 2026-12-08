@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
+import { userIsAdmin, type AdminPermission } from '@/access/isAdmin'
 import { plusJakartaSans } from '@/app/fonts'
 import { FrontendChrome } from '@/components/layout/FrontendChrome'
+import type { SessionUserSummary } from '@/context/FootoovineContext'
+import { getNotifications } from '@/lib/data/notifications'
+import { getSession } from '@/lib/payload'
+import { getSettings } from '@/lib/settings'
 
 import './globals.css'
+
+export const dynamic = 'force-dynamic'
 
 // Root layout of the site: Payload's (payload) group renders its own <html> for /cms, so there is no src/app/layout.tsx.
 export const metadata: Metadata = {
@@ -19,11 +26,38 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function FrontendLayout({ children }: { children: ReactNode }) {
+export default async function FrontendLayout({ children }: { children: ReactNode }) {
+  const { payload, user } = await getSession()
+  const [{ commissionRate, deliveryFeeFcfa }, notifications] = await Promise.all([
+    getSettings(payload),
+    getNotifications(),
+  ])
+
+  const initialUser: SessionUserSummary | null = user
+    ? {
+        id: String(user.id),
+        email: user.email,
+        firstName: user.firstName ?? undefined,
+        lastName: user.lastName ?? undefined,
+        phone: user.phone ?? undefined,
+        city: user.city ?? undefined,
+        sellerLabel: user.sellerLabel ?? undefined,
+        isAdmin: userIsAdmin(user),
+        adminPermissions: (user.adminPermissions ?? []) as AdminPermission[],
+      }
+    : null
+
   return (
     <html lang="fr" className={plusJakartaSans.variable}>
       <body className="min-h-dvh bg-white text-[#2E1065] antialiased selection:bg-[#F3EEFF] selection:text-[#6D28D9]">
-        <FrontendChrome>{children}</FrontendChrome>
+        <FrontendChrome
+          initialUser={initialUser}
+          initialCommissionRate={commissionRate}
+          initialDeliveryFeeFcfa={deliveryFeeFcfa}
+          initialNotifications={notifications}
+        >
+          {children}
+        </FrontendChrome>
       </body>
     </html>
   )

@@ -1,76 +1,94 @@
-import { Camera, Mail, MessageCircle, Phone } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import Link from 'next/link'
 
 import { BrandLogo } from '@/components/layout/BrandLogo'
+import {
+  InstagramLogo,
+  SnapchatLogo,
+  TikTokLogo,
+  WhatsAppLogo,
+} from '@/components/layout/SocialLogos'
+
+const SOCIALS = [
+  { name: 'Snapchat', handle: 'footoovine.bj', Logo: SnapchatLogo },
+  { name: 'Instagram', handle: 'footoovine.bj', Logo: InstagramLogo },
+  { name: 'WhatsApp', handle: 'footoovine.bj', Logo: WhatsAppLogo },
+  { name: 'TikTok', handle: 'footoovine.bj', Logo: TikTokLogo },
+]
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-[#EDE9FE] bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-2">
+    <footer className="mt-16 border-t border-[#E9E2F7] bg-white pb-20 md:pb-0">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-12">
+          <div className="md:col-span-4">
             <Link href="/" className="inline-block">
               <BrandLogo />
             </Link>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#6B6880]">
-              Footoovine est un vide-dressing local et convivial permettant de donner une
-              seconde vie aux vêtements, chaussures, accessoires et objets du quotidien, avec
-              validation de chaque annonce avant mise en ligne.
+            <p className="mt-3 text-sm text-[#6B6880]">
+              Vide-dressing local et convivial au Bénin. Tri, vends, fais plaisir.
             </p>
           </div>
 
-          <div>
+          <div className="md:col-span-3">
             <h3 className="text-sm font-bold text-[#2E1065]">Navigation</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#6B6880]">
+            <ul className="mt-3 space-y-2 text-sm text-[#6B6880]">
               <li>
                 <Link href="/" className="transition hover:text-[#6D28D9]">
-                  Page de bienvenue
+                  Accueil
                 </Link>
               </li>
               <li>
-                <Link href="/acheter" className="transition hover:text-[#6D28D9]">
-                  Accueil & Catalogue Acheteur
+                <Link href="/catalogue" className="transition hover:text-[#6D28D9]">
+                  Catalogue
                 </Link>
               </li>
               <li>
-                <Link href="/vendeur" className="transition hover:text-[#6D28D9]">
-                  Espace Vendeur & Revenus
+                <Link href="/compte/vendeur" className="transition hover:text-[#6D28D9]">
+                  Espace vendeur
                 </Link>
               </li>
               <li>
-                <Link href="/admin" className="transition hover:text-[#6D28D9]">
-                  Espace Administrateur
+                <Link href="/compte/acheteur" className="transition hover:text-[#6D28D9]">
+                  Espace acheteur
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="transition hover:text-[#6D28D9]">
+                  Contact & réseaux
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-sm font-bold text-[#2E1065]">Contact & Réseaux</h3>
-            <ul className="mt-4 space-y-3 text-sm text-[#6B6880]">
-              <li className="flex items-center gap-2.5">
-                <MessageCircle className="h-4 w-4 text-[#7C3AED]" />
-                <span>WhatsApp Footoovine</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Camera className="h-4 w-4 text-[#EC4899]" />
-                <span>Instagram @footoovine</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#7C3AED]" />
-                <span>contact@footoovine.com</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#7C3AED]" />
-                <span>Service client local</span>
-              </li>
+          <div className="md:col-span-5">
+            <h3 className="text-sm font-bold text-[#2E1065]">Réseaux & Contact</h3>
+            <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {SOCIALS.map(({ name, handle, Logo }) => (
+                <li
+                  key={name}
+                  className="flex items-center gap-2.5 rounded-2xl border border-[#E9E2F7] bg-[#FAF9FC] px-3 py-2 text-sm"
+                >
+                  <Logo className="h-7 w-7 shrink-0" />
+                  <div className="min-w-0 leading-tight">
+                    <p className="text-[11px] font-medium text-[#6B6880]">{name}</p>
+                    <p className="truncate font-bold text-[#2E1065]">{handle}</p>
+                  </div>
+                </li>
+              ))}
             </ul>
+            <p className="mt-3 flex items-center gap-2 text-sm text-[#6B6880]">
+              <Mail className="h-4 w-4 shrink-0 text-[#7C3AED]" />
+              <span>contact@footoovine.bj</span>
+            </p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#EDE9FE] pt-6 text-xs text-[#6B6880] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Footoovine.</p>
-          <p>Validation des annonces · Paiement sécurisé · Retour acheteur sous 48 h</p>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E2F7] pt-5 text-xs text-[#6B6880]">
+          <p>© {new Date().getFullYear()} footoovine.bj</p>
+          <Link href="/admin" className="font-semibold text-[#6D28D9] hover:underline">
+            Espace équipe
+          </Link>
         </div>
       </div>
     </footer>
