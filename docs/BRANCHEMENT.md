@@ -18,7 +18,7 @@ Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement
 
 ## Actions (Server Actions, `{ ok: true } | { ok: false, error }`, message `error` en français et prêt à afficher)
 
-- `@/lib/actions/auth` : `register({ firstName, lastName, email, phone, password })` (connecte ensuite), `login({ email, password })`, `logout()`, `updatePayoutDetails({ mobileMoneyNumber, currentPassword })`.
+- `@/lib/actions/auth` : `register({ firstName, lastName, email, phone, password })` (connecte ensuite), `login({ email, password })`, `logout()`, `updatePayoutDetails({ mobileMoneyNumber, currentPassword })`, `requestPasswordReset({ email })` (répond toujours `ok`, même pour un e-mail inconnu), `resetPassword({ token, password })` (connecte ensuite).
 - `@/lib/actions/checkout` : `placeOrder({ articleIds, delivery: { fullName, phone, address, notes? } })`.
 - `@/lib/actions/seller` : `submitArticle(formData)`, `submitFinalListing(id, formData)`. Champs : `title`, `category` (nom), `priceFcfa`, `condition`, `size`, `description`, `photos` (fichiers, 8 maximum, 10 Mo chacun).
 - `@/lib/actions/delivery` : `markDeliverySent(orderId)` (bouton « Livraison envoyée » du vendeur).
@@ -38,3 +38,9 @@ L'optimiseur de `next/image` télécharge l'image côté serveur **sans les cook
 - `SellerSpace.tsx` : miniatures de « Mes articles et leur statut » (`item.image`).
 
 Les photos du catalogue, des fiches article et des commandes restent optimisées : elles sont publiques.
+
+## Mot de passe oublié (8 décembre) — écrans à faire côté front
+
+- Lien « Mot de passe oublié ? » sous le formulaire de `/connexion`, vers `/mot-de-passe-oublie`.
+- `/mot-de-passe-oublie` : champ e-mail → `requestPasswordReset({ email })` → toujours afficher « Si un compte existe pour cette adresse, un e-mail vient d'être envoyé (lien valable 1 heure). »
+- `/mot-de-passe/nouveau?token=…` (page ouverte depuis l'e-mail ; ce chemin est fixé côté serveur dans `src/lib/email/resetPassword.ts`) : nouveau mot de passe (8 caractères minimum) → `resetPassword({ token, password })` → en cas de succès, l'utilisateur est connecté : rediriger vers `/compte/acheteur`.

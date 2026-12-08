@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ftvEmailPreview1",
+    "name": "Footoovine — aperçu des e-mails (dev)",
+    "active": true,
+    "nodes": [
+      {
+        "id": "8f0c2a3e-1d4b-4c6a-9e2f-000000000001",
+        "name": "E-mail reçu du site",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [0, 0],
+        "webhookId": "footoovine-email",
+        "parameters": { "httpMethod": "POST", "path": "footoovine-email", "responseMode": "onReceived", "options": {} }
+      },
+      {
+        "id": "8f0c2a3e-1d4b-4c6a-9e2f-000000000002",
+        "name": "E-mail",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [260, 0],
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              { "id": "a1", "name": "à", "type": "string", "value": "={{ $json.body.to }}" },
+              { "id": "a2", "name": "objet", "type": "string", "value": "={{ $json.body.subject }}" },
+              { "id": "a3", "name": "html", "type": "string", "value": "={{ $json.body.html }}" }
+            ]
+          },
+          "options": {}
+        }
+      }
+    ],
+    "connections": { "E-mail reçu du site": { "main": [[{ "node": "E-mail", "type": "main", "index": 0 }]] } },
+    "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "all" },
+    "pinData": {}
+  }
+]

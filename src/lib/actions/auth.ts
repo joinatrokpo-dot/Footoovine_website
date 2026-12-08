@@ -3,7 +3,13 @@
 import config from '@payload-config'
 import { login as payloadLogin, logout as payloadLogout } from '@payloadcms/next/auth'
 
-import { type RegisterInput, registerWith, updatePayoutDetailsAs } from '@/lib/account'
+import {
+  type RegisterInput,
+  registerWith,
+  requestPasswordResetWith,
+  resetPasswordWith,
+  updatePayoutDetailsAs,
+} from '@/lib/account'
 import { getPayloadClient, getSession } from '@/lib/payload'
 
 const FAILED = { ok: false as const, error: 'E-mail ou mot de passe incorrect.' }
@@ -44,4 +50,16 @@ export async function updatePayoutDetails(input: {
 }) {
   const { payload, user } = await getSession()
   return updatePayoutDetailsAs(payload, user, input)
+}
+
+// « Mot de passe oublié » : e-mail with a link to /mot-de-passe/nouveau?token=…
+export async function requestPasswordReset(input: { email: string }) {
+  return requestPasswordResetWith(await getPayloadClient(), input)
+}
+
+// New password from the e-mailed link, then signs the user in.
+export async function resetPassword(input: { token: string; password: string }) {
+  const res = await resetPasswordWith(await getPayloadClient(), input)
+  if (!res.ok) return res
+  return login({ email: res.email!, password: input.password })
 }

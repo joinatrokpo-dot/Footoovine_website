@@ -49,7 +49,7 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
 3. **Mise en production (lot 4)** :
    - ~~`Dockerfile`~~ fait : image standalone (`docker compose --profile prod up -d --build`), migrations appliquées au démarrage, seed via `docker compose --profile tools run --rm tools`, sauvegarde `scripts/backup.sh` (à programmer en cron) ;
    - ~~photos privées avant publication~~ fait (champ `public` tenu par les hooks des articles) ;
-   - e-mails SMTP avec l'adaptateur de Payload, pour la réinitialisation du mot de passe ;
+   - ~~e-mails SMTP~~ fait : SMTP en production, aperçu dans n8n en développement (`N8N_EMAIL_WEBHOOK_URL`), « mot de passe oublié » côté serveur ; écrans à faire par Gemini ;
    - sauvegardes de Postgres et du dossier `MEDIA_DIR` ;
    - `robots` et `sitemap` côté serveur ;
    - Cloudflare Turnstile sur l'inscription et la réclamation.

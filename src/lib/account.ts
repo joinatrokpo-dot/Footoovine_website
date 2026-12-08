@@ -29,7 +29,7 @@ export async function registerWith(
   if (!EMAIL.test(email)) return { ok: false, error: 'Indiquez une adresse e-mail valide.' }
   if (!PHONE.test(phone)) return { ok: false, error: 'Indiquez un numéro de téléphone valide.' }
   if (password.length < 8 || password.length > 200) {
-    return { ok: false, error: 'Le mot de passe doit contenir au moins 8 caractères.' }
+    return { ok: false, error: PASSWORD_ERROR }
   }
   const { totalDocs } = await payload.count({
     collection: 'users',
@@ -44,6 +44,41 @@ export async function registerWith(
     overrideAccess: false,
   })
   return { ok: true, email }
+}
+
+const PASSWORD_ERROR = 'Le mot de passe doit contenir au moins 8 caractères.'
+
+// Always the same answer, so the form never tells whether an account exists for this e-mail.
+export async function requestPasswordResetWith(payload: Payload, input: { email?: unknown }): Promise<Result> {
+  const email = text(input.email, 200).toLowerCase()
+  if (!EMAIL.test(email)) return { ok: false, error: 'Indiquez une adresse e-mail valide.' }
+  try {
+    await payload.forgotPassword({ collection: 'users', data: { email } })
+  } catch (err) {
+    // Too many requests or a mail failure: logged, but the visitor gets the same answer.
+    payload.logger.error({ err }, 'Mot de passe oublié : envoi impossible')
+  }
+  return { ok: true }
+}
+
+export async function resetPasswordWith(
+  payload: Payload,
+  input: { token?: unknown; password?: unknown },
+): Promise<Result & { email?: string }> {
+  const token = text(input.token, 200)
+  const password = typeof input.password === 'string' ? input.password : ''
+  if (password.length < 8 || password.length > 200) return { ok: false, error: PASSWORD_ERROR }
+  if (!token) return { ok: false, error: 'Lien invalide ou expiré. Refaites une demande.' }
+  try {
+    const { user } = await payload.resetPassword({
+      collection: 'users',
+      data: { token, password },
+      overrideAccess: true,
+    })
+    return { ok: true, email: user.email as string }
+  } catch {
+    return { ok: false, error: 'Lien invalide ou expiré. Refaites une demande.' }
+  }
 }
 
 // Sensitive change (CDC §9): the current password is checked again before the payout number changes.

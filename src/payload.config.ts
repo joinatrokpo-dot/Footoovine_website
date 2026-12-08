@@ -16,6 +16,7 @@ import { SellerReports } from './collections/SellerReports'
 import { Users } from './collections/Users'
 import { migrations } from './migrations'
 import { Settings } from './globals/Settings'
+import { emailAdapter } from './lib/email/adapter'
 import { processReturnTimersTask } from './jobs/processReturnTimers'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -42,6 +43,7 @@ export default buildConfig({
   },
   // Applies to uploads over HTTP (the trust boundary): photos are capped at 8 MB.
   upload: { limits: { fileSize: 8_000_000 }, abortOnLimit: true },
+  email: emailAdapter(),
   secret: process.env.PAYLOAD_SECRET,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({

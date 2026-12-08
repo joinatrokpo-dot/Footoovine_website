@@ -6,12 +6,15 @@ import {
   userHasPermission,
   userIsAdmin,
 } from '@/access/isAdmin'
+import { resetEmailHTML, resetSubject } from '@/lib/email/resetPassword'
 
 // One account per person: the same user buys and sells. Admins are users with the 'admin' role.
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Utilisateur', plural: 'Utilisateurs' },
-  auth: true,
+  auth: {
+    forgotPassword: { generateEmailSubject: resetSubject, generateEmailHTML: resetEmailHTML },
+  },
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['email', 'firstName', 'lastName', 'roles'],
