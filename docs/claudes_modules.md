@@ -22,7 +22,7 @@ Fichiers : `package.json`, `src/collections/**`, `src/globals/**`, `src/access/*
 
 | Module | Fait | Tests | Reste à faire |
 |---|---|---|---|
-| **M0 Socle** | Payload 3 sur Postgres, `/cms`, `lib/payload.ts` (session, `requireAdmin`), `withTransaction`, migrations, CI | — | `Dockerfile` (lot 4) |
+| **M0 Socle** | Payload 3 sur Postgres, `/cms`, `lib/payload.ts` (session, `requireAdmin`), `withTransaction`, migrations, CI | — | — |
 | **M1 Comptes** | `Users` (compte unique, rôles et permissions admin, Mobile Money), inscription, connexion, déconnexion, `updatePayoutDetails` | `users`, `data` | export et suppression des données (lot 7) |
 | **M2 Catalogue** | `Categories`, `Articles` publiés, `getCatalogArticles` (filtres, tri, recherche), `getArticle`, `getCategories` | `categories`, `data` | pagination au-delà de 200 articles |
 | **M3 Soumission** | statuts et double validation (`hooks/articleWorkflow`), `submitArticle`, `submitFinalListing`, `reviewSubmission`, `Media` (8 photos, 10 Mo) | `articles`, `media` | — |
@@ -47,7 +47,7 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
    - test Playwright couvrant le parcours complet : catalogue → panier → commande → « Livraison envoyée » → « Tout est conforme » → reversement ;
    - ajout de ce test à la CI.
 3. **Mise en production (lot 4)** :
-   - `Dockerfile` pour le profil `prod` de `docker-compose.yml` (activer `output: 'standalone'` dans `next.config`, absent aujourd'hui) ;
+   - ~~`Dockerfile`~~ fait : image standalone (`docker compose --profile prod up -d --build`), migrations appliquées au démarrage, seed via `docker compose --profile tools run --rm tools`, sauvegarde `scripts/backup.sh` (à programmer en cron) ;
    - e-mails SMTP avec l'adaptateur de Payload, pour la réinitialisation du mot de passe ;
    - sauvegardes de Postgres et du dossier `MEDIA_DIR` ;
    - `robots` et `sitemap` côté serveur ;

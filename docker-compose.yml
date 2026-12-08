@@ -1,5 +1,6 @@
 # Développement : `docker compose up -d` lance uniquement la base de données.
 # Production   : `docker compose --profile prod up -d --build` lance aussi l'application.
+# Outils       : `docker compose --profile tools run --rm tools` charge les données de démonstration (jamais en production).
 
 services:
   db:
@@ -31,10 +32,32 @@ services:
     volumes:
       - media:/app/media
     ports:
-      - '${APP_PORT:-3004}:3004'
+      - '${APP_PORT:-3004}:3000'
     depends_on:
       db:
         condition: service_healthy
+
+  # Image complète (dépendances + sources) pour les tâches ponctuelles : seed, migrations.
+  # Même utilisateur que l'application (uid 1001) pour que les médias créés restent modifiables par l'admin.
+  tools:
+    profiles: ['tools']
+    build:
+      context: .
+      target: builder
+    user: '1001:1001'
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-footoovine}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-footoovine}
+      MEDIA_DIR: /app/media
+      NODE_OPTIONS: --no-deprecation
+      HOME: /tmp
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ['./node_modules/.bin/payload', 'run']
+    command: ['seed/index.ts']
 
 volumes:
   pgdata:

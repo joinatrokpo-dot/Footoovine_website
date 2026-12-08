@@ -14,6 +14,7 @@ import { Orders } from './collections/Orders'
 import { Payouts } from './collections/Payouts'
 import { SellerReports } from './collections/SellerReports'
 import { Users } from './collections/Users'
+import { migrations } from './migrations'
 import { Settings } from './globals/Settings'
 import { processReturnTimersTask } from './jobs/processReturnTimers'
 
@@ -48,6 +49,8 @@ export default buildConfig({
     // Schema changes go through migrations only: dev "push" would try to drop PostGIS's spatial_ref_sys table.
     push: false,
     migrationDir: path.resolve(dirname, 'migrations'),
+    // En production, les migrations sont appliquées automatiquement au démarrage.
+    prodMigrations: migrations,
   }),
   sharp,
 })
