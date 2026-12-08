@@ -48,6 +48,7 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
    - ajout de ce test à la CI.
 3. **Mise en production (lot 4)** :
    - ~~`Dockerfile`~~ fait : image standalone (`docker compose --profile prod up -d --build`), migrations appliquées au démarrage, seed via `docker compose --profile tools run --rm tools`, sauvegarde `scripts/backup.sh` (à programmer en cron) ;
+   - ~~photos privées avant publication~~ fait (champ `public` tenu par les hooks des articles) ;
    - e-mails SMTP avec l'adaptateur de Payload, pour la réinitialisation du mot de passe ;
    - sauvegardes de Postgres et du dossier `MEDIA_DIR` ;
    - `robots` et `sitemap` côté serveur ;
@@ -64,7 +65,6 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
 |---|---|---|
 | `lib/data/catalog.ts` | 200 articles au plus par requête | dès qu'il y a plus de 200 articles : pagination |
 | `lib/payment/simulated.ts`, `payouts.ts`, `buyerReturn.ts`, `cancel.ts` | paiement simulé, appelé dans la transaction | lot 5 |
-| `collections/Media.ts` | les photos sont lisibles par tout le monde, même avant la publication de l'article | avant la mise en production |
 | `lib/account.ts` | le mot de passe actuel est vérifié par une connexion (un échec compte comme une tentative ratée) | si Payload ajoute une fonction de vérification |
 | `lib/orders/delivery.ts` | « Livraison envoyée » : la vérification puis l'écriture ne sont pas atomiques (sans conséquence aujourd'hui) | si l'action déclenche un jour un paiement |
 | Infrastructure | PostGIS est installé, mais rien ne l'utilise | à garder ou retirer à la mise en production |

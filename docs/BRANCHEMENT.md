@@ -28,3 +28,13 @@ Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement
 - `@/lib/actions/admin` : `reviewSubmission(id, 'accepter'|'refuser'|'complement'|'publier', feedback?)`, `resolveClaim(id, 'reversement'|'remboursement', note?)`, `cancelUnavailableOrder(orderId)`, `upsertCategory({ id?, name, hasSize })`, `updateSettings({ commissionRate?, deliveryFeeFcfa? })`, `markReportHandled(id)`.
 
 Après une action réussie, appeler `router.refresh()` (ou `refresh()` dans la page) pour relire les données.
+
+## Photos privées (8 décembre) — à faire côté front
+
+Une photo n'est visible par tous que si elle illustre un article **publié**. Les photos d'un article en attente, accepté ou refusé, et les preuves de réclamation, ne sont lisibles que par leur auteur et l'équipe concernée.
+L'optimiseur de `next/image` télécharge l'image côté serveur **sans les cookies** : il reçoit un 403 pour ces photos privées. Ajouter `unoptimized` à ces `<Image>`, pour que le navigateur les charge avec sa session :
+
+- `AdminSpace.tsx` : miniature des articles à valider (`sub.image`) et preuves de réclamation (`c.photos`) ;
+- `SellerSpace.tsx` : miniatures de « Mes articles et leur statut » (`item.image`).
+
+Les photos du catalogue, des fiches article et des commandes restent optimisées : elles sont publiques.

@@ -204,6 +204,10 @@ export interface Media {
   id: number;
   alt: string;
   usage: 'article' | 'reclamation';
+  /**
+   * Automatique : cochée tant que la photo illustre un article publié.
+   */
+  public?: boolean | null;
   owner?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -604,6 +608,7 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   usage?: T;
+  public?: T;
   owner?: T;
   updatedAt?: T;
   createdAt?: T;

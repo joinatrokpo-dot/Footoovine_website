@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { createArticle, publishArticle } from '../helpers/articles'
 import { getTestPayload, resetCollections } from '../helpers/payload'
 import { makeUsers } from '../helpers/users'
 
@@ -16,7 +17,7 @@ describe('Photos (media)', () => {
   })
   beforeEach(async () => {
     payload ??= await getTestPayload()
-    await resetCollections(payload, ['media', 'users'])
+    await resetCollections(payload, ['notifications', 'articles', 'media', 'users'])
   })
   afterAll(async () => payload?.destroy())
 
@@ -54,7 +55,7 @@ describe('Photos (media)', () => {
     ).rejects.toThrow()
   })
 
-  it("les photos d'article sont publiques, celles de réclamation réservées à l'acheteur et aux admins « réclamations »", async () => {
+  it("une photo d'article non publiée et une preuve de réclamation ne sont visibles que par leur auteur et l'équipe concernée", async () => {
     const { member, adminWith } = await makeUsers(payload)
     const acheteur = await member('acheteur@test.bj')
     const autre = await member('autre@test.bj')
@@ -77,11 +78,41 @@ describe('Photos (media)', () => {
     const visibleBy = async (user?: typeof acheteur) =>
       (await payload.find({ collection: 'media', user, overrideAccess: false })).docs.map((d) => d.id).sort()
 
-    expect(await visibleBy()).toEqual([photoArticle.id])
+    expect(await visibleBy()).toEqual([])
     expect(await visibleBy(autre)).toEqual([photoArticle.id])
     expect(await visibleBy(adminArticles)).toEqual([photoArticle.id])
-    expect(await visibleBy(acheteur)).toEqual([photoArticle.id, preuve.id].sort())
+    expect(await visibleBy(acheteur)).toEqual([preuve.id])
     expect(await visibleBy(admin)).toEqual([photoArticle.id, preuve.id].sort())
+  })
+
+  it("une photo devient publique à la publication de l'article, et redevient privée s'il est supprimé", async () => {
+    const { member, adminWith } = await makeUsers(payload)
+    const vendeuse = await member('vendeuse@test.bj')
+    const visiteurVoit = async () => (await payload.find({ collection: 'media', overrideAccess: false })).totalDocs
+
+    const article = await createArticle(payload, vendeuse)
+    expect(await visiteurVoit()).toBe(0)
+
+    await publishArticle(payload, article, vendeuse, await adminWith('art@test.bj', ['articles']))
+    expect(await visiteurVoit()).toBe(1)
+
+    await payload.delete({ collection: 'articles', id: article.id })
+    expect(await visiteurVoit()).toBe(0)
+  })
+
+  it('personne ne peut rendre publique sa propre photo', async () => {
+    const { member } = await makeUsers(payload)
+    const a = await member('a@test.bj')
+    const m = await payload.create({
+      collection: 'media',
+      data: { alt: 'x', usage: 'article', public: true },
+      file: file(png),
+      user: a,
+      overrideAccess: false,
+    })
+    expect(m.public).toBe(false)
+    const after = await payload.update({ collection: 'media', id: m.id, data: { public: true }, user: a, overrideAccess: false })
+    expect(after.public).toBe(false)
   })
 
   it("un admin « articles » gère les photos d'article mais ne peut pas supprimer une preuve de réclamation", async () => {

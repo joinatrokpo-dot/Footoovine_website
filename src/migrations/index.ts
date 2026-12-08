@@ -6,6 +6,7 @@ import * as migration_20261207_152058_return_timers from './20261207_152058_retu
 import * as migration_20261207_161405_claims_payouts from './20261207_161405_claims_payouts';
 import * as migration_20261207_215554_seller_reports from './20261207_215554_seller_reports';
 import * as migration_20261207_220316_payout_mobile_money from './20261207_220316_payout_mobile_money';
+import * as migration_20261208_142057_media_public from './20261208_142057_media_public';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261207_220316_payout_mobile_money.up,
     down: migration_20261207_220316_payout_mobile_money.down,
-    name: '20261207_220316_payout_mobile_money'
+    name: '20261207_220316_payout_mobile_money',
+  },
+  {
+    up: migration_20261208_142057_media_public.up,
+    down: migration_20261208_142057_media_public.down,
+    name: '20261208_142057_media_public'
   },
 ];

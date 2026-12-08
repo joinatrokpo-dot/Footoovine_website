@@ -2,6 +2,7 @@ import type { Access, CollectionConfig, Where } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
 import { enforceArticleWorkflow, notifyArticleChange } from '@/hooks/articleWorkflow'
+import { hidePhotosOfDeletedArticle, syncPhotoVisibility } from '@/hooks/syncPhotoVisibility'
 
 const publicCatalog: Where = { and: [{ status: { equals: 'Publié' } }, { sold: { equals: false } }] }
 
@@ -32,7 +33,11 @@ export const Articles: CollectionConfig = {
     update: ownUnpublished,
     delete: ownUnpublished,
   },
-  hooks: { beforeChange: [enforceArticleWorkflow], afterChange: [notifyArticleChange] },
+  hooks: {
+    beforeChange: [enforceArticleWorkflow],
+    afterChange: [notifyArticleChange, syncPhotoVisibility],
+    afterDelete: [hidePhotosOfDeletedArticle],
+  },
   fields: [
     { name: 'title', label: 'Titre', type: 'text', required: true },
     { name: 'category', label: 'Catégorie', type: 'relationship', relationTo: 'categories', required: true },

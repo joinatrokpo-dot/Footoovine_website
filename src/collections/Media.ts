@@ -2,14 +2,17 @@ import type { Access, CollectionConfig, Where } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
 
-// shortcut: article photos are readable by anyone, even before the article is published; restrict to
-// published articles if pending photos turn out to be sensitive.
 const articlePhotos: Where = { usage: { equals: 'article' } }
+// `public` is kept by the Articles hooks: true only while a published article holds the photo.
+const publishedPhotos: Where = { and: [articlePhotos, { public: { equals: true } }] }
 
 const read: Access = ({ req: { user } }) => {
   if (userHasPermission(user, 'reclamations')) return true
-  if (!user) return articlePhotos
-  return { or: [articlePhotos, { owner: { equals: user.id } }] }
+  if (!user) return publishedPhotos
+  const own: Where = { owner: { equals: user.id } }
+  // 'articles' admins moderate pending listings, so they see every article photo.
+  if (userHasPermission(user, 'articles')) return { or: [articlePhotos, own] }
+  return { or: [publishedPhotos, own] }
 }
 
 const ownerOrAdmin: Access = ({ req: { user } }): boolean | Where => {
@@ -56,6 +59,16 @@ export const Media: CollectionConfig = {
         { label: 'Preuve de réclamation', value: 'reclamation' },
       ],
       access: { update: () => false },
+    },
+    {
+      name: 'public',
+      label: 'Visible par tous',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      // Set by the server only (Articles hooks), never by a client.
+      access: { create: () => false, update: () => false },
+      admin: { readOnly: true, description: 'Automatique : cochée tant que la photo illustre un article publié.' },
     },
     {
       name: 'owner',
