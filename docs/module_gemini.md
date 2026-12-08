@@ -145,27 +145,6 @@ M0 → M1 → M2 → M4 → M5 → M6 → M7 → M3 → M9 → M8 → M10. Une f
 - Les textes restent dans le code pour l'instant. Une collection de pages éditable pourra venir plus tard.
 - Le logo et les vraies photos ne sont pas encore arrivés (ils attendent la propriétaire). Garde `BrandLogo` comme emplacement provisoire.
 
-## Optionnel — vitrine « portant de vêtements » (`product-rail-gallery`)
-
-Composant externe proposé : un portant interactif, où l'on fait glisser les cintres et retourne les vêtements. **Basse priorité : à faire seulement après le lot 2, et si la propriétaire valide.**
-
-- **Où l'utiliser** : uniquement en vitrine sur l'accueil (M10), au-dessus des articles mis en avant. **Jamais** sur la fiche article ni dans le catalogue : là, la galerie actuelle reste, parce que le CDC demande des photos fidèles à l'article.
-- **Fichier** : `src/components/ui/product-rail-gallery.tsx`. Le projet n'utilise pas shadcn et il n'y a rien à installer : TypeScript, Tailwind 4 et React 19 sont déjà là.
-- **Couleurs** : le composant utilise `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `border-border` et `ring`, qui n'existent pas dans notre `@theme` (`globals.css`). Ajoute-les à partir de la palette de `Design.md`, ou remplace ces classes. Sinon, le composant s'affiche sans couleurs.
-- **Animation** : `animate-in fade-in` vient d'une extension (`tw-animate-css`) absente du projet. Remplace-la par `animate-ftv-enter`, sans ajouter de dépendance.
-- **Données** :
-  - ne reprends pas la démo : elle contient des marques réelles (DHxWHY, CCgather, Maestiq), des prix en dollars et des textes en anglais ;
-  - utilise des pièces Footoovine avec des prix en FCFA dans `tag` ;
-  - traduis les `labels` : `{ front: 'Devant', back: 'Dos', close: 'Fermer', show: 'Voir' }`, ainsi que l'`aria-label` « Clothing rail » et l'`aria-roledescription` ;
-  - mets un `action` « Voir le catalogue » qui mène à `/catalogue`.
-- **Photos** : le composant attend des détourages transparents au format 200 × 310, de face, de dos et de profil. Tant qu'il n'y en a pas, utilise les vêtements illustrés (`kind` et `color`, sans `image`). N'y mets pas les photos des vendeuses.
-- **Performance** : le portant lance une boucle d'animation en continu et des filtres SVG. Teste-le sur un Android d'entrée de gamme avec une connexion 3G, car ce sont les conditions de la plupart des visiteurs. Il ne doit pas ralentir le premier affichage de l'accueil. Charge-le après la section principale, avec `next/dynamic` et `ssr: false`, si c'est nécessaire.
-- **À vérifier avant de livrer** :
-  - « réduire les animations » activé : plus de mouvement ;
-  - navigation au clavier : flèches, Échap pour fermer le détail, le focus revient sur le vêtement ;
-  - affichage en carrousel sur mobile ;
-  - `pnpm build` passe.
-
 ---
 
 ## Ce que Claude fait de son côté
