@@ -2,13 +2,21 @@ import type { CollectionAfterLoginHook } from 'payload'
 
 import type { User } from '@/payload-types'
 
+let warned = false
+
 // Every sign-in (site or /cms) is posted to n8n, which sends the e-mail. Never blocks or fails the login.
+// The webhook checks x-footoovine-secret (it can send e-mails): without the secret, nothing is posted.
 export const notifyLogin: CollectionAfterLoginHook<User> = ({ req, user }) => {
   const url = process.env.N8N_LOGIN_WEBHOOK_URL
+  const secret = process.env.N8N_WEBHOOK_SECRET
   if (!url) return
+  if (!secret) {
+    if (!warned) console.warn('N8N_WEBHOOK_SECRET vide : e-mail de connexion non envoyé.')
+    warned = true
+    return
+  }
   const h = req.headers
-  const headers: Record<string, string> = { 'content-type': 'application/json' }
-  if (process.env.N8N_WEBHOOK_SECRET) headers['x-footoovine-secret'] = process.env.N8N_WEBHOOK_SECRET
+  const headers = { 'content-type': 'application/json', 'x-footoovine-secret': secret }
   void fetch(url, {
     method: 'POST',
     headers,

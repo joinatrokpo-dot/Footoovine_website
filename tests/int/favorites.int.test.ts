@@ -95,4 +95,15 @@ describe('Connexion → webhook n8n', () => {
     expect((init.headers as Record<string, string>)['x-footoovine-secret']).toBe('secret')
     expect(JSON.parse(init.body as string)).toMatchObject({ event: 'login', email: 'awa@test.bj', firstName: 'Awa' })
   })
+
+  it('sans secret partagé, rien n’est envoyé (le webhook peut envoyer des e-mails)', async () => {
+    vi.stubEnv('N8N_LOGIN_WEBHOOK_URL', 'http://n8n.test/webhook/footoovine-login')
+    vi.stubEnv('N8N_WEBHOOK_SECRET', '')
+    const fetch = vi.fn(async () => new Response('{}'))
+    vi.stubGlobal('fetch', fetch)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await payload.create({ collection: 'users', data: { email: 'b@test.bj', password: 'motdepasse-test-123', roles: ['membre'] } })
+    await payload.login({ collection: 'users', data: { email: 'b@test.bj', password: 'motdepasse-test-123' } })
+    expect(fetch).not.toHaveBeenCalled()
+  })
 })

@@ -11,7 +11,8 @@
         "typeVersion": 2,
         "position": [0, 0],
         "webhookId": "footoovine-login",
-        "parameters": { "httpMethod": "POST", "path": "footoovine-login", "responseMode": "onReceived", "options": {} }
+        "parameters": { "httpMethod": "POST", "path": "footoovine-login", "authentication": "headerAuth", "responseMode": "onReceived", "options": {} },
+        "credentials": { "httpHeaderAuth": { "id": "ftvWebhookSecret", "name": "Footoovine — secret des webhooks" } }
       },
       {
         "id": "5b1d7e20-4c3a-4f8e-b0a1-000000000002",
