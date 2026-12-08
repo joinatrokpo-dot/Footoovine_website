@@ -81,11 +81,14 @@ describe('Fonctions serveur pour le front', () => {
     expect(found.map((a) => a.title)).toEqual(['Foulard neuf', 'Sac neuf'])
     expect(found[0]).toMatchObject({ category: 'Vêtements', priceFcfa: 4000 })
     expect(found[0].image).toMatch(/photo/)
+    expect(found[0].photos).toEqual([found[0].image])
     expect(
       (await getCatalogArticlesWith(payload, { query: 'CHEMISE' })).map((a) => a.title),
     ).toEqual(['Chemise portée'])
     expect(await getCatalogArticlesWith(payload, { category: 'Livres' })).toHaveLength(0)
-    expect((await getCategoriesWith(payload)).find((c) => c.name === 'Vêtements')).toBeTruthy()
+    expect((await getCategoriesWith(payload)).find((c) => c.name === 'Vêtements')).toMatchObject({
+      id: expect.stringMatching(/^\d+$/),
+    })
   })
 
   it('getArticle : article non publié → null', async () => {

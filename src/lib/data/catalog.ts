@@ -17,10 +17,9 @@ export type CatalogFilters = {
 const SORTS = { prix_asc: 'priceFcfa', prix_desc: '-priceFcfa', recents: '-publishedAt' } as const
 const PUBLIC: Where[] = [{ status: { equals: 'Publié' } }, { sold: { equals: false } }]
 
-export const photoUrl = (photos: Article['photos']) => {
-  const first = photos?.[0]
-  return (first && typeof first === 'object' ? (first as Media).url : null) ?? ''
-}
+export const photoUrls = (photos: Article['photos']) =>
+  (photos ?? []).flatMap((p) => (p && typeof p === 'object' && (p as Media).url ? [(p as Media).url!] : []))
+export const photoUrl = (photos: Article['photos']) => photoUrls(photos)[0] ?? ''
 const categoryName = (c: Article['category']) => (typeof c === 'object' ? (c as Category).name : '')
 
 // Only public fields of the seller leave the server (label and city, never e-mail or phone).
@@ -36,6 +35,7 @@ export function toCatalogArticle(a: Article): CatalogArticle {
     description: a.description,
     detailsNote: a.detailsNote ?? '',
     image: photoUrl(a.photos),
+    photos: photoUrls(a.photos),
     sellerLabel: seller?.sellerLabel ?? '',
     city: seller?.city ?? '',
     createdAtOrder: a.publishedAt ? new Date(a.publishedAt).getTime() : 0,
@@ -92,14 +92,14 @@ export async function getArticleWith(
 
 export async function getCategoriesWith(
   payload: Payload,
-): Promise<{ name: string; hasSize: boolean }[]> {
+): Promise<{ id: string; name: string; hasSize: boolean }[]> {
   const { docs } = await payload.find({
     collection: 'categories',
     sort: 'order',
     limit: 0,
     depth: 0,
   })
-  return docs.map((c) => ({ name: c.name, hasSize: Boolean(c.hasSize) }))
+  return docs.map((c) => ({ id: String(c.id), name: c.name, hasSize: Boolean(c.hasSize) }))
 }
 
 export const getCatalogArticles = async (filters?: CatalogFilters) =>

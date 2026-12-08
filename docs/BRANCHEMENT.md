@@ -8,8 +8,8 @@ Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement
 | Import | Fonction | Renvoie |
 |---|---|---|
 | `@/lib/data/catalog` | `getCatalogArticles({ query, category, condition: 'Tout'\|'Neuf'\|'Seconde main', size, minPrice, maxPrice, sort: 'prix_asc'\|'prix_desc'\|'recents' })` | `CatalogArticle[]` |
-| | `getArticle(id)` | `CatalogArticle \| null` (null si non publié ou vendu) |
-| | `getCategories()` | `{ name, hasSize }[]` |
+| | `getArticle(id)` | `CatalogArticle \| null` (null si non publié ou vendu). `photos: string[]` donne toutes les photos dans l'ordre (`image` = la première) |
+| | `getCategories()` | `{ id, name, hasSize }[]` (`id` à repasser à `upsertCategory` pour modifier une catégorie) |
 | `@/lib/data/seller` | `getMySubmissions()`, `getMySales()`, `getMyEarnings()` | `SellerSubmission[]`, `OrderRecord[]`, `{ pendingFcfa, paidFcfa, payouts: { amountFcfa, date }[] }` |
 | `@/lib/data/buyer` | `getMyOrders()`, `getMyClaims()` | `OrderRecord[]`, `MyClaim[]` |
 | `@/lib/data/notifications` | `getNotifications()` | cloche : `{ id, message, link?, createdAt, read }[]` |

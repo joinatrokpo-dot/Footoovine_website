@@ -21,6 +21,8 @@ export interface CatalogArticle {
   description: string
   detailsNote: string
   image: string
+  // Every photo, in order (image is the first one). Absent in the prototype data.
+  photos?: string[]
   sellerLabel: string
   city: string
   createdAtOrder: number
