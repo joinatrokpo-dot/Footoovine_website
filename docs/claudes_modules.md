@@ -47,10 +47,10 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
    - test Playwright couvrant le parcours complet : catalogue → panier → commande → « Livraison envoyée » → « Tout est conforme » → reversement ;
    - ajout de ce test à la CI.
 3. **Mise en production (lot 4)** :
-   - ~~`Dockerfile`~~ fait : image standalone (`docker compose --profile prod up -d --build`), migrations appliquées au démarrage, seed via `docker compose --profile tools run --rm tools`, sauvegarde `scripts/backup.sh` (à programmer en cron) ;
+   - ~~`Dockerfile`~~ fait : image standalone (`docker compose --profile prod up -d --build`), migrations appliquées au démarrage, seed via `docker compose --profile tools run --rm tools`, sauvegarde `scripts/backup.sh` ;
    - ~~photos privées avant publication~~ fait (champ `public` tenu par les hooks des articles) ;
    - ~~e-mails SMTP~~ fait : SMTP en production, aperçu dans n8n en développement (`N8N_EMAIL_WEBHOOK_URL`), « mot de passe oublié » côté serveur ; écrans à faire par Gemini ;
-   - sauvegardes de Postgres et du dossier `MEDIA_DIR` ;
+   - ~~sauvegardes~~ fait : `./tools/backup-cron.sh install` programme `scripts/backup.sh` chaque nuit à 3 h (base + médias, 14 jours) ; `./scripts/restore.sh --check` vérifie la dernière dans une base jetable, `./scripts/restore.sh AAAA-MM-JJ` restaure (avec confirmation). Reste : copier `backups/` hors du serveur ;
    - ~~`robots` et `sitemap`~~ fait (`src/app/robots.ts`, `src/app/sitemap.ts`, générés à chaque requête ; indexation seulement si `ROBOTS_ALLOW_INDEXING=true`) ;
    - ~~Cloudflare Turnstile~~ fait côté serveur (`lib/turnstile.ts`, vérifié dans `register` et `submitClaim`) ; widget à poser par Gemini.
 4. **Paiement réel (lot 5)**, une fois le prestataire choisi par la propriétaire :
