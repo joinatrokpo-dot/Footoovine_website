@@ -1,3 +1,5 @@
+import { siteUrl } from '@/lib/site'
+
 const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
@@ -6,7 +8,7 @@ export const resetSubject = () => 'Choisis un nouveau mot de passe Footoovine'
 
 // The link opens the site's own page (not /cms), which calls the resetPassword action.
 export function resetEmailHTML({ token, user }: { token?: string; user?: { firstName?: string | null } } = {}) {
-  const site = (process.env.SITE_URL || 'http://localhost:3004').replace(/\/$/, '')
+  const site = siteUrl()
   const link = `${site}${RESET_PATH}?token=${encodeURIComponent(token ?? '')}`
   const name = user?.firstName ? ` ${escape(user.firstName)}` : ''
   return `<!doctype html><html lang="fr"><body style="font-family:Arial,sans-serif;color:#2E1065;line-height:1.5">

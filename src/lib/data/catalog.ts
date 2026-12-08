@@ -106,3 +106,16 @@ export const getCatalogArticles = async (filters?: CatalogFilters) =>
   getCatalogArticlesWith(await getPayloadClient(), filters)
 export const getArticle = async (id: string) => getArticleWith(await getPayloadClient(), id)
 export const getCategories = async () => getCategoriesWith(await getPayloadClient())
+
+// Every published, unsold article for the sitemap: ids and dates only, no 200 cap.
+export async function getSitemapArticlesWith(payload: Payload): Promise<{ id: string; updatedAt: string }[]> {
+  const res = await payload.find({
+    collection: 'articles',
+    where: { and: PUBLIC },
+    select: { updatedAt: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: false,
+  })
+  return res.docs.map((a) => ({ id: String(a.id), updatedAt: a.updatedAt }))
+}

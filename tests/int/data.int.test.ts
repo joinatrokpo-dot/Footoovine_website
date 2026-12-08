@@ -17,7 +17,7 @@ import {
   getSellerReportsAs,
 } from '@/lib/data/admin'
 import { getMyOrdersAs } from '@/lib/data/buyer'
-import { getArticleWith, getCatalogArticlesWith, getCategoriesWith } from '@/lib/data/catalog'
+import { getArticleWith, getCatalogArticlesWith, getCategoriesWith, getSitemapArticlesWith } from '@/lib/data/catalog'
 import { getMyEarningsAs, getMySalesAs, getMySubmissionsAs } from '@/lib/data/seller'
 import { respondToDeliveryAs } from '@/lib/orders/buyerReturn'
 import { markDeliverySentAs } from '@/lib/orders/delivery'
@@ -97,6 +97,7 @@ describe('Fonctions serveur pour le front', () => {
     expect(await getArticleWith(payload, String(pending.id))).toBeNull()
     const published = await publish({})
     expect((await getArticleWith(payload, String(published.id)))?.title).toBe('Chemise en lin')
+    expect((await getSitemapArticlesWith(payload)).map((a) => a.id)).toEqual([String(published.id)])
   })
 
   it('getMySubmissions ne renvoie que les miennes', async () => {

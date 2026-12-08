@@ -51,7 +51,7 @@ Au 8 décembre : 84 tests passent, la CI est verte, la branche `feat/payload-set
    - ~~photos privées avant publication~~ fait (champ `public` tenu par les hooks des articles) ;
    - ~~e-mails SMTP~~ fait : SMTP en production, aperçu dans n8n en développement (`N8N_EMAIL_WEBHOOK_URL`), « mot de passe oublié » côté serveur ; écrans à faire par Gemini ;
    - sauvegardes de Postgres et du dossier `MEDIA_DIR` ;
-   - `robots` et `sitemap` côté serveur ;
+   - ~~`robots` et `sitemap`~~ fait (`src/app/robots.ts`, `src/app/sitemap.ts`, générés à chaque requête ; indexation seulement si `ROBOTS_ALLOW_INDEXING=true`) ;
    - ~~Cloudflare Turnstile~~ fait côté serveur (`lib/turnstile.ts`, vérifié dans `register` et `submitClaim`) ; widget à poser par Gemini.
 4. **Paiement réel (lot 5)**, une fois le prestataire choisi par la propriétaire :
    - adaptateur avec la même signature que `lib/payment/simulated.ts` ;
