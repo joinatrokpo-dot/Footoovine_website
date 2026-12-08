@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url'
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
 import { Claims } from './collections/Claims'
+import { Favorites } from './collections/Favorites'
 import { Media } from './collections/Media'
 import { Notifications } from './collections/Notifications'
 import { Orders } from './collections/Orders'
@@ -33,7 +34,7 @@ export default buildConfig({
     meta: { titleSuffix: ' — Footoovine CMS' },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications],
+  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications, Favorites],
   globals: [Settings],
   jobs: {
     tasks: [processReturnTimersTask],

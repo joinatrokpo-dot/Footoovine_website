@@ -71,7 +71,7 @@ M8 Administration : lit et pilote M2 à M9.  M9 Confiance : M2 + M1.  M10 Conten
 | **5. Paiement réel** | adaptateur du prestataire, fonds conservés, reversements différés, remboursements | M4, M6 | dépend du prestataire (§9) |
 | **6. Livraison** | coordination avec les prestataires béninois, instructions au vendeur | M5 | à définir avec la propriétaire (§8) |
 | **7. Conformité** | durée de conservation, export et suppression des données, mentions légales | M1, M9 | à définir (§9) |
-| **8. Évolutions** | nouvelles catégories, e-mail ou SMS, favoris, avis… | — | selon les besoins |
+| **8. Évolutions** | nouvelles catégories, e-mail ou SMS, ~~favoris~~ (fait : coups de cœur), avis… | — | selon les besoins |
 
 ---
 

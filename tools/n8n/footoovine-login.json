@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ftvLoginEmail01",
+    "name": "Footoovine — e-mail à chaque connexion",
+    "active": true,
+    "nodes": [
+      {
+        "id": "5b1d7e20-4c3a-4f8e-b0a1-000000000001",
+        "name": "Connexion sur le site",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [0, 0],
+        "webhookId": "footoovine-login",
+        "parameters": { "httpMethod": "POST", "path": "footoovine-login", "responseMode": "onReceived", "options": {} }
+      },
+      {
+        "id": "5b1d7e20-4c3a-4f8e-b0a1-000000000002",
+        "name": "Données de l'e-mail",
+        "notes": "E-mail à rédiger : ajouter ici un nœud « Send Email » (SMTP Footoovine) qui utilise ces champs.",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [260, 0],
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              { "id": "l1", "name": "à", "type": "string", "value": "={{ $json.body.email }}" },
+              { "id": "l2", "name": "prénom", "type": "string", "value": "={{ $json.body.firstName }}" },
+              { "id": "l3", "name": "date", "type": "string", "value": "={{ $json.body.at }}" },
+              { "id": "l4", "name": "ip", "type": "string", "value": "={{ $json.body.ip }}" },
+              { "id": "l5", "name": "appareil", "type": "string", "value": "={{ $json.body.userAgent }}" }
+            ]
+          },
+          "options": {}
+        }
+      }
+    ],
+    "connections": { "Connexion sur le site": { "main": [[{ "node": "Données de l'e-mail", "type": "main", "index": 0 }]] } },
+    "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "all" },
+    "pinData": {}
+  }
+]

@@ -12,6 +12,7 @@ Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement
 | | `getCategories()` | `{ id, name, hasSize }[]` (`id` à repasser à `upsertCategory` pour modifier une catégorie) |
 | `@/lib/data/seller` | `getMySubmissions()`, `getMySales()`, `getMyEarnings()` | `SellerSubmission[]`, `OrderRecord[]`, `{ pendingFcfa, paidFcfa, payouts: { amountFcfa, date }[] }` |
 | `@/lib/data/buyer` | `getMyOrders()`, `getMyClaims()` | `OrderRecord[]`, `MyClaim[]` |
+| `@/lib/data/favorites` | `getMyFavorites()`, `getMyFavoriteIds()` | coups de cœur encore en vente (`CatalogArticle[]`) ; ids des articles pour remplir les cœurs. Vide si personne n'est connecté |
 | `@/lib/data/notifications` | `getNotifications()` | cloche : `{ id, message, link?, createdAt, read }[]` |
 | `@/lib/data/admin` | `getPendingSubmissions()`, `getAdminOrders('toutes'\|'a_remettre'\|'en_livraison'\|'suspendues')`, `getOpenClaims()`, `getSellerReports()`, `getAdminFinance()`, `getCategories()`, `getSettings()` | réservé à l'équipe (404 sinon) |
 | `@/lib/payload` | `getCurrentUser()` ; `requireAdmin(permission?)` | à appeler en tête de `src/app/(frontend)/admin/page.tsx` : visiteur non connecté redirigé vers `/connexion`, simple membre → 404 |
@@ -24,6 +25,7 @@ Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement
 - `@/lib/actions/delivery` : `markDeliverySent(orderId)` (bouton « Livraison envoyée » du vendeur).
 - `@/lib/actions/buyerReturn` : `respondToDelivery(orderId, 'ok'|'issue'|'not_received')` (`issue` renvoie `next: 'claim_form'`), `submitClaim({ orderId, motif, description, photoIds, turnstileToken })`.
 - `@/lib/actions/reportSeller` : `reportSeller({ articleId, reason, details? })`.
+- `@/lib/actions/favorites` : `toggleFavorite(articleId)` → `{ ok: true, favorite }` (ajouté ou retiré) ; non connecté → `{ ok: false, needsLogin: true, error }` : renvoyer vers `/connexion?next=<page actuelle>`.
 - `@/lib/actions/notifications` : `markNotificationRead(id)`.
 - `@/lib/actions/admin` : `reviewSubmission(id, 'accepter'|'refuser'|'complement'|'publier', feedback?)`, `resolveClaim(id, 'reversement'|'remboursement', note?)`, `cancelUnavailableOrder(orderId)`, `upsertCategory({ id?, name, hasSize })`, `updateSettings({ commissionRate?, deliveryFeeFcfa? })`, `markReportHandled(id)`.
 
@@ -67,4 +69,8 @@ Les photos du catalogue, des fiches article et des commandes restent optimisées
    - fiche article : photo en arche sur fond lilas, 4 vignettes rondes (fondu flou de 240 ms au changement), feuille blanche avec titre, prix, capsule taille / état, bloc vendeuse et « Ajouter au panier » + bouton panier rond violet-900 ;
    - tuiles produit : titre et prix en haut, photo en bas à droite, flèche ronde en bas à gauche ;
    - animations : ease-out `cubic-bezier(0.23,1,0.32,1)`, `scale(0.97)` à l'appui, tout coupé sous `prefers-reduced-motion`.
-   Ni favoris, ni avis, ni stories : le cahier des charges ne les prévoit pas.
+   Ni avis, ni stories : le cahier des charges ne les prévoit pas.
+6. **Coups de cœur** (décision de la propriétaire, 8 décembre) : bouton cœur sur les tuiles du catalogue et sur la fiche article.
+   - Cœur plein `rose-500` quand l'article est un coup de cœur, contour sinon ; `aria-pressed` et `aria-label` « Ajouter aux coups de cœur » / « Retirer des coups de cœur ».
+   - Les états viennent de `getMyFavoriteIds()` ; au clic, `toggleFavorite(id)`. Si `needsLogin`, aller sur `/connexion?next=…` (un visiteur non connecté voit le cœur mais ne peut pas l'utiliser).
+   - Une page « Mes coups de cœur » dans le compte (`getMyFavorites()`), avec un état vide : « Touche le cœur d'un article pour le retrouver ici. »

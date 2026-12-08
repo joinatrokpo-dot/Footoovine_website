@@ -24,12 +24,12 @@ Fichiers : `package.json`, `src/collections/**`, `src/globals/**`, `src/access/*
 |---|---|---|---|
 | **M0 Socle** | Payload 3 sur Postgres, `/cms`, `lib/payload.ts` (session, `requireAdmin`), `withTransaction`, migrations, CI | — | — |
 | **M1 Comptes** | `Users` (compte unique, rôles et permissions admin, Mobile Money), inscription, connexion, déconnexion, `updatePayoutDetails` | `users`, `data` | export et suppression des données (lot 7) |
-| **M2 Catalogue** | `Categories`, `Articles` publiés, `getCatalogArticles` (filtres, tri, recherche), `getArticle`, `getCategories` | `categories`, `data` | pagination au-delà de 200 articles |
+| **M2 Catalogue** | `Categories`, `Articles` publiés, `getCatalogArticles` (filtres, tri, recherche), `getArticle`, `getCategories` ; coups de cœur (`Favorites`, `toggleFavorite`, `getMyFavorites`, `getMyFavoriteIds`, membres connectés seulement) | `categories`, `data` | pagination au-delà de 200 articles |
 | **M3 Soumission** | statuts et double validation (`hooks/articleWorkflow`), `submitArticle`, `submitFinalListing`, `reviewSubmission`, `Media` (8 photos, 10 Mo) | `articles`, `media` | — |
 | **M4 Commande** | `Orders` (montants figés), `placeOrder`, commission (30 % par défaut), frais de livraison dans `Settings` | `checkout`, `settings`, `unit/rules` | paiement réel (lot 5) |
 | **M5 Livraison** | `markDeliverySent`, tâche `processReturnTimers` (notification à +6 h, rappels toutes les 4 h, délai de 48 h) | `returnTimers`, `unit/rules` | prestataires de livraison (lot 6) |
 | **M6 Réclamations et reversements** | `Claims`, `Payouts` (un seul par commande), les 3 réponses de l'acheteur, réclamation, arbitrage par l'admin, reversement automatique à 48 h, annulation avec remboursement | `payouts`, `cancel` | — |
-| **M7 Notifications** | `Notifications`, `notifyUser`, `getNotifications`, `markNotificationRead` | dans les autres tests | envoi par e-mail ou SMS (lot 8) |
+| **M7 Notifications** | `Notifications`, `notifyUser`, `getNotifications`, `markNotificationRead` ; à chaque connexion, `hooks/notifyLogin` poste au webhook n8n `N8N_LOGIN_WEBHOOK_URL` (e-mail à rédiger dans `tools/n8n/footoovine-login.json`) | dans les autres tests | envoi par e-mail ou SMS (lot 8) |
 | **M8 Administration** | `lib/data/admin.ts` (soumissions, commandes, réclamations, signalements, finance, réglages), `lib/admin.ts`, `actions/admin.ts` | `data` | — |
 | **M9 Confiance** | `SellerReports`, `reportSeller`, `markReportHandled` | `reports` | durée de conservation des données (lot 7) |
 | **M10 Contenus** | rien côté serveur pour l'instant | — | une collection `Pages` si la propriétaire veut modifier les textes |

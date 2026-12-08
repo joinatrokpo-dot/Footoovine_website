@@ -6,6 +6,7 @@ import {
   userHasPermission,
   userIsAdmin,
 } from '@/access/isAdmin'
+import { notifyLogin } from '@/hooks/notifyLogin'
 import { resetEmailHTML, resetSubject } from '@/lib/email/resetPassword'
 
 // One account per person: the same user buys and sells. Admins are users with the 'admin' role.
@@ -35,6 +36,7 @@ export const Users: CollectionConfig = {
     delete: ({ req: { user } }) => userHasPermission(user, 'comptes'),
   },
   hooks: {
+    afterLogin: [notifyLogin],
     beforeChange: [
       // The first account ever created (via /cms) becomes a full admin, otherwise nobody could manage the site.
       async ({ data, operation, req }) => {
