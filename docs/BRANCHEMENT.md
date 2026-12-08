@@ -18,11 +18,11 @@ Les types renvoyés sont ceux de `src/lib/prototype-data.ts`. Un seul changement
 
 ## Actions (Server Actions, `{ ok: true } | { ok: false, error }`, message `error` en français et prêt à afficher)
 
-- `@/lib/actions/auth` : `register({ firstName, lastName, email, phone, password })` (connecte ensuite), `login({ email, password })`, `logout()`, `updatePayoutDetails({ mobileMoneyNumber, currentPassword })`, `requestPasswordReset({ email })` (répond toujours `ok`, même pour un e-mail inconnu), `resetPassword({ token, password })` (connecte ensuite).
+- `@/lib/actions/auth` : `register({ firstName, lastName, email, phone, password, turnstileToken })` (connecte ensuite), `login({ email, password })`, `logout()`, `updatePayoutDetails({ mobileMoneyNumber, currentPassword })`, `requestPasswordReset({ email })` (répond toujours `ok`, même pour un e-mail inconnu), `resetPassword({ token, password })` (connecte ensuite).
 - `@/lib/actions/checkout` : `placeOrder({ articleIds, delivery: { fullName, phone, address, notes? } })`.
 - `@/lib/actions/seller` : `submitArticle(formData)`, `submitFinalListing(id, formData)`. Champs : `title`, `category` (nom), `priceFcfa`, `condition`, `size`, `description`, `photos` (fichiers, 8 maximum, 10 Mo chacun).
 - `@/lib/actions/delivery` : `markDeliverySent(orderId)` (bouton « Livraison envoyée » du vendeur).
-- `@/lib/actions/buyerReturn` : `respondToDelivery(orderId, 'ok'|'issue'|'not_received')` (`issue` renvoie `next: 'claim_form'`), `submitClaim({ orderId, motif, description, photoIds })`.
+- `@/lib/actions/buyerReturn` : `respondToDelivery(orderId, 'ok'|'issue'|'not_received')` (`issue` renvoie `next: 'claim_form'`), `submitClaim({ orderId, motif, description, photoIds, turnstileToken })`.
 - `@/lib/actions/reportSeller` : `reportSeller({ articleId, reason, details? })`.
 - `@/lib/actions/notifications` : `markNotificationRead(id)`.
 - `@/lib/actions/admin` : `reviewSubmission(id, 'accepter'|'refuser'|'complement'|'publier', feedback?)`, `resolveClaim(id, 'reversement'|'remboursement', note?)`, `cancelUnavailableOrder(orderId)`, `upsertCategory({ id?, name, hasSize })`, `updateSettings({ commissionRate?, deliveryFeeFcfa? })`, `markReportHandled(id)`.
@@ -44,3 +44,27 @@ Les photos du catalogue, des fiches article et des commandes restent optimisées
 - Lien « Mot de passe oublié ? » sous le formulaire de `/connexion`, vers `/mot-de-passe-oublie`.
 - `/mot-de-passe-oublie` : champ e-mail → `requestPasswordReset({ email })` → toujours afficher « Si un compte existe pour cette adresse, un e-mail vient d'être envoyé (lien valable 1 heure). »
 - `/mot-de-passe/nouveau?token=…` (page ouverte depuis l'e-mail ; ce chemin est fixé côté serveur dans `src/lib/email/resetPassword.ts`) : nouveau mot de passe (8 caractères minimum) → `resetPassword({ token, password })` → en cas de succès, l'utilisateur est connecté : rediriger vers `/compte/acheteur`.
+
+## Anti-robot Turnstile (8 décembre) — à faire côté front
+
+`register` et `submitClaim` vérifient maintenant un jeton Cloudflare Turnstile (`turnstileToken`). Sans jeton valide, ils renvoient `{ ok: false, error: 'La vérification anti-robot a échoué…' }`.
+
+- Lire la clé publique **côté serveur** (`process.env.TURNSTILE_SITE_KEY`) dans la page `/inscription` et dans la page qui affiche le formulaire de réclamation, puis la passer en prop au composant client. Clé vide : n'afficher aucun widget (c'est le cas en e2e et en CI ; le serveur ne vérifie alors rien).
+- Widget : script `https://challenges.cloudflare.com/turnstile/v0/api.js` (avec `async defer`), puis `<div class="cf-turnstile" data-sitekey={siteKey} data-language="fr" data-theme="light" data-size="flexible">`. Au submit, lire le champ caché `cf-turnstile-response` du formulaire et l'envoyer comme `turnstileToken`.
+- Après un refus (`ok: false`), réinitialiser le widget (`window.turnstile?.reset()`) : un jeton ne sert qu'une fois.
+- En développement, les clés de test Cloudflare mises par `tools/` valident toujours : rien à créer.
+
+## Liste de travail de Gemini (8 décembre)
+
+1. **Committer le travail en cours** (pages `/comment-ca-marche`, `/politique-de-vente`, `/compte/vendeur/proposer`, `/compte/vendeur/politique-de-vente` et les composants modifiés) : il bloque l'ouverture de la PR vers `main`. Vérifier avant : `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`, `pnpm test:e2e`.
+2. **Photos privées** : `unoptimized` sur les trois `<Image>` listées plus haut (encore à faire).
+3. **Mot de passe oublié** : les deux écrans et le lien sur `/connexion` (encore à faire).
+4. **Turnstile** : le widget sur l'inscription et la réclamation (section ci-dessus).
+5. **Refonte du design** d'après le canvas validé « Template Footoovine » (https://claude.ai/artifact/V62oKnhbkb3aED3aR1F9Fb ; sources dans `design/template/*.dc.html`) :
+   - fond `#F1EFF6` (gris-100), cartes blanches avec l'ombre teintée `0 14px 30px -12px rgba(46,16,101,.22)`, boutons ronds blancs en relief, capsules creusées (`inset 0 2px 6px rgba(46,16,101,.12)`) pour les choix ;
+   - violet-900 pour la coque (barre de navigation flottante, bannière coup de cœur, total du panier, option choisie), violet-500 seulement pour le bouton principal, les prix et l'onglet actif, rose en petites touches (pastille, cercles, une tuile sur deux sur fond rose-50) ;
+   - écran d'intro « Coup de cœur du mois » (3 écrans, photos en arches) avant l'accueil ;
+   - fiche article : photo en arche sur fond lilas, 4 vignettes rondes (fondu flou de 240 ms au changement), feuille blanche avec titre, prix, capsule taille / état, bloc vendeuse et « Ajouter au panier » + bouton panier rond violet-900 ;
+   - tuiles produit : titre et prix en haut, photo en bas à droite, flèche ronde en bas à gauche ;
+   - animations : ease-out `cubic-bezier(0.23,1,0.32,1)`, `scale(0.97)` à l'appui, tout coupé sous `prefers-reduced-motion`.
+   Ni favoris, ni avis, ni stories : le cahier des charges ne les prévoit pas.

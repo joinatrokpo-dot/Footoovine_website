@@ -11,6 +11,7 @@ import {
   updatePayoutDetailsAs,
 } from '@/lib/account'
 import { getPayloadClient, getSession } from '@/lib/payload'
+import { CAPTCHA_ERROR, checkTurnstile } from '@/lib/turnstile'
 
 const FAILED = { ok: false as const, error: 'E-mail ou mot de passe incorrect.' }
 
@@ -33,7 +34,9 @@ export async function register(input: {
   email: string
   phone: string
   password: string
+  turnstileToken?: string
 }) {
+  if (!(await checkTurnstile(input?.turnstileToken))) return { ok: false as const, error: CAPTCHA_ERROR }
   const res = await registerWith(await getPayloadClient(), input as RegisterInput)
   if (!res.ok) return res
   return login({ email: res.email!, password: input.password })

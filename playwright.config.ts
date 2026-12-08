@@ -39,6 +39,9 @@ export default defineConfig({
       ...process.env,
       DATABASE_URL: e2eDatabaseUrl,
       MEDIA_DIR: e2eMediaDir,
+      // The e2e forms carry no Turnstile token: switch the check off.
+      TURNSTILE_SITE_KEY: '',
+      TURNSTILE_SECRET_KEY: '',
     },
   },
 })
