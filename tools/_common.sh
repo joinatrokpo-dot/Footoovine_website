@@ -81,8 +81,28 @@ ensure_env() {
     fi
     chmod 600 .env
   fi
+  [[ "$MODE" == dev ]] && ensure_seed_accounts
   load_env_file
   PORT="${APP_PORT:-3004}"
+}
+
+# Écrit CLÉ=valeur dans .env si la clé est absente ou vide (ne remplace jamais une valeur existante).
+set_env_default() {
+  local key="$1" value="$2"
+  if grep -qE "^$key=[[:space:]]*[^[:space:]#]" .env; then return; fi
+  if grep -qE "^$key=" .env; then
+    sed -i -E "s|^$key=.*|$key=$value|" .env
+  else
+    printf '%s=%s\n' "$key" "$value" >>.env
+  fi
+}
+
+# Développement : le seed crée des vendeuses, des acheteuses et des commandes, donc aussi le compte admin
+# (l'écran « premier compte » de Payload n'apparaît plus dès qu'un compte existe). Identifiants générés une fois.
+ensure_seed_accounts() {
+  set_env_default SEED_ADMIN_EMAIL admin@footoovine.local
+  set_env_default SEED_ADMIN_PASSWORD "$(random_hex 8)"
+  set_env_default SEED_DEMO_PASSWORD "$(random_hex 8)"
 }
 
 load_nvm() {
@@ -187,6 +207,11 @@ start_dev_server() {
     return
   fi
   port_busy && fail "Le port $PORT est déjà occupé par un autre programme. Libérez-le ou arrêtez-le d'abord."
+  # Next 16 refuse un second « next dev » dans le même dossier, même sur un autre port (verrou .next/dev/lock).
+  local lock_pid
+  lock_pid="$(sed -nE 's/.*"pid":([0-9]+).*/\1/p' .next/dev/lock 2>/dev/null || true)"
+  [[ -n "$lock_pid" ]] && kill -0 "$lock_pid" 2>/dev/null &&
+    fail "Un autre « next dev » tourne déjà dans ce dossier (PID $lock_pid, $(sed -nE 's/.*"appUrl":"([^"]+)".*/\1/p' .next/dev/lock)). Arrêtez-le : kill $lock_pid"
   info "Serveur de développement (journal : tools/logs/dev.log)…"
   # setsid : nouveau groupe de processus, pour pouvoir tout arrêter proprement (pnpm → next → workers).
   # PORT : Next écoute sur APP_PORT (sinon il prend 3000 et wait_for_site attend sur le mauvais port).
@@ -227,11 +252,13 @@ first_run_hints() {
     if [[ "$answer" =~ ^[oOyY] ]]; then
       info "Chargement des données de démonstration…"
       pnpm seed
+      info "Admin : $SEED_ADMIN_EMAIL / $SEED_ADMIN_PASSWORD  (site : /admin · Payload : /cms)"
+      info "Comptes de démo (ex. vendeuse-cotonou-01@demo.footoovine.local) : mot de passe $SEED_DEMO_PASSWORD"
     else
       info "Données de démonstration : « pnpm seed » quand vous voulez (jamais en production)."
     fi
   fi
   if [[ "$(db_query 'select count(*) from users')" == 0 ]]; then
-    info "Aucun compte : créez le premier compte administrateur sur http://localhost:$PORT/admin"
+    info "Aucun compte : créez le premier compte administrateur sur http://localhost:$PORT/cms"
   fi
 }
