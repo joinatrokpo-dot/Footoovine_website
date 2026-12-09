@@ -298,3 +298,26 @@
     animation: none;
   }
 }
+
+/* Footer drip menu: items fall in behind the liquid, leave fast before it rises. */
+.drip-item {
+  opacity: 0;
+  transform: translateY(-42px) scale(0.97);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drip-item.is-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.35s, 0.45s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drip-item { transform: none; transition: opacity 0.2s ease; }
+}
+
+/* Footer "Explorer le site" bar: crisp press feedback. */
+.explore-bar {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.explore-bar:active {
+  transform: scale(0.98);
+}

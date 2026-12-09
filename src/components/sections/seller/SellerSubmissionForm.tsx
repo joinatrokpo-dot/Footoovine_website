@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import {
   MAX_ARTICLE_PHOTOS,
+  shrinkPhoto,
   validateArticlePhotos,
 } from '@/components/sections/seller/photoValidation'
 import { useFootoovine } from '@/context/FootoovineContext'
@@ -94,7 +95,7 @@ export function SellerSubmissionForm({
     formData.set('audience', audience)
     if (size.trim()) formData.set('size', size.trim())
     formData.set('description', description.trim())
-    for (const file of photos) formData.append('photos', file)
+    for (const file of await Promise.all(photos.map((f) => shrinkPhoto(f)))) formData.append('photos', file)
 
     setSubmitting(true)
     const res = await submitArticle(formData)

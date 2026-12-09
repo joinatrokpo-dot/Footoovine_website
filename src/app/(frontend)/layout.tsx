@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { userIsAdmin, type AdminPermission } from '@/access/isAdmin'
-import { archivo, rubik, shrikhand } from '@/app/fonts'
+import { archivo, poppins, rubik, shrikhand } from '@/app/fonts'
 import { FrontendChrome } from '@/components/layout/FrontendChrome'
 import type { SessionUserSummary } from '@/context/FootoovineContext'
 import { getNotifications } from '@/lib/data/notifications'
@@ -48,7 +48,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     : null
 
   return (
-    <html lang="fr" className={`${archivo.variable} ${rubik.variable} ${shrikhand.variable}`}>
+    <html lang="fr" className={`${archivo.variable} ${poppins.variable} ${rubik.variable} ${shrikhand.variable}`}>
       <body className="min-h-dvh bg-[#EEEAF4] text-[#1E1A24] antialiased">
         <FrontendChrome
           initialUser={initialUser}

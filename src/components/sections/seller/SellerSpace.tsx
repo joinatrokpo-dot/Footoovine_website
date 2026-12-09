@@ -16,6 +16,7 @@ import { useState } from 'react'
 
 import {
   MAX_ARTICLE_PHOTOS,
+  shrinkPhoto,
   validateArticlePhotos,
 } from '@/components/sections/seller/photoValidation'
 import { SalesPolicyContent } from '@/components/sections/seller/SalesPolicyContent'
@@ -120,7 +121,7 @@ export function SellerSpace({
     formData.set('priceFcfa', String(Math.max(1, Number(editPrice) || 0)))
     formData.set('size', editSize.trim())
     formData.set('description', editDescription.trim())
-    for (const file of editPhotos) formData.append('photos', file)
+    for (const file of await Promise.all(editPhotos.map((f) => shrinkPhoto(f)))) formData.append('photos', file)
 
     setEditBusy(true)
     const res = await submitFinalListing(id, formData)

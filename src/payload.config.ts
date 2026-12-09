@@ -1,10 +1,12 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { fr } from '@payloadcms/translations/languages/fr'
 import path from 'path'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { userIsAdmin } from './access/isAdmin'
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
 import { Claims } from './collections/Claims'
@@ -40,7 +42,16 @@ export default buildConfig({
     tasks: [processReturnTimersTask],
     // Picks up (and schedules) queued jobs every minute; never during tests, which drive the clock themselves.
     autoRun: [{ cron: '0 * * * * *', queue: 'default' }],
-    shouldAutoRun: () => !process.env.VITEST,
+    // Serverless (Vercel) has no long-lived process: an external cron calls GET /api/payload-jobs/run instead.
+    shouldAutoRun: () => !process.env.VITEST && !process.env.VERCEL,
+    access: {
+      // Admins, or the cron caller, which sends "Authorization: Bearer CRON_SECRET" (Vercel Cron does).
+      run: ({ req }) => {
+        const secret = process.env.CRON_SECRET
+        if (secret && req.headers.get('authorization') === `Bearer ${secret}`) return true
+        return userIsAdmin(req.user)
+      },
+    },
   },
   // Applies to uploads over HTTP (the trust boundary): photos are capped at 8 MB.
   upload: { limits: { fileSize: 8_000_000 }, abortOnLimit: true },
@@ -56,4 +67,23 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
+  // Photos in an S3 bucket (Supabase Storage on Vercel, which has no disk); local MEDIA_DIR otherwise.
+  // Files stay served through /api/media/file/…, so the Media read access still applies.
+  plugins: process.env.S3_BUCKET
+    ? [
+        s3Storage({
+          collections: { media: true },
+          bucket: process.env.S3_BUCKET,
+          config: {
+            endpoint: process.env.S3_ENDPOINT,
+            region: process.env.S3_REGION || 'auto',
+            forcePathStyle: true,
+            credentials: {
+              accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+              secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+            },
+          },
+        }),
+      ]
+    : [],
 })

@@ -7,6 +7,7 @@ import { useState } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { respondToDelivery, submitClaim } from '@/lib/actions/buyerReturn'
+import { shrinkPhoto } from '@/components/sections/seller/photoValidation'
 import type { MyClaim } from '@/lib/data/buyer'
 import { CLAIM_MOTIFS, formatFcfa, type OrderRecord } from '@/lib/prototype-data'
 
@@ -18,7 +19,7 @@ interface OrderTrackingPanelProps {
 
 async function uploadClaimPhoto(file: File): Promise<string> {
   const form = new FormData()
-  form.append('file', file)
+  form.append('file', await shrinkPhoto(file))
   form.append('_payload', JSON.stringify({ alt: file.name || 'Preuve réclamation', usage: 'reclamation' }))
 
   const res = await fetch('/api/media', {

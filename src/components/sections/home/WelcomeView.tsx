@@ -82,6 +82,17 @@ export function WelcomeView({
           <div className="absolute top-0 right-0 h-[156px] w-[160px] overflow-hidden rounded-l-[80px]">
             <Image src={highlight.image} alt="" fill priority sizes="160px" className="object-cover" />
           </div>
+          {/* Translucent like the photo buttons of the Fiche: back to the intro's picks of the month. */}
+          <Link
+            href="/bienvenue"
+            aria-label="Revoir les pépites du mois"
+            className="press absolute top-2.5 right-2.5 flex h-8 items-center gap-1 rounded-full border border-white/30 bg-[#1E1A24]/40 pr-2.5 pl-2 text-[11px] font-semibold text-white backdrop-blur-md"
+          >
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" />
+            </svg>
+            Pépites du mois
+          </Link>
         </div>
       )}
 

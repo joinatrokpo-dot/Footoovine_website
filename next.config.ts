@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '*': ['./*.md', './*.pdf', './tests/**', './seed/**', './docs/**', './Dockerfile', './docker-compose.yml'],
   },
+  // Photos are shrunk in the browser (shrinkPhoto) and must stay under Vercel's 4.5 MB request cap.
+  experimental: { serverActions: { bodySizeLimit: '4mb' } },
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1600],
