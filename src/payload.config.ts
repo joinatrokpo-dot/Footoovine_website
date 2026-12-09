@@ -69,21 +69,21 @@ export default buildConfig({
   sharp,
   // Photos in an S3 bucket (Supabase Storage on Vercel, which has no disk); local MEDIA_DIR otherwise.
   // Files stay served through /api/media/file/…, so the Media read access still applies.
-  plugins: process.env.S3_BUCKET
-    ? [
-        s3Storage({
-          collections: { media: true },
-          bucket: process.env.S3_BUCKET,
-          config: {
-            endpoint: process.env.S3_ENDPOINT,
-            region: process.env.S3_REGION || 'auto',
-            forcePathStyle: true,
-            credentials: {
-              accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
-              secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
-            },
-          },
-        }),
-      ]
-    : [],
+  // Always registered (disabled without S3_BUCKET) so the admin import map is the same in dev and on Vercel.
+  plugins: [
+    s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      collections: { media: true },
+      bucket: process.env.S3_BUCKET || '',
+      config: {
+        endpoint: process.env.S3_ENDPOINT,
+        region: process.env.S3_REGION || 'auto',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  ],
 })
