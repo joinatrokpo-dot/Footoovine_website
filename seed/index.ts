@@ -12,6 +12,8 @@ import { placeOrderAs } from '@/lib/orders/placeOrder'
 import { CATEGORIES, INITIAL_ARTICLES, INITIAL_SELLER_SUBMISSIONS } from '@/lib/prototype-data'
 import type { Article, User } from '@/payload-types'
 
+import { TEST_CATALOGUE } from './test-catalogue'
+
 const payload = await getPayload({ config })
 const HOUR = 3_600_000
 const SIZED = new Set(['Vêtements', 'Chaussures'])
@@ -133,6 +135,15 @@ for (const a of INITIAL_ARTICLES) {
     publishedAt: new Date(now - (10 - a.createdAtOrder) * HOUR).toISOString(),
   })
   published.set(a.title, doc)
+}
+
+// Extra listings so every category has articles while testing.
+for (const [i, a] of TEST_CATALOGUE.entries()) {
+  await article(sellers.get(a.sellerLabel)!, a, {
+    status: 'Publié',
+    reviewStage: 'finale',
+    publishedAt: new Date(now - (20 + i) * HOUR).toISOString(),
+  })
 }
 
 // The pending listings of the prototype's seller space belong to "Vendeuse Cotonou-01".
