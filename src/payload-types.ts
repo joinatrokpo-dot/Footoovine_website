@@ -211,6 +211,8 @@ export interface Media {
    */
   public?: boolean | null;
   owner?: (number | null) | User;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -628,6 +630,8 @@ export interface MediaSelect<T extends boolean = true> {
   usage?: T;
   public?: T;
   owner?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -73,6 +73,8 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: Boolean(process.env.S3_BUCKET),
+      // Same schema (the _objectKey column) with or without S3, so one set of migrations fits both.
+      alwaysInsertFields: true,
       collections: { media: true },
       bucket: process.env.S3_BUCKET || '',
       config: {
