@@ -38,3 +38,4 @@ pnpm-debug.log*
 
 # Sauvegardes (scripts/backup.sh)
 /backups/
+.vercel
