@@ -2,13 +2,18 @@
 
 import { CheckCircle2 } from 'lucide-react'
 import { usePathname } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
+import { NavProgress } from '@/components/layout/NavProgress'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { ArticleModal } from '@/components/sections/home/ArticleModal'
 import { CartDrawer } from '@/components/sections/home/CartDrawer'
-import { FootoovineProvider, type SessionUserSummary, useFootoovine } from '@/context/FootoovineContext'
+import {
+  FootoovineProvider,
+  type SessionUserSummary,
+  useFootoovine,
+} from '@/context/FootoovineContext'
 import type { BellNotification } from '@/lib/data/notifications'
 
 function FrontendChromeInner({ children }: { children: ReactNode }) {
@@ -30,6 +35,9 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
   return (
     // Phone column centred on every screen size (lavender prototype, 390 px wide).
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[#F4F1F6] shadow-[0_0_60px_-20px_rgba(30,26,36,0.25)]">
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       <main className="flex-1">{children}</main>
       {!isIntro && <SiteFooter />}
       {!isIntro && <MobileBottomNav />}

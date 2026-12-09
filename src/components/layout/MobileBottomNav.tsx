@@ -80,6 +80,7 @@ export function MobileBottomNav() {
         <Link
           key={it.href}
           href={it.href}
+          prefetch
           aria-label={it.label}
           aria-current={it.active ? 'page' : undefined}
           className={`press relative flex h-12 w-12 items-center justify-center rounded-full ${

@@ -74,6 +74,7 @@ export function WelcomeView({
             </div>
             <Link
               href={`/article/${highlight.id}`}
+              prefetch
               className="press self-start rounded-full bg-[#BDB3D6] px-4 py-2.5 text-sm font-semibold text-[#1E1A24]"
             >
               Voir l’article

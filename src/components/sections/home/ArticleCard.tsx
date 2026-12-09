@@ -40,7 +40,7 @@ export function ArticleCard({
   return (
     <div className="rounded-[22px] bg-white px-1.5 pt-1.5 pb-3">
       <div className="relative">
-        <Link href={`/article/${article.id}`} className="relative block h-[150px] overflow-hidden rounded-[18px] bg-[#EEEAF4]">
+        <Link href={`/article/${article.id}`} prefetch className="relative block h-[150px] overflow-hidden rounded-[18px] bg-[#EEEAF4]">
           <Image
             src={article.image || '/images/articles/chemise-bleue.jpg'}
             alt={article.title}
@@ -60,7 +60,7 @@ export function ArticleCard({
           <HeartIcon filled={fav} />
         </button>
       </div>
-      <Link href={`/article/${article.id}`} className="block">
+      <Link href={`/article/${article.id}`} prefetch className="block">
         <p className="mx-1.5 mt-2.5 truncate text-sm leading-[18px]">{article.title}</p>
         <p className="mx-1.5 mt-0.5 text-[15px] font-semibold">{formatFcfa(article.priceFcfa)}</p>
       </Link>

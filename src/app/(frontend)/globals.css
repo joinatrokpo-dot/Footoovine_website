@@ -321,3 +321,15 @@
 .explore-bar:active {
   transform: scale(0.98);
 }
+
+/* Navigation progress bar: fast start, then slows down as it waits for the server. */
+.nav-progress {
+  width: 0;
+  animation: nav-progress 6s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+}
+@keyframes nav-progress {
+  to { width: 90%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress { animation: none; width: 60%; opacity: 0.8; }
+}
