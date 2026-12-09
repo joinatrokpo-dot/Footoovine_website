@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Notre histoire — Shop. Sell. Slay.</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Rubik:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#EEEAF4;color:#1E1A24}
+:focus-visible{outline:2px solid #4B4163;outline-offset:3px;border-radius:12px}
+nav :focus-visible{outline-color:#F2C4D2}
+body{font-variant-numeric:tabular-nums}
+@keyframes fv-rise{from{opacity:.35;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fv-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fv-stagger>:not(nav){animation:fv-rise 640ms cubic-bezier(.16,1,.3,1) both}
+.fv-stagger>:nth-child(2){animation-delay:70ms}.fv-stagger>:nth-child(3){animation-delay:140ms}.fv-stagger>:nth-child(4){animation-delay:210ms}.fv-stagger>:nth-child(5){animation-delay:280ms}.fv-stagger>:nth-child(6){animation-delay:350ms}.fv-stagger>:nth-child(7){animation-delay:420ms}.fv-stagger>:nth-child(n+8){animation-delay:490ms}
+.fv-marquee{animation:fv-slide 22s linear infinite}.fv-marquee:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fv-stagger>*,.fv-marquee{animation:none!important}}
+
+a{color:#1E1A24}a:hover{color:#6B6573}
+.next:active{transform:scale(.97)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FAF8F6; font-family: 'Rubik', system-ui, sans-serif; color: #1E1A24">
+  <div class="fv-stagger" style="position: relative; height: 100%; box-sizing: border-box; padding: 56px 24px 32px; display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-family: 'Shrikhand', serif; font-size: 30px; line-height: 34px; color: #1E1A24">Footoovine</span>
+      <a href="Accueil.dc.html" style="font-size: 14px; font-weight: 500; color: #6B6573; text-decoration: none; padding: 14px 0">Passer</a>
+    </div>
+
+    <div aria-hidden="true" style="margin: 18px -24px 0; background: #4B4163; overflow: hidden; height: 56px; display: flex; align-items: center">
+      <div class="fv-marquee" style="width: max-content; white-space: nowrap; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 24px; line-height: 56px; color: #FFFFFF">SHOP · SELL · SLAY · SECONDE VIE · SHOP · SELL · SLAY · SECONDE VIE · </div>
+    </div>
+
+    <h1 style="margin: 26px 0 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 26px; line-height: 30px">Donne une seconde vie à tes vêtements.</h1>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 22px; color: #6B6573">Ce que tu ne portes plus peut faire le bonheur d'une autre.</p>
+
+    <div style="margin-top: 22px; display: flex; flex-direction: column">
+      <div style="border-top: 1px solid #E6E1EC; padding: 14px 0 12px">
+        <p style="margin: 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 30px; line-height: 34px; color: #1E1A24">Shop.</p>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #4F4957">Des pièces uniques, vérifiées, payées en toute confiance.</p>
+      </div>
+      <div style="border-top: 1px solid #E6E1EC; padding: 14px 0 12px">
+        <p style="margin: 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 30px; line-height: 34px; color: #4B4163">Sell.</p>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #4F4957">Ce qui dort sur tes cintres peut te rapporter de l'argent.</p>
+      </div>
+      <div style="border-top: 1px solid #E6E1EC; padding: 14px 0 12px">
+        <p style="margin: 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 30px; line-height: 34px; color: #9A4864">Slay.</p>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #4F4957">Porte ce qui te ressemble, sans acheter neuf.</p>
+      </div>
+    </div>
+
+    <a class="next" href="Accueil.dc.html" style="margin-top: auto; height: 52px; border-radius: 999px; background: #4B4163; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; transition: transform 160ms cubic-bezier(.23,1,.32,1)">Découvrir les pièces</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

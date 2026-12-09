@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Panier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Rubik:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#EEEAF4;color:#1E1A24}
+:focus-visible{outline:2px solid #4B4163;outline-offset:3px;border-radius:12px}
+nav :focus-visible{outline-color:#F2C4D2}
+body{font-variant-numeric:tabular-nums}
+@keyframes fv-rise{from{opacity:.35;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fv-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fv-stagger>:not(nav){animation:fv-rise 640ms cubic-bezier(.16,1,.3,1) both}
+.fv-stagger>:nth-child(2){animation-delay:70ms}.fv-stagger>:nth-child(3){animation-delay:140ms}.fv-stagger>:nth-child(4){animation-delay:210ms}.fv-stagger>:nth-child(5){animation-delay:280ms}.fv-stagger>:nth-child(6){animation-delay:350ms}.fv-stagger>:nth-child(7){animation-delay:420ms}.fv-stagger>:nth-child(n+8){animation-delay:490ms}
+.fv-marquee{animation:fv-slide 22s linear infinite}.fv-marquee:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fv-stagger>*,.fv-marquee{animation:none!important}}
+
+a{color:#1E1A24}a:hover{color:#6B6573}
+button{font:inherit;color:inherit;cursor:pointer}
+.press{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.press:active{transform:scale(.96)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F1F6; font-family: 'Rubik', system-ui, sans-serif; color: #1E1A24; padding: 56px 20px 0">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a class="press" href="Fiche.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #1E1A24; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></a>
+    <span style="font-size: 14px; color: #6B6573">{{countLabel}}</span>
+  </div>
+  <h1 style="margin: 18px 0 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-size: 28px; line-height: 34px; font-stretch: 112%; letter-spacing: -.01em">Ton panier</h1>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+      <div style="display: flex; gap: 14px; align-items: center; background: #FFFFFF; border-radius: 22px; padding: 8px 8px 8px 8px">
+        <img src="{{it.img}}" alt="" style="width: 76px; height: 76px; border-radius: 16px; object-fit: cover; flex: none">
+        <div style="flex: 1; min-width: 0">
+          <p style="margin: 0; font-size: 15px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.title}}</p>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #6B6573">{{it.size}}</p>
+          <p style="margin: 6px 0 0; font-size: 16px; font-weight: 600">{{it.price}}</p>
+        </div>
+        <button class="press" aria-label="Retirer {{it.title}} du panier" onClick="{{it.remove}}" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F4F1F6; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"></path><path d="M10 7V5h4v2"></path><path d="M7 7l1 13h8l1-13"></path></svg></button>
+      </div>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 8px; background: #FFFFFF; border-radius: 22px; padding: 24px; text-align: center">
+      <p style="margin: 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-size: 20px; font-stretch: 112%; letter-spacing: -.01em">Ton panier est vide</p>
+      <a href="Accueil.dc.html" style="display: inline-block; margin-top: 8px; font-size: 14px; color: #1E1A24; padding: 13px 0">Retour au catalogue</a>
+    </div>
+  </sc-if>
+
+  <div style="margin-top: 14px; display: flex; gap: 10px; align-items: flex-start; background: #EEEAF4; border-radius: 18px; padding: 14px 16px">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E1A24" stroke-width="1.8" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+    <p style="margin: 0; font-size: 13px; line-height: 19px">Ton paiement est gardé par Footoovine. La vendeuse le reçoit quand tu as confirmé la réception.</p>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 32px 32px 0 0; padding: 20px 24px 32px">
+    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #6B6573"><span>Articles</span><span>{{subtotal}}</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #6B6573; margin-top: 6px"><span>Livraison</span><span>1 000 FCFA</span></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 16px">
+      <div>
+        <p style="margin: 0; font-size: 13px; color: #6B6573">Total</p>
+        <p style="margin: 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-size: 24px; line-height: 32px; font-stretch: 112%; letter-spacing: -.01em">{{total}}</p>
+      </div>
+      <a class="press" href="Main.dc.html" style="height: 56px; padding: 0 30px; border-radius: 999px; background: #4B4163; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600">Commander</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { gone: {} }; }
+  renderVals() {
+    const B = '/_blob/';
+    const fmt = (n) => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA';
+    const all = [
+      { id: 1, title: 'Robe midi fluide lilas', size: 'Taille M', amount: 7500, img: B + '72b1ef369c759bb77bbec5b7280844a1' },
+      { id: 2, title: 'Jean droit taille haute', size: 'Taille S', amount: 4500, img: B + '525783ccba0315a328d811d2c7c16413' },
+      { id: 3, title: 'Baskets blanches épurées', size: 'Pointure 39', amount: 6500, img: B + '56a4def5ca2ffb5ce9a3fbd892fe34b8' },
+    ];
+    const items = all.filter((it) => !this.state.gone[it.id])
+      .map((it) => ({ ...it, price: fmt(it.amount), remove: () => this.setState({ gone: { ...this.state.gone, [it.id]: true } }) }));
+    const sum = items.reduce((s, it) => s + it.amount, 0);
+    const n = items.length;
+    return { items, empty: n === 0, countLabel: n === 1 ? '1 article' : n + ' articles',
+      subtotal: fmt(sum), total: fmt(n ? sum + 1000 : 0) };
+  }
+}
+</script>
+</body>
+</html>

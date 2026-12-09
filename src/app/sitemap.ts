@@ -7,7 +7,7 @@ import { siteUrl } from '@/lib/site'
 // Built per request: the database is not reachable when the image is built.
 export const dynamic = 'force-dynamic'
 
-const PAGES = ['', '/catalogue', '/comment-ca-marche', '/politique-de-vente', '/contact']
+const PAGES = ['', '/catalogue', '/comment-ca-marche', '/notre-histoire', '/politique-de-vente', '/contact']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteUrl()

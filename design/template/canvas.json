@@ -1,0 +1,13 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-08T17:52:00Z"},"title":"Template Footoovine","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"Coup de cœur du mois (intro)","is_interactive":true,"radius":40},
+"Accueil.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"Accueil","radius":40},
+"Catalogue.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"Catalogue et filtres","is_interactive":true,"radius":40},
+"Fiche.dc.html":{"x":1410,"y":0,"w":390,"h":844,"title":"Fiche article (scène photo)","is_interactive":true,"radius":40},
+"Panier.dc.html":{"x":1880,"y":0,"w":390,"h":844,"title":"Panier, livraison et paiement","radius":40},
+"Suivi.dc.html":{"x":2350,"y":0,"w":390,"h":844,"title":"Suivi de commande","is_interactive":true,"radius":40},
+"Vendeuse.dc.html":{"x":2820,"y":0,"w":390,"h":844,"title":"Espace vendeuse","radius":40},
+"Admin.dc.html":{"x":0,"y":1187,"w":1280,"h":800,"title":"Admin","expand":"fill"}},
+"order":["Main.dc.html","Accueil.dc.html","Catalogue.dc.html","Fiche.dc.html","Panier.dc.html","Suivi.dc.html","Vendeuse.dc.html","Admin.dc.html"],
+"notes":{"t1":{"x":0,"y":-300,"text":"Footoovine — scène photo, mobile","kind":"title1","maxW":3210},"t2":{"x":0,"y":964,"text":"Espace admin","kind":"title1","maxW":1280}},
+"designSystems":[{"title":"Footoovine","namespace":"footoovine","artifact":"https://claude.ai/artifact/52c6300c-00ed-43a5-b72b-4948abcf4151","version":"1796678770-fb76","copiedAt":"2026-12-08T17:52:00Z"}]}

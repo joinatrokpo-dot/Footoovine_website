@@ -1,13 +1,14 @@
 import type { Payload, Where } from 'payload'
 
 import { getPayloadClient } from '@/lib/payload'
-import type { ArticleCondition, CatalogArticle } from '@/lib/prototype-data'
+import type { ArticleAudience, ArticleCondition, CatalogArticle } from '@/lib/prototype-data'
 import type { Article, Category, Media, User } from '@/payload-types'
 
 export type CatalogFilters = {
   query?: string
   category?: string
   condition?: 'Tout' | ArticleCondition
+  audience?: 'Tout' | ArticleAudience
   size?: string
   minPrice?: number
   maxPrice?: number
@@ -31,8 +32,9 @@ export function toCatalogArticle(a: Article): CatalogArticle {
     category: categoryName(a.category),
     priceFcfa: a.priceFcfa,
     condition: a.condition,
+    audience: a.audience ?? undefined,
     size: a.size ?? undefined,
-    description: a.description,
+    description: a.description ?? '',
     detailsNote: a.detailsNote ?? '',
     image: photoUrl(a.photos),
     photos: photoUrls(a.photos),
@@ -54,8 +56,14 @@ export async function getCatalogArticlesWith(
   if (query) and.push({ or: [{ title: { like: query } }, { description: { like: query } }] })
   const category = str(filters.category)
   if (category && category !== 'Toutes') and.push({ 'category.name': { equals: category } })
-  if (filters.condition === 'Neuf' || filters.condition === 'Seconde main') {
+  if (filters.condition === 'Neuf' || filters.condition === 'Seconde vie') {
     and.push({ condition: { equals: filters.condition } })
+  }
+  // Mixte articles belong to both Femme and Homme.
+  if (filters.audience === 'Femme' || filters.audience === 'Homme') {
+    and.push({ audience: { in: [filters.audience, 'Mixte'] } })
+  } else if (filters.audience === 'Enfant' || filters.audience === 'Mixte') {
+    and.push({ audience: { equals: filters.audience } })
   }
   const size = str(filters.size, 30)
   if (size) and.push({ size: { equals: size } })

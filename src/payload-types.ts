@@ -231,10 +231,11 @@ export interface Article {
   id: number;
   title: string;
   category: number | Category;
+  audience?: ('Femme' | 'Homme' | 'Enfant' | 'Mixte') | null;
   priceFcfa: number;
-  condition: 'Neuf' | 'Seconde main';
+  condition: 'Neuf' | 'Seconde vie';
   size?: string | null;
-  description: string;
+  description?: string | null;
   detailsNote?: string | null;
   photos: (number | Media)[];
   seller?: (number | null) | User;
@@ -646,6 +647,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   category?: T;
+  audience?: T;
   priceFcfa?: T;
   condition?: T;
   size?: T;

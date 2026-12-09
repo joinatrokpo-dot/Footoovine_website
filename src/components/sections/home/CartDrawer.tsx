@@ -23,19 +23,19 @@ export function CartDrawer({ open, items, onClose, onRemoveItem }: CartDrawerPro
       role="dialog"
       aria-modal="true"
       aria-label="Panier et livraison"
-      className="fixed inset-0 z-50 flex justify-end bg-[#2E1065]/35 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1E1A24]/35 backdrop-blur-sm"
     >
       <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl animate-ftv-enter">
-        <div className="flex items-center justify-between border-b border-[#E9E2F7] px-6 py-5">
+        <div className="flex items-center justify-between border-b border-[#DCD6E3] px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F3EEFF] text-[#7C3AED]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EEEAF4] text-[#4B4163]">
               <ShoppingBag className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-[#2E1065]">Mon panier</h2>
-              <p className="text-xs text-[#6B6880]">
+              <h2 className="text-lg font-extrabold text-[#1E1A24]">Mon panier</h2>
+              <p className="text-xs text-[#6B6573]">
                 {items.length} {items.length > 1 ? 'articles' : 'article'} ·{' '}
-                <Link href="/panier" onClick={onClose} className="font-bold text-[#6D28D9] hover:underline">
+                <Link href="/panier" onClick={onClose} className="font-bold text-[#4B4163] hover:underline">
                   Voir en pleine page
                 </Link>
               </p>
@@ -46,7 +46,7 @@ export function CartDrawer({ open, items, onClose, onRemoveItem }: CartDrawerPro
             type="button"
             onClick={onClose}
             aria-label="Fermer le panier"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3EEFF] text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>

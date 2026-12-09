@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Charte graphique Footoovine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Rubik:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#EEEAF4;color:#1E1A24}
+:focus-visible{outline:2px solid #4B4163;outline-offset:3px;border-radius:12px}
+nav :focus-visible{outline-color:#F2C4D2}
+body{font-variant-numeric:tabular-nums}
+a{color:#4B4163}a:hover{color:#1E1A24}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1960px; box-sizing: border-box; padding: 64px; background: #FAF8F6; color: #1E1A24; font-family: 'Rubik', system-ui, sans-serif; display: flex; flex-direction: column; gap: 56px">
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+    <div>
+      <p style="margin: 0; font-family: 'Shrikhand', serif; font-size: 40px; line-height: 48px">Footoovine</p>
+      <h1 style="font-family: 'Archivo', system-ui, sans-serif; margin: 8px 0 0; font-size: 34px; line-height: 40px; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em">Charte graphique</h1>
+      <p style="margin: 8px 0 0; font-size: 15px; line-height: 22px; color: #6B6573">Shop. Sell. Slay. — donne une seconde vie à tes vêtements. Lavande éteinte, touche de rose, fonds clairs ; toutes les paires ci-dessous passent le niveau AA des WCAG.</p>
+    </div>
+    <div aria-hidden="true" style="display: flex; gap: 8px">
+      <span style="width: 56px; height: 56px; border-radius: 50%; background: #4B4163"></span>
+      <span style="width: 56px; height: 56px; border-radius: 50%; background: #BDB3D6"></span>
+      <span style="width: 56px; height: 56px; border-radius: 50%; background: #D98FA6"></span>
+      <span style="width: 56px; height: 56px; border-radius: 50%; background: #F7E6EC"></span>
+    </div>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <div>
+        <p style="margin: 0; font-size: 11px; line-height: 24px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6B6573">{{g.label}}</p>
+        <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px">
+          <sc-for list="{{g.items}}" as="c" hint-placeholder-count="3">
+            <div style="height: 208px; border-radius: 20px; overflow: hidden; background: #FFFFFF; border: 1px solid #E6E1EC; display: flex; flex-direction: column">
+              <div style="height: 96px; background: {{c.hex}}"></div>
+              <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+                <p style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 600">{{c.name}}</p>
+                <p style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #6B6573">{{c.hex}}</p>
+                <p style="margin: 2px 0 0; font-size: 12px; line-height: 17px; color: #6B6573">{{c.role}}</p>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px">
+    <div>
+      <h2 style="font-family: 'Archivo', system-ui, sans-serif; margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em">Typographie — Archivo + Rubik</h2>
+      <div style="margin-top: 16px; display: flex; flex-direction: column">
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="7">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 12px 0; border-bottom: 1px solid #E6E1EC">
+            <span style="font-family: {{t.f}}; font-stretch: {{t.st}}; font-size: {{t.size}}px; line-height: {{t.lh}}px; font-weight: {{t.w}}; letter-spacing: {{t.ls}}; text-transform: {{t.tt}}">{{t.sample}}</span>
+            <span style="font-size: 12px; line-height: 16px; color: #6B6573; white-space: nowrap">{{t.meta}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <h2 style="font-family: 'Archivo', system-ui, sans-serif; margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em">Paires de couleurs validées</h2>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{pairs}}" as="p" hint-placeholder-count="8">
+          <div style="height: 38px; border-radius: 10px; background: {{p.bg}}; border: 1px solid #E6E1EC; display: flex; align-items: center; justify-content: space-between; padding: 0 14px">
+            <span style="font-size: 14px; font-weight: 500; color: {{p.fg}}">{{p.label}}</span>
+            <span style="font-size: 12px; font-weight: 600; color: {{p.fg}}">{{p.ratio}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="font-family: 'Archivo', system-ui, sans-serif; margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em">Règles d'usage</h2>
+    <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px">
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="6">
+        <div style="background: {{r.bg}}; border-radius: 18px; padding: 16px 18px; height: 124px; box-sizing: border-box">
+          <p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">{{r.t}}</p>
+          <p style="margin: 4px 0 0; font-size: 13px; line-height: 19px; color: #4F4957">{{r.d}}</p>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      groups: [
+        { label: '60 % — fonds', items: [
+          { name: 'Ivoire', hex: '#FAF8F6', role: 'Fond de page' },
+          { name: 'Blanc', hex: '#FFFFFF', role: 'Cartes, feuilles, champs' },
+          { name: 'Brume', hex: '#F4F1F6', role: 'Fond secondaire, vignettes' }
+        ]},
+        { label: '30 % — texte et surfaces', items: [
+          { name: 'Encre', hex: '#1E1A24', role: 'Texte principal, icônes' },
+          { name: 'Gris prune', hex: '#6B6573', role: 'Texte secondaire, légendes' },
+          { name: 'Lavande pâle', hex: '#EEEAF4', role: 'Pastilles, encadrés, onglet actif' }
+        ]},
+        { label: '10 % — accents', items: [
+          { name: 'Violet éteint', hex: '#4B4163', role: 'Action principale, navigation' },
+          { name: 'Lavande', hex: '#BDB3D6', role: 'Action secondaire' },
+          { name: 'Rose poudré', hex: '#D98FA6', role: 'Décor, cœurs — jamais en texte' },
+          { name: 'Rose pâle', hex: '#F7E6EC', role: 'Fond « coup de cœur », favoris' },
+          { name: 'Rose profond', hex: '#9A4864', role: 'Texte et contour rose' }
+        ]}
+      ],
+      types: [
+        { f: "'Archivo', sans-serif", st: '112%', sample: 'Trouve la pièce', size: 34, lh: 40, w: 800, ls: '-.01em', tt: 'none', meta: 'Archivo · 34/40 · 800' },
+        { f: "'Archivo', sans-serif", st: '112%', sample: 'Ton panier', size: 28, lh: 34, w: 800, ls: '-.01em', tt: 'none', meta: 'Archivo · 28/34 · 800' },
+        { f: "'Archivo', sans-serif", st: '112%', sample: 'Robe midi fluide lilas', size: 20, lh: 28, w: 800, ls: '0', tt: 'none', meta: 'Archivo · 20/28 · 800' },
+        { f: "'Rubik', sans-serif", st: '100%', sample: 'Vérifiés avant d’être publiés.', size: 15, lh: 22, w: 400, ls: '.01em', tt: 'none', meta: 'Rubik · 15/22 · 400' },
+        { f: "'Rubik', sans-serif", st: '100%', sample: 'Voir l’article', size: 14, lh: 20, w: 500, ls: '0', tt: 'none', meta: 'Rubik · 14/20 · 500' },
+        { f: "'Rubik', sans-serif", st: '100%', sample: 'Très bon état', size: 13, lh: 18, w: 500, ls: '0', tt: 'none', meta: 'Rubik · 13/18 · 500' },
+        { f: "'Rubik', sans-serif", st: '100%', sample: 'Coup de cœur', size: 11, lh: 16, w: 600, ls: '.08em', tt: 'uppercase', meta: 'Rubik · 11/16 · 600 · +8 %' }
+      ],
+      pairs: [
+        { label: 'Encre sur ivoire', fg: '#1E1A24', bg: '#FAF8F6', ratio: '16,1:1 · AAA' },
+        { label: 'Encre sur lavande pâle', fg: '#1E1A24', bg: '#EEEAF4', ratio: '14,4:1 · AAA' },
+        { label: 'Blanc sur violet éteint', fg: '#FFFFFF', bg: '#4B4163', ratio: '9,4:1 · AAA' },
+        { label: 'Encre sur lavande', fg: '#1E1A24', bg: '#BDB3D6', ratio: '8,6:1 · AAA' },
+        { label: 'Encre sur rose poudré', fg: '#1E1A24', bg: '#D98FA6', ratio: '6,9:1 · AA' },
+        { label: 'Rose pâle sur violet', fg: '#F2C4D2', bg: '#4B4163', ratio: '6,1:1 · AA' },
+        { label: 'Gris prune sur ivoire', fg: '#6B6573', bg: '#FAF8F6', ratio: '5,3:1 · AA' },
+        { label: 'Rose profond sur rose pâle', fg: '#9A4864', bg: '#F7E6EC', ratio: '5,0:1 · AA' }
+      ],
+      rules: [
+        { bg: '#FFFFFF', t: 'Proportions 60-30-10', d: 'Fonds clairs dominants, encre et lavande pâle en soutien, violet et rose en accents rares.' },
+        { bg: '#EEEAF4', t: 'Une seule action principale', d: 'Un bouton violet éteint par écran, texte blanc. Les autres actions passent en lavande ou en contour.' },
+        { bg: '#F7E6EC', t: 'Le rose, c’est l’affectif', d: 'Coups de cœur, favoris, nouveautés. Jamais pour une erreur, un prix ou un bouton principal.' },
+        { bg: '#FFFFFF', t: 'Rose poudré : décor seulement', d: '2,5:1 sur blanc, trop faible pour du texte. Pour écrire en rose, utilise #9A4864.' },
+        { bg: '#FFFFFF', t: 'Contraste WCAG AA minimum', d: '4,5:1 pour le texte, 3:1 pour les grands titres, icônes et contours de champs.' },
+        { bg: '#EEEAF4', t: 'Archivo pour titrer, Rubik pour lire', d: 'Archivo ExtraBold élargi (112 %) pour les titres, Rubik 400/500 pour le texte. Shrikhand : logo seulement.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

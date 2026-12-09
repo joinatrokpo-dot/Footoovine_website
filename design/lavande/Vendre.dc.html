@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vends ta pièce</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Rubik:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#EEEAF4;color:#1E1A24}
+:focus-visible{outline:2px solid #4B4163;outline-offset:3px;border-radius:12px}
+nav :focus-visible{outline-color:#F2C4D2}
+body{font-variant-numeric:tabular-nums}
+@keyframes fv-rise{from{opacity:.35;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fv-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fv-stagger>:not(nav){animation:fv-rise 640ms cubic-bezier(.16,1,.3,1) both}
+.fv-stagger>:nth-child(2){animation-delay:70ms}.fv-stagger>:nth-child(3){animation-delay:140ms}.fv-stagger>:nth-child(4){animation-delay:210ms}.fv-stagger>:nth-child(5){animation-delay:280ms}.fv-stagger>:nth-child(6){animation-delay:350ms}.fv-stagger>:nth-child(7){animation-delay:420ms}.fv-stagger>:nth-child(n+8){animation-delay:490ms}
+.fv-marquee{animation:fv-slide 22s linear infinite}.fv-marquee:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fv-stagger>*,.fv-marquee{animation:none!important}}
+
+a{color:#1E1A24}a:hover{color:#6B6573}
+button{font:inherit;color:inherit;cursor:pointer}
+.press{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.press:active{transform:scale(.96)}
+</style>
+</helmet>
+<div style="width: 390px; height: 1140px; box-sizing: border-box; background: #F4F1F6; font-family: 'Rubik', system-ui, sans-serif; color: #1E1A24; padding: 56px 24px 32px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a class="press" href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #1E1A24; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></a>
+    <span style="font-size: 14px; color: #6B6573">Sell.</span>
+  </div>
+  <h1 style="margin: 16px 0 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 28px; line-height: 34px">Vends ta pièce</h1>
+  <p style="margin: 6px 0 0; font-size: 14px; line-height: 20px; color: #6B6573">Lavée, repassée, pliée. Photos face, dos et côtés.</p>
+
+  <form style="margin-top: 20px; display: flex; flex-direction: column; gap: 16px">
+    <div>
+      <div style="display: flex; gap: 10px">
+        <img src="/_blob/72b1ef369c759bb77bbec5b7280844a1" alt="Photo 1 de l'article" style="width: 100px; height: 100px; object-fit: cover; border-radius: 16px; background: #EEEAF4">
+        <img src="/_blob/a00db3d9278f6b98c8a37bb0a7dd93c7" alt="Photo 2 de l'article" style="width: 100px; height: 100px; object-fit: cover; border-radius: 16px; background: #EEEAF4">
+        <button type="button" class="press" aria-label="Ajouter des photos" style="width: 100px; height: 100px; border-radius: 16px; border: 1.5px dashed #9A91A6; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: #4B4163"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Ajouter</button>
+      </div>
+      <p style="margin: 8px 0 0; font-size: 12px; line-height: 16px; color: #6B6573">2 / 8 photos · 10 Mo max chacune</p>
+    </div>
+
+    <div>
+      <label for="v-titre" style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24">Nom de l'article</label>
+      <input id="v-titre" type="text" value="Robe midi fluide lilas" style="margin-top: 6px; box-sizing: border-box; width: 100%; height: 48px; border-radius: 14px; border: 1px solid #DCD6E3; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 15px; color: #1E1A24">
+    </div>
+
+    <fieldset style="margin: 0; padding: 0; border: 0">
+      <legend style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24; padding: 0">Catégorie</legend>
+      <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+          <button type="button" class="press" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.bd}}; font-size: 13px; font-weight: 500; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin: 0; padding: 0; border: 0">
+      <legend style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24; padding: 0">{{audienceLabel}}</legend>
+      <div style="margin-top: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px">
+        <sc-for list="{{whos}}" as="w" hint-placeholder-count="4">
+          <button type="button" class="press" aria-pressed="{{w.on}}" onClick="{{w.pick}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{w.bd}}; font-size: 13px; font-weight: 500; background: {{w.bg}}; color: {{w.fg}}; height: 44px; padding: 0">{{w.label}}</button>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin: 0; padding: 0; border: 0">
+      <legend style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24; padding: 0">État</legend>
+      <div style="margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+        <sc-for list="{{conds}}" as="k" hint-placeholder-count="2">
+          <button type="button" class="press" aria-pressed="{{k.on}}" onClick="{{k.pick}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{k.bd}}; font-size: 13px; font-weight: 500; background: {{k.bg}}; color: {{k.fg}}; height: 44px">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <div style="display: flex; gap: 12px">
+      <div style="flex: 1">
+        <label for="v-prix" style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24">Prix (FCFA)</label>
+        <input id="v-prix" type="text" inputmode="numeric" value="5 000" style="margin-top: 6px; box-sizing: border-box; width: 100%; height: 48px; border-radius: 14px; border: 1px solid #DCD6E3; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 15px; color: #1E1A24">
+      </div>
+      <sc-if value="{{hasSize}}">
+        <div style="width: 120px">
+          <label for="v-taille" style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24">Taille</label>
+          <input id="v-taille" type="text" value="M" style="margin-top: 6px; box-sizing: border-box; width: 100%; height: 48px; border-radius: 14px; border: 1px solid #DCD6E3; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 15px; color: #1E1A24">
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="background: #EEEAF4; border-radius: 16px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <span style="font-size: 14px; line-height: 20px">Tu reçois <strong style="font-weight: 600">3 500 FCFA</strong></span>
+      <span style="font-size: 12px; line-height: 16px; color: #6B6573">Commission 30 % · 1 500 FCFA</span>
+    </div>
+
+    <div>
+      <label for="v-desc" style="display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: #1E1A24">Description <span style="color: #6B6573; font-weight: 400">(facultatif)</span></label>
+      <textarea id="v-desc" rows="3" placeholder="Matière, coupe, défaut éventuel…" style="margin-top: 6px; box-sizing: border-box; width: 100%; height: 48px; border-radius: 14px; border: 1px solid #DCD6E3; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 15px; color: #1E1A24; height: 88px; padding: 12px 14px; resize: none"></textarea>
+    </div>
+
+    <button type="button" class="press" style="margin-top: 4px; height: 52px; border-radius: 999px; border: 0; background: #4B4163; color: #FFFFFF; font-size: 15px; font-weight: 500">Soumettre pour validation</button>
+    <p style="margin: 0; font-size: 12px; line-height: 17px; color: #6B6573; text-align: center">L'équipe vérifie ton article avant sa mise en ligne.</p>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1140}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Vêtements', who: 'Femme', cond: 'Seconde vie' }; }
+  renderVals() {
+    const s = this.state;
+    const chip = (on) => ({ on, bg: on ? '#4B4163' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1E1A24', bd: on ? '#4B4163' : '#DCD6E3' });
+    const sized = { 'Vêtements': true, 'Chaussures': true };
+    const hasSize = !!sized[s.cat];
+    const cats = ['Vêtements', 'Chaussures', 'Accessoires', 'Parfumerie & soins', 'Bijoux', 'Livres', 'Décoration']
+      .map((label) => ({ label, ...chip(s.cat === label), pick: () => this.setState({ cat: label }) }));
+    const whos = ['Femme', 'Homme', 'Enfant', 'Mixte']
+      .map((label) => ({ label, ...chip(s.who === label), pick: () => this.setState({ who: s.who === label && !hasSize ? null : label }) }));
+    const conds = ['Neuf', 'Seconde vie']
+      .map((label) => ({ label, ...chip(s.cond === label), pick: () => this.setState({ cond: label }) }));
+    return { cats, whos, conds, hasSize, audienceLabel: hasSize ? 'Pour qui ?' : 'Pour qui ? (facultatif)' };
+  }
+}
+</script>
+</body>
+</html>

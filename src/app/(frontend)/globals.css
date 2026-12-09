@@ -6,7 +6,7 @@
    Règles strictes :
    - Un seul bouton principal violet (violet-500) par écran.
    - Jamais de bouton rose.
-   - Les prix toujours en violet-500 (#7C3AED).
+   - Les prix toujours en violet-500 (#4B4163).
    - Pas de texte rose-500 ou violet-400 sous 24 px.
    ------------------------------------------------------------------ */
 @theme {
@@ -16,37 +16,37 @@
   --color-black: #1c1a26;
 
   /* Gamme Violet — couleur principale (50 à 900) */
-  --color-violet-50: #f3eeff;
-  --color-violet-100: #ede9fe;
-  --color-violet-200: #ddd6fe;
-  --color-violet-300: #c4b5fd;
-  --color-violet-400: #9461f5;
-  --color-violet-500: #7c3aed;
-  --color-violet-600: #6d28d9;
-  --color-violet-700: #5b21b6;
-  --color-violet-800: #4c1d95;
-  --color-violet-900: #2e1065;
+  --color-violet-50: #EEEAF4;
+  --color-violet-100: #EEEAF4;
+  --color-violet-200: #DCD6E3;
+  --color-violet-300: #BDB3D6;
+  --color-violet-400: #BDB3D6;
+  --color-violet-500: #4B4163;
+  --color-violet-600: #4B4163;
+  --color-violet-700: #3A3150;
+  --color-violet-800: #3A3150;
+  --color-violet-900: #1E1A24;
 
   /* Gamme Rose — accents (50 à 900 + rose du logo) */
-  --color-rose-50: #fdf2f8;
-  --color-rose-100: #fce7f3;
-  --color-rose-200: #fbcfe8;
-  --color-rose-300: #f9a8d4;
-  --color-rose-400: #f472b6;
-  --color-rose-500: #ec4899;
-  --color-rose-600: #db2777;
-  --color-rose-700: #be185d;
-  --color-rose-800: #9d174d;
+  --color-rose-50: #F7E6EC;
+  --color-rose-100: #F7E6EC;
+  --color-rose-200: #F2C4D2;
+  --color-rose-300: #F2C4D2;
+  --color-rose-400: #D98FA6;
+  --color-rose-500: #C2647F;
+  --color-rose-600: #9A4864;
+  --color-rose-700: #9A4864;
+  --color-rose-800: #7E3A52;
   --color-rose-900: #831843;
   --color-rose-logo: #da9494;
 
   /* Neutres — gris violacés */
-  --color-gris-50: #faf9fc;
-  --color-gris-100: #f1eff6;
-  --color-ligne: #e9e2f7;
+  --color-gris-50: #F4F1F6;
+  --color-gris-100: #F4F1F6;
+  --color-ligne: #DCD6E3;
   --color-gris-300: #cfcbdb;
   --color-gris-400: #a8a4b8;
-  --color-texte-secondaire: #6b6880;
+  --color-texte-secondaire: #6B6573;
   --color-gris-700: #47445a;
   --color-gris-900: #1c1a26;
 
@@ -67,21 +67,29 @@
   --color-erreur: #b91c1c;
 
   /* Alias historiques conservés pour compatibilité */
-  --color-violet-primary: #7c3aed;
-  --color-violet-hover: #6d28d9;
-  --color-violet-decor: #9461f5;
-  --color-violet-title: #2e1065;
-  --color-violet-soft: #f3eeff;
-  --color-rose-accent: #ec4899;
-  --color-rose-mid: #f472b6;
-  --color-rose-powder: #fbcfe8;
-  --color-rose-soft: #fdf2f8;
-  --color-ink-secondary: #6b6880;
-  --color-border-soft: #e9e2f7;
+  --color-violet-primary: #4B4163;
+  --color-violet-hover: #4B4163;
+  --color-violet-decor: #BDB3D6;
+  --color-violet-title: #1E1A24;
+  --color-violet-soft: #EEEAF4;
+  --color-rose-accent: #C2647F;
+  --color-rose-mid: #D98FA6;
+  --color-rose-powder: #F2C4D2;
+  --color-rose-soft: #F7E6EC;
+  --color-ink-secondary: #6B6573;
+  --color-border-soft: #DCD6E3;
 
   /* Typographie */
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-rubik), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-shrikhand), serif;
+
+  /* Phone-only site (lavender prototype): breakpoints never trigger, every page keeps its mobile layout. */
+  --breakpoint-sm: 999rem;
+  --breakpoint-md: 999rem;
+  --breakpoint-lg: 999rem;
+  --breakpoint-xl: 999rem;
+  --breakpoint-2xl: 999rem;
 
   /* Arrondis charte (préfixés ftv pour éviter tout conflit avec l'échelle Tailwind par défaut) */
   --radius-ftv-sm: 10px;
@@ -91,8 +99,8 @@
   --radius-ftv-pill: 999px;
 
   /* Ombres charte */
-  --shadow-carte: 0 12px 32px -16px rgb(46 16 101 / 0.14), 0 2px 8px -2px rgb(46 16 101 / 0.06);
-  --shadow-bouton: 0 12px 28px -10px rgb(124 58 237 / 0.42);
+  --shadow-carte: 0 12px 32px -16px rgb(30 26 36 / 0.14), 0 2px 8px -2px rgb(30 26 36 / 0.06);
+  --shadow-bouton: 0 12px 28px -10px rgb(75 65 99 / 0.42);
 }
 
 @layer base {
@@ -101,11 +109,81 @@
   }
 
   body {
-    background-color: var(--color-blanc);
-    color: var(--color-violet-900);
+    background-color: #eeeaf4;
+    color: #1e1a24;
+    font-variant-numeric: tabular-nums;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: #eeeaf4;
+    color: #1e1a24;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4b4163;
+    outline-offset: 3px;
+  }
+
+  /* Headings: Archivo ExtraBold, widened (charte lavande). */
+  h1,
+  h2,
+  h3,
+  .ftv-display,
+  .ftv-titre-1,
+  .ftv-titre-2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Entrance of the prototype: rise + blur, staggered. */
+@keyframes fv-rise {
+  from {
+    opacity: 0.35;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes fv-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.fv-stagger > * {
+  animation: fv-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fv-stagger > :nth-child(2) { animation-delay: 70ms; }
+.fv-stagger > :nth-child(3) { animation-delay: 140ms; }
+.fv-stagger > :nth-child(4) { animation-delay: 210ms; }
+.fv-stagger > :nth-child(5) { animation-delay: 280ms; }
+.fv-stagger > :nth-child(6) { animation-delay: 350ms; }
+.fv-stagger > :nth-child(n + 7) { animation-delay: 420ms; }
+.fv-marquee {
+  animation: fv-slide 22s linear infinite;
+}
+.fv-marquee:hover {
+  animation-play-state: paused;
+}
+.press {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.press:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fv-stagger > *,
+  .fv-marquee {
+    animation: none !important;
   }
 }
 
@@ -170,7 +248,7 @@
   font-size: 1.25rem;
   line-height: 1.5rem;
   font-weight: 800;
-  color: var(--color-violet-500);
+  color: #1e1a24;
   font-variant-numeric: tabular-nums;
 }
 

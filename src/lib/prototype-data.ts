@@ -1,4 +1,8 @@
-export type ArticleCondition = 'Neuf' | 'Seconde main'
+export type ArticleCondition = 'Neuf' | 'Seconde vie'
+
+// Who the article is for. Mixte shows up under both Femme and Homme in the catalogue.
+export const ARTICLE_AUDIENCES = ['Femme', 'Homme', 'Enfant', 'Mixte'] as const
+export type ArticleAudience = (typeof ARTICLE_AUDIENCES)[number]
 
 export type ArticleStatus =
   | 'En attente de validation'
@@ -17,6 +21,7 @@ export interface CatalogArticle {
   category: CategoryName
   priceFcfa: number
   condition: ArticleCondition
+  audience?: ArticleAudience
   size?: string
   description: string
   detailsNote: string
@@ -34,6 +39,7 @@ export interface SellerSubmission {
   category: CategoryName
   priceFcfa: number
   condition: ArticleCondition
+  audience?: ArticleAudience
   size?: string
   description: string
   image: string
@@ -83,7 +89,8 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
     title: 'Chemise en lin naturel',
     category: 'Vêtements',
     priceFcfa: 5000,
-    condition: 'Seconde main',
+    condition: 'Seconde vie',
+    audience: 'Homme',
     size: 'M',
     description:
       'Chemise légère en lin beige clair, coupe droite, lavée, repassée et pliée. Aucune tache ni accroc, boutons complets.',
@@ -98,7 +105,8 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
     title: 'Robe midi fluide lilas',
     category: 'Vêtements',
     priceFcfa: 6500,
-    condition: 'Seconde main',
+    condition: 'Seconde vie',
+    audience: 'Femme',
     size: 'S',
     description:
       'Robe mi-longue à motif fleuri lilas doux, tissu fluide agréable par temps chaud. Portée deux fois, très propre.',
@@ -113,7 +121,8 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
     title: 'Baskets blanches épurées',
     category: 'Chaussures',
     priceFcfa: 9000,
-    condition: 'Seconde main',
+    condition: 'Seconde vie',
+    audience: 'Mixte',
     size: '39',
     description:
       'Paire de baskets blanches en très bon état général, semelles propres et lacets d’origine conservés.',
@@ -129,6 +138,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
     category: 'Accessoires',
     priceFcfa: 4500,
     condition: 'Neuf',
+    audience: 'Femme',
     description:
       'Petit sac à main structuré beige-lilas accompagné de deux chouchous en satin doux. Jamais utilisés.',
     detailsNote: 'Accessoires propres et vérifiés sans retouche photo.',
@@ -143,6 +153,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
     category: 'Parfumerie & soins',
     priceFcfa: 4000,
     condition: 'Neuf',
+    audience: 'Mixte',
     description:
       'Flacon de brume corporelle florale neuve, non ouverte, conservée à l’abri de la chaleur.',
     detailsNote: 'Produit neuf conforme aux règles parfumerie et soins.',
@@ -156,7 +167,8 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
     title: 'Jean droit taille haute',
     category: 'Vêtements',
     priceFcfa: 5500,
-    condition: 'Seconde main',
+    condition: 'Seconde vie',
+    audience: 'Femme',
     size: 'M (38)',
     description:
       'Jean bleu classique coupe droite, coton épais bien tenu, lavé et plié avec soin. Fermeture éclair impeccable.',
@@ -174,7 +186,8 @@ export const INITIAL_SELLER_SUBMISSIONS: SellerSubmission[] = [
     title: 'Chemise en lin naturel',
     category: 'Vêtements',
     priceFcfa: 5000,
-    condition: 'Seconde main',
+    condition: 'Seconde vie',
+    audience: 'Homme',
     size: 'M',
     description: 'Chemise lavée, repassée et pliée avec photos face, dos et aisselles.',
     image: '/images/articles/chemise-lin.jpg',
@@ -188,6 +201,7 @@ export const INITIAL_SELLER_SUBMISSIONS: SellerSubmission[] = [
     category: 'Accessoires',
     priceFcfa: 4500,
     condition: 'Neuf',
+    audience: 'Femme',
     description: 'Lot neuf jamais utilisé, photos prises à la lumière du jour.',
     image: '/images/articles/sac-accessoires.jpg',
     status: 'Accepté',
@@ -197,7 +211,8 @@ export const INITIAL_SELLER_SUBMISSIONS: SellerSubmission[] = [
     title: 'Jean droit taille haute',
     category: 'Vêtements',
     priceFcfa: 5500,
-    condition: 'Seconde main',
+    condition: 'Seconde vie',
+    audience: 'Femme',
     size: 'M (38)',
     description: 'Jean coupe droite propre. Photo dos à compléter si besoin.',
     image: '/images/articles/jean-droit.jpg',

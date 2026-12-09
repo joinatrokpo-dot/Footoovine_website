@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { userIsAdmin, type AdminPermission } from '@/access/isAdmin'
-import { plusJakartaSans } from '@/app/fonts'
+import { archivo, rubik, shrikhand } from '@/app/fonts'
 import { FrontendChrome } from '@/components/layout/FrontendChrome'
 import type { SessionUserSummary } from '@/context/FootoovineContext'
 import { getNotifications } from '@/lib/data/notifications'
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#7c3aed',
+  themeColor: '#4B4163',
   width: 'device-width',
   initialScale: 1,
 }
@@ -48,8 +48,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     : null
 
   return (
-    <html lang="fr" className={plusJakartaSans.variable}>
-      <body className="min-h-dvh bg-white text-[#2E1065] antialiased selection:bg-[#F3EEFF] selection:text-[#6D28D9]">
+    <html lang="fr" className={`${archivo.variable} ${rubik.variable} ${shrikhand.variable}`}>
+      <body className="min-h-dvh bg-[#EEEAF4] text-[#1E1A24] antialiased">
         <FrontendChrome
           initialUser={initialUser}
           initialCommissionRate={commissionRate}

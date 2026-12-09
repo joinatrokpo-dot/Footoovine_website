@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation'
 
 import { ArticleDetailView } from '@/components/sections/article/ArticleDetailView'
-import { getArticle } from '@/lib/data/catalog'
+import { getArticleWith } from '@/lib/data/catalog'
+import { getMySubmissionsAs } from '@/lib/data/seller'
+import { getSession } from '@/lib/payload'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,8 +13,12 @@ export default async function ArticlePage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const article = await getArticle(id)
+  const { payload, user } = await getSession()
+  const article = await getArticleWith(payload, id)
   if (!article) notFound()
 
-  return <ArticleDetailView article={article} />
+  const mySubmissions = user ? await getMySubmissionsAs(payload, user) : []
+  const isOwnArticle = mySubmissions.some((s) => s.id === article.id)
+
+  return <ArticleDetailView article={article} isOwnArticle={isOwnArticle} />
 }

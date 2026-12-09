@@ -1,7 +1,9 @@
+'use client'
+
 import { Mail } from 'lucide-react'
 import Link from 'next/link'
+import { useState } from 'react'
 
-import { BrandLogo } from '@/components/layout/BrandLogo'
 import {
   InstagramLogo,
   SnapchatLogo,
@@ -10,85 +12,123 @@ import {
 } from '@/components/layout/SocialLogos'
 
 const SOCIALS = [
-  { name: 'Snapchat', handle: 'footoovine.bj', Logo: SnapchatLogo },
-  { name: 'Instagram', handle: 'footoovine.bj', Logo: InstagramLogo },
-  { name: 'WhatsApp', handle: 'footoovine.bj', Logo: WhatsAppLogo },
-  { name: 'TikTok', handle: 'footoovine.bj', Logo: TikTokLogo },
+  {
+    name: 'Snapchat',
+    href: 'https://www.snapchat.com/add/footoovine.bj',
+    external: true,
+    Logo: SnapchatLogo,
+  },
+  {
+    name: 'Instagram',
+    href: 'https://www.instagram.com/footoovine.bj/',
+    external: true,
+    Logo: InstagramLogo,
+  },
+  {
+    name: 'WhatsApp',
+    href: '/contact',
+    external: false,
+    Logo: WhatsAppLogo,
+  },
+  {
+    name: 'TikTok',
+    href: 'https://www.tiktok.com/@footoovine.bj',
+    external: true,
+    Logo: TikTokLogo,
+  },
 ]
 
+const NAV = [
+  { href: '/', label: 'Accueil' },
+  { href: '/catalogue', label: 'Catalogue' },
+  { href: '/compte/vendeur', label: 'Espace vendeur' },
+  { href: '/compte/acheteur', label: 'Espace acheteur' },
+  { href: '/comment-ca-marche', label: 'Comment ça marche' },
+  { href: '/politique-de-vente', label: 'Politique de vente' },
+  { href: '/contact', label: 'Contact & réseaux' },
+]
+
+// Closed: only "Navigation". Open: the rest slides down (grid-rows 0fr → 1fr).
 export function SiteFooter() {
+  const [open, setOpen] = useState(false)
+
   return (
-    <footer className="mt-16 border-t border-[#E9E2F7] bg-white pb-20 md:pb-0">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <Link href="/" className="inline-block">
-              <BrandLogo />
-            </Link>
-            <p className="mt-3 text-sm text-[#6B6880]">
-              Vide-dressing local et convivial au Bénin. Tri, vends, fais plaisir.
-            </p>
-          </div>
+    <footer className="mt-12 rounded-t-[32px] bg-white px-5 pt-5 pb-28">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="footer-content"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between text-sm font-bold text-[#1E1A24]"
+      >
+        Navigation
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
 
-          <div className="md:col-span-3">
-            <h3 className="text-sm font-bold text-[#2E1065]">Navigation</h3>
-            <ul className="mt-3 space-y-2 text-sm text-[#6B6880]">
-              <li>
-                <Link href="/" className="transition hover:text-[#6D28D9]">
-                  Accueil
+      <div
+        id="footer-content"
+        inert={!open}
+        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <ul className="space-y-2 pt-2 text-sm text-[#6B6573]">
+            {NAV.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="transition hover:text-[#4B4163]">
+                  {l.label}
                 </Link>
               </li>
-              <li>
-                <Link href="/catalogue" className="transition hover:text-[#6D28D9]">
-                  Catalogue
-                </Link>
-              </li>
-              <li>
-                <Link href="/compte/vendeur" className="transition hover:text-[#6D28D9]">
-                  Espace vendeur
-                </Link>
-              </li>
-              <li>
-                <Link href="/compte/acheteur" className="transition hover:text-[#6D28D9]">
-                  Espace acheteur
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="transition hover:text-[#6D28D9]">
-                  Contact & réseaux
-                </Link>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
 
-          <div className="md:col-span-5">
-            <h3 className="text-sm font-bold text-[#2E1065]">Réseaux & Contact</h3>
-            <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {SOCIALS.map(({ name, handle, Logo }) => (
-                <li
-                  key={name}
-                  className="flex items-center gap-2.5 rounded-2xl border border-[#E9E2F7] bg-[#FAF9FC] px-3 py-2 text-sm"
-                >
-                  <Logo className="h-7 w-7 shrink-0" />
-                  <div className="min-w-0 leading-tight">
-                    <p className="text-[11px] font-medium text-[#6B6880]">{name}</p>
-                    <p className="truncate font-bold text-[#2E1065]">{handle}</p>
-                  </div>
+          <ul className="mt-6 flex items-center gap-2.5">
+            {SOCIALS.map(({ name, href, external, Logo }) => {
+              const cls =
+                'flex h-11 w-11 items-center justify-center rounded-full border border-[#DCD6E3] bg-[#F4F1F6] transition hover:-translate-y-0.5 hover:border-[#4B4163]'
+              return (
+                <li key={name}>
+                  {external ? (
+                    <a href={href} target="_blank" rel="noreferrer" aria-label={name} className={cls}>
+                      <Logo className="h-6 w-6" />
+                    </a>
+                  ) : (
+                    <Link href={href} aria-label={name} className={cls}>
+                      <Logo className="h-6 w-6" />
+                    </Link>
+                  )}
                 </li>
-              ))}
-            </ul>
-            <p className="mt-3 flex items-center gap-2 text-sm text-[#6B6880]">
-              <Mail className="h-4 w-4 shrink-0 text-[#7C3AED]" />
-              <span>contact@footoovine.bj</span>
-            </p>
-          </div>
-        </div>
+              )
+            })}
+          </ul>
+          <p className="mt-2 text-sm font-bold text-[#1E1A24]">footoovine.bj</p>
+          <p className="mt-3 flex items-center gap-2 text-sm text-[#6B6573]">
+            <Mail className="h-4 w-4 shrink-0 text-[#4B4163]" />
+            <a href="mailto:contact@footoovine.bj" className="transition hover:text-[#4B4163]">
+              contact@footoovine.bj
+            </a>
+          </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E2F7] pt-5 text-xs text-[#6B6880]">
-          <p>© {new Date().getFullYear()} footoovine.bj</p>
-          <Link href="/admin" className="font-semibold text-[#6D28D9] hover:underline">
-            Espace équipe
-          </Link>
+          <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#DCD6E3] pt-4 text-xs text-[#6B6573]">
+            <p>© {new Date().getFullYear()} footoovine.bj</p>
+            <Link href="/admin" className="font-semibold text-[#4B4163] hover:underline">
+              Espace équipe
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

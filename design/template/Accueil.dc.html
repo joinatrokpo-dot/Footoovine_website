@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/footoovine/components/bundle.css">
+<script src="ds/footoovine/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#C4B5FD;color:#2E1065}
+a{color:#6D28D9}a:hover{color:#5B21B6}
+.raise{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 30px -12px rgba(46,16,101,.22),0 2px 6px rgba(46,16,101,.06)}
+.knob{background:#fff;box-shadow:0 6px 14px -4px rgba(46,16,101,.24),inset 0 -2px 0 rgba(46,16,101,.05)}
+.tap{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.tap:active{transform:scale(.97)}
+.tap:focus-visible{outline:2px solid #7C3AED;outline-offset:3px}
+.scroll{scrollbar-width:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F1EFF6; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2E1065">
+  <div class="scroll" style="height: 844px; overflow-y: auto; padding-bottom: 110px; box-sizing: border-box">
+    <header style="display: flex; align-items: center; gap: 10px; padding: 16px 16px 0">
+      <img src="/_blob/35cc1d2598c2e9658329737f83e3281d" alt="Footoovine" class="raise" style="width: 64px; height: 64px; border-radius: 50%">
+      <div style="flex: 1"></div>
+      <a class="tap knob" href="Catalogue.dc.html" aria-label="Rechercher" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E1065" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="tap knob" href="#" aria-label="Notifications, 2 nouvelles" style="position: relative; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E1065" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 999px; background: #EC4899; color: #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #F1EFF6">2</span>
+      </a>
+    </header>
+
+    <h1 style="margin: 14px 16px 0; font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em">Qu'est-ce qu'on chine aujourd'hui ?</h1>
+
+    <a class="tap raise" href="Fiche.dc.html" style="display: block; position: relative; margin: 18px 16px 0; height: 168px; border-radius: 28px; overflow: hidden; background: #2E1065; text-decoration: none">
+      <div aria-hidden="true" style="position: absolute; right: -30px; top: -40px; width: 200px; height: 200px; border-radius: 50%; background: #7C3AED"></div>
+      <div aria-hidden="true" style="position: absolute; right: 70px; bottom: -50px; width: 110px; height: 110px; border-radius: 50%; background: #F472B6; opacity: .35"></div>
+      <img src="/_blob/2606eb29d7dff4f03c8fbd8672abed1a" alt="Robe midi fluide lilas" style="position: absolute; right: 14px; bottom: 0; width: 136px; height: 152px; object-fit: cover; object-position: 50% 20%; border-radius: 999px 999px 0 0">
+      <span style="position: absolute; top: 14px; right: 14px; height: 28px; padding: 0 10px; border-radius: 999px; background: #FBCFE8; color: #2E1065; font-size: 12px; font-weight: 700; display: flex; align-items: center">Encore 23 jours</span>
+      <div style="position: absolute; left: 18px; top: 18px; width: 180px">
+        <div style="font-size: 20px; line-height: 24px; font-weight: 800; color: #FFFFFF">Le coup de cœur de décembre</div>
+        <span style="margin-top: 14px; height: 40px; padding: 0 18px; border-radius: 999px; background: #FFFFFF; color: #2E1065; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; box-shadow: 0 6px 14px -4px rgba(0,0,0,.35)">Voir la robe</span>
+      </div>
+    </a>
+
+    <nav aria-label="Catégories" class="scroll" style="display: flex; gap: 8px; overflow-x: auto; padding: 18px 16px 4px">
+      <a class="tap raise" href="Catalogue.dc.html" style="flex: none; height: 40px; padding: 0 16px; border-radius: 999px; background: #2E1065; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Tout</a>
+      <a class="tap knob" href="Catalogue.dc.html" style="flex: none; height: 40px; padding: 0 16px; border-radius: 999px; color: #2E1065; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Vêtements</a>
+      <a class="tap knob" href="Catalogue.dc.html" style="flex: none; height: 40px; padding: 0 16px; border-radius: 999px; color: #2E1065; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Chaussures</a>
+      <a class="tap knob" href="Catalogue.dc.html" style="flex: none; height: 40px; padding: 0 16px; border-radius: 999px; color: #2E1065; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Accessoires</a>
+      <a class="tap knob" href="Catalogue.dc.html" style="flex: none; height: 40px; padding: 0 16px; border-radius: 999px; color: #2E1065; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Parfumerie &amp; soins</a>
+    </nav>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 16px 16px 10px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Nouveautés</h2>
+      <a href="Catalogue.dc.html" style="font-size: 14px; font-weight: 700; text-decoration: none; padding: 10px 0">Tout voir</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px">
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="4">
+        <a class="tap raise" href="Fiche.dc.html" style="position: relative; display: block; height: 224px; border-radius: 28px; overflow: hidden; background: {{ it.bg }}; text-decoration: none; color: #2E1065">
+          <div style="padding: 14px 14px 0">
+            <div style="font-size: 15px; line-height: 19px; font-weight: 700; height: 38px; overflow: hidden">{{ it.title }}</div>
+            <div style="margin-top: 2px; font-size: 15px; line-height: 20px; font-weight: 800; color: #7C3AED; white-space: nowrap">{{ it.price }}</div>
+          </div>
+          <img src="{{ it.img }}" alt="{{ it.title }}" style="position: absolute; right: 0; bottom: 0; width: 74%; height: 136px; object-fit: cover; border-radius: 26px 0 0 0">
+          <span class="knob" aria-hidden="true" style="position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E1065" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Navigation principale" style="position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); height: 64px; border-radius: 999px; background: #2E1065; display: flex; align-items: center; gap: 6px; padding: 0 8px; box-shadow: 0 18px 30px -10px rgba(46,16,101,.55), inset 0 1px 0 rgba(255,255,255,.12)">
+    <a href="Accueil.dc.html" aria-current="page" aria-label="Accueil" style="width: 48px; height: 48px; border-radius: 50%; background: #7C3AED; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg></a>
+    <a href="Catalogue.dc.html" aria-label="Catalogue" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg></a>
+    <a href="Panier.dc.html" aria-label="Panier, 1 article" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8zM9 8V7a3 3 0 0 1 6 0v1"></path></svg></a>
+    <a href="Vendeuse.dc.html" aria-label="Vendre" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v8M8 12h8"></path></svg></a>
+    <a href="Suivi.dc.html" aria-label="Mon compte" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      items: [
+        { title: 'Chemise en lin naturel', price: '5 000 FCFA', img: '/_blob/301a9be915572b3bd8e51c4a83033769', bg: 'linear-gradient(160deg, #FFFFFF 40%, #EDE9FE)' },
+        { title: 'Baskets blanches épurées', price: '9 000 FCFA', img: '/_blob/32b1bf4dd1766201dea21bd1d15a5174', bg: 'linear-gradient(160deg, #FFFFFF 40%, #FDF2F8)' },
+        { title: 'Jean droit taille haute', price: '5 500 FCFA', img: '/_blob/5a662a6df5deaf594a7964413473ff27', bg: 'linear-gradient(160deg, #FFFFFF 40%, #FDF2F8)' },
+        { title: 'Sac structuré & chouchous', price: '4 500 FCFA', img: '/_blob/3e7a5a59785a8aa5390005ba8348ec22', bg: 'linear-gradient(160deg, #FFFFFF 40%, #EDE9FE)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

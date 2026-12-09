@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle, CheckCircle2, Clock, PackageCheck, ShoppingBag, Upload } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, PackageCheck, ShoppingBag, Upload, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -108,24 +108,25 @@ export function OrderTrackingPanel({
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="ftv-legende text-[#6D28D9]">Espace acheteur</p>
-          <h1 className="mt-1 ftv-titre-1 text-[#2E1065]">Mes achats et livraisons</h1>
-          <p className="mt-1 text-sm text-[#6B6880]">
+          <p className="ftv-legende text-[#4B4163]">Espace acheteur</p>
+          <h1 className="mt-1 ftv-titre-1 text-[#1E1A24]">Mes achats et livraisons</h1>
+          <p className="mt-1 text-sm text-[#6B6573]">
             6 h après l’envoi du colis, tu reçois une notification pour confirmer la réception
-            (rappels toutes les 4 h pendant 48 h).
+            (rappels toutes les 4 h pendant 48 h). Passé ce délai de 48 h après la première
+            notification, le reversement au vendeur est automatique.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
             href="/compte/vendeur"
-            className="inline-flex h-11 items-center rounded-full border border-[#7C3AED] bg-white px-5 text-xs font-bold text-[#6D28D9] transition hover:bg-[#F3EEFF]"
+            className="inline-flex h-11 items-center rounded-full border border-[#4B4163] bg-white px-5 text-xs font-bold text-[#4B4163] transition hover:bg-[#EEEAF4]"
           >
             Passer à l’espace vendeur
           </Link>
           <Link
             href="/catalogue"
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#7C3AED] px-5 text-xs font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] hover:bg-[#6D28D9]"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white shadow-[0_12px_28px_-10px_rgba(75,65,99,0.42)] hover:bg-[#4B4163]"
           >
             <ShoppingBag className="h-4 w-4" />
             <span>Chiner</span>
@@ -140,18 +141,18 @@ export function OrderTrackingPanel({
       )}
 
       {/* Liste des commandes */}
-      <section className="rounded-[32px] border border-[#E9E2F7] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] sm:p-8">
-        <h2 className="ftv-titre-2 text-[#2E1065]">Mes commandes en cours & historique</h2>
+      <section className="rounded-[32px] border border-[#DCD6E3] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)] sm:p-8">
+        <h2 className="ftv-titre-2 text-[#1E1A24]">Mes commandes en cours & historique</h2>
 
         {orders.length === 0 ? (
-          <div className="mt-5 rounded-[24px] border border-[#E9E2F7] bg-[#F3EEFF]/60 p-8 text-center">
-            <p className="text-sm font-bold text-[#2E1065]">Tu n’as pas encore passé de commande.</p>
-            <p className="mt-1 text-xs text-[#6B6880]">
+          <div className="mt-5 rounded-[24px] border border-[#DCD6E3] bg-[#EEEAF4]/60 p-8 text-center">
+            <p className="text-sm font-bold text-[#1E1A24]">Tu n’as pas encore passé de commande.</p>
+            <p className="mt-1 text-xs text-[#6B6573]">
               Découvre les pièces vérifiées par Footoovine et ajoute tes coups de cœur au panier.
             </p>
             <Link
               href="/catalogue"
-              className="mt-4 inline-flex h-11 items-center rounded-full bg-[#7C3AED] px-6 text-xs font-bold text-white hover:bg-[#6D28D9]"
+              className="mt-4 inline-flex h-11 items-center rounded-full bg-[#4B4163] px-6 text-xs font-bold text-white hover:bg-[#4B4163]"
             >
               Voir le catalogue
             </Link>
@@ -171,21 +172,21 @@ export function OrderTrackingPanel({
                   id={`commande-${order.id}`}
                   className={`relative overflow-hidden rounded-[24px] border bg-white p-5 transition ${
                     isHighlighted
-                      ? 'border-[#7C3AED] ring-2 ring-[#F3EEFF]'
-                      : 'border-[#E9E2F7]'
+                      ? 'border-[#4B4163] ring-2 ring-[#EEEAF4]'
+                      : 'border-[#DCD6E3]'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-[#6D28D9] tabular-nums">
+                      <span className="text-xs font-bold text-[#4B4163] tabular-nums">
                         Commande #{order.id}
                       </span>
-                      <h3 className="mt-1 text-base font-extrabold text-[#2E1065]">
+                      <h3 className="mt-1 text-base font-extrabold text-[#1E1A24]">
                         {order.articleTitle}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#6B6880]">
-                        Vendeur : <strong className="text-[#2E1065]">{order.sellerLabel}</strong> ·{' '}
-                        Article : <strong className="tabular-nums text-[#7C3AED]">{formatFcfa(order.priceFcfa)}</strong> +
+                      <p className="mt-0.5 text-xs text-[#6B6573]">
+                        Vendeur : <strong className="text-[#1E1A24]">{order.sellerLabel}</strong> ·{' '}
+                        Article : <strong className="tabular-nums text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong> +
                         livraison : <strong className="tabular-nums">{formatFcfa(order.deliveryFeeFcfa)}</strong>
                       </p>
                     </div>
@@ -203,8 +204,8 @@ export function OrderTrackingPanel({
                     </span>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2 text-xs text-[#6B6880]">
-                    <Clock className="h-4 w-4 text-[#7C3AED]" />
+                  <div className="mt-4 flex items-center gap-2 text-xs text-[#6B6573]">
+                    <Clock className="h-4 w-4 text-[#4B4163]" />
                     <span>Statut : {order.statusLabel}</span>
                     {order.statusLabel === 'Remise au livreur' &&
                       order.deliverySentHoursAgo < 6 &&
@@ -214,17 +215,21 @@ export function OrderTrackingPanel({
                   </div>
 
                   {awaitingReturn && (
-                    <div className="mt-4 rounded-2xl border border-[#DDD6FE] bg-[#F3EEFF] p-4">
-                      <p className="text-xs font-bold text-[#2E1065]">
+                    <div className="mt-4 rounded-2xl border border-[#DCD6E3] bg-[#EEEAF4] p-4">
+                      <p className="text-xs font-bold text-[#1E1A24]">
                         As-tu bien reçu ton colis ? (délai restant estimé :{' '}
                         {Math.max(1, 54 - order.deliverySentHoursAgo)} h)
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#4B4163]">
+                        Sans réponse sous 48 h après la première notification, le reversement au
+                        vendeur devient automatique.
                       </p>
                       <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
                           disabled={busyId === order.id}
                           onClick={() => handleAnswer(order.id, 'ok')}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-4 py-2.5 text-left text-xs font-bold text-white hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#4B4163] px-4 py-2.5 text-left text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                         >
                           <PackageCheck className="h-4 w-4 shrink-0" />
                           <span>Oui, j’ai reçu mon colis, tout est bon.</span>
@@ -234,9 +239,9 @@ export function OrderTrackingPanel({
                           type="button"
                           disabled={busyId === order.id}
                           onClick={() => handleAnswer(order.id, 'issue')}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#DDD6FE] bg-white px-4 py-2.5 text-left text-xs font-semibold text-[#2E1065] hover:border-[#7C3AED] cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center gap-2 rounded-full border border-[#DCD6E3] bg-white px-4 py-2.5 text-left text-xs font-semibold text-[#1E1A24] hover:border-[#4B4163] cursor-pointer disabled:opacity-60"
                         >
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#BE185D]" />
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#9A4864]" />
                           <span>Oui, j’ai reçu mon colis, mais il y a un problème.</span>
                         </button>
 
@@ -244,9 +249,9 @@ export function OrderTrackingPanel({
                           type="button"
                           disabled={busyId === order.id}
                           onClick={() => handleAnswer(order.id, 'not_received')}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#E9E2F7] bg-white px-4 py-2.5 text-left text-xs font-semibold text-[#6B6880] hover:border-[#7C3AED] hover:text-[#2E1065] cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center gap-2 rounded-full border border-[#DCD6E3] bg-white px-4 py-2.5 text-left text-xs font-semibold text-[#6B6573] hover:border-[#4B4163] hover:text-[#1E1A24] cursor-pointer disabled:opacity-60"
                         >
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#7C3AED]" />
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#4B4163]" />
                           <span>Non, je n’ai pas reçu mon colis.</span>
                         </button>
                       </div>
@@ -256,16 +261,16 @@ export function OrderTrackingPanel({
                   {claimOrderId === order.id && (
                     <form
                       onSubmit={(e) => handleClaimSubmit(e, order.id)}
-                      className="mt-4 space-y-3 rounded-2xl border border-[#FBCFE8] bg-[#FDF2F8] p-4"
+                      className="mt-4 space-y-3 rounded-2xl border border-[#F2C4D2] bg-[#F7E6EC] p-4"
                     >
-                      <p className="text-xs font-bold text-[#2E1065]">
+                      <p className="text-xs font-bold text-[#1E1A24]">
                         Formulaire de réclamation — Commande #{order.id} ({order.articleTitle})
                       </p>
 
                       <div>
                         <label
                           htmlFor={`motif-${order.id}`}
-                          className="block text-xs font-semibold text-[#2E1065]"
+                          className="block text-xs font-semibold text-[#1E1A24]"
                         >
                           Motif du signalement
                         </label>
@@ -273,7 +278,7 @@ export function OrderTrackingPanel({
                           id={`motif-${order.id}`}
                           value={claimReason}
                           onChange={(e) => setClaimReason(e.target.value)}
-                          className="mt-1 h-10 w-full rounded-2xl border border-[#E9E2F7] bg-white px-3 text-xs text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                          className="mt-1 h-10 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                         >
                           {CLAIM_MOTIFS.map((motif) => (
                             <option key={motif} value={motif}>
@@ -286,7 +291,7 @@ export function OrderTrackingPanel({
                       <div>
                         <label
                           htmlFor={`desc-${order.id}`}
-                          className="block text-xs font-semibold text-[#2E1065]"
+                          className="block text-xs font-semibold text-[#1E1A24]"
                         >
                           Description du problème
                         </label>
@@ -297,12 +302,12 @@ export function OrderTrackingPanel({
                           value={claimDescription}
                           onChange={(e) => setClaimDescription(e.target.value)}
                           placeholder="Décris précisément le problème constaté…"
-                          className="mt-1 w-full rounded-2xl border border-[#E9E2F7] bg-white p-3 text-xs text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                          className="mt-1 w-full rounded-2xl border border-[#DCD6E3] bg-white p-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E9E2F7] bg-white px-4 py-2 text-xs font-bold text-[#6D28D9] hover:border-[#7C3AED]">
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#DCD6E3] bg-white px-4 py-2 text-xs font-bold text-[#4B4163] hover:border-[#4B4163]">
                           <Upload className="h-3.5 w-3.5" />
                           <span>
                             {claimFiles.length > 0
@@ -314,23 +319,49 @@ export function OrderTrackingPanel({
                             accept="image/*"
                             multiple
                             className="sr-only"
-                            onChange={(e) => setClaimFiles(Array.from(e.target.files ?? []))}
+                            onChange={(e) => {
+                              const selected = Array.from(e.target.files ?? [])
+                              if (selected.length > 0) setClaimFiles(selected)
+                              e.target.value = ''
+                            }}
                           />
                         </label>
+                        {claimFiles.length > 0 && (
+                          <ul className="mt-2 flex flex-wrap gap-1.5">
+                            {claimFiles.map((file, idx) => (
+                              <li
+                                key={`${file.name}-${idx}`}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCD6E3] bg-white px-2.5 py-1 text-[11px] text-[#1E1A24]"
+                              >
+                                <span className="max-w-36 truncate">{file.name}</span>
+                                <button
+                                  type="button"
+                                  aria-label={`Retirer ${file.name}`}
+                                  onClick={() =>
+                                    setClaimFiles((prev) => prev.filter((_, i) => i !== idx))
+                                  }
+                                  className="text-[#6B6573] hover:text-[#9A4864] cursor-pointer"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="submit"
                           disabled={busyId === order.id}
-                          className="h-10 rounded-full bg-[#7C3AED] px-5 text-xs font-bold text-white hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+                          className="h-10 rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                         >
                           {busyId === order.id ? 'Envoi…' : 'Envoyer la réclamation'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setClaimOrderId(null)}
-                          className="h-10 rounded-full px-4 text-xs font-semibold text-[#6B6880] hover:text-[#2E1065] cursor-pointer"
+                          className="h-10 rounded-full px-4 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24] cursor-pointer"
                         >
                           Annuler
                         </button>
@@ -346,21 +377,21 @@ export function OrderTrackingPanel({
                   )}
 
                   {order.buyerReturnChoice === 'issue' && (
-                    <div className="mt-4 rounded-2xl border border-[#FBCFE8] bg-[#FDF2F8] px-4 py-3 text-xs text-[#2E1065]">
+                    <div className="mt-4 rounded-2xl border border-[#F2C4D2] bg-[#F7E6EC] px-4 py-3 text-xs text-[#1E1A24]">
                       <p className="font-bold">Réclamation enregistrée : {order.claimReason}</p>
                       {order.claimDescription && (
-                        <p className="mt-1 text-[#6B6880]">{order.claimDescription}</p>
+                        <p className="mt-1 text-[#6B6573]">{order.claimDescription}</p>
                       )}
-                      <p className="mt-1 font-semibold text-[#6D28D9]">
+                      <p className="mt-1 font-semibold text-[#4B4163]">
                         Reversement suspendu pendant le traitement par Footoovine.
                       </p>
                     </div>
                   )}
 
                   {order.buyerReturnChoice === 'not_received' && (
-                    <div className="mt-4 rounded-2xl border border-[#FBCFE8] bg-[#FDF2F8] px-4 py-3 text-xs text-[#2E1065]">
+                    <div className="mt-4 rounded-2xl border border-[#F2C4D2] bg-[#F7E6EC] px-4 py-3 text-xs text-[#1E1A24]">
                       <p className="font-bold">Alerte de non-réception transmise à Footoovine.</p>
-                      <p className="mt-1 font-semibold text-[#6D28D9]">
+                      <p className="mt-1 font-semibold text-[#4B4163]">
                         Reversement suspendu jusqu’à résolution de la situation.
                       </p>
                     </div>
@@ -373,16 +404,16 @@ export function OrderTrackingPanel({
       </section>
 
       {/* Mes réclamations */}
-      <section className="rounded-[32px] border border-[#E9E2F7] bg-white p-6 sm:p-8">
-        <h2 className="ftv-titre-2 text-[#2E1065]">Mes réclamations & alertes</h2>
+      <section className="rounded-[32px] border border-[#DCD6E3] bg-white p-6 sm:p-8">
+        <h2 className="ftv-titre-2 text-[#1E1A24]">Mes réclamations & alertes</h2>
         {claims.length === 0 ? (
-          <p className="mt-2 text-sm text-[#6B6880]">Aucune réclamation ouverte.</p>
+          <p className="mt-2 text-sm text-[#6B6573]">Aucune réclamation ouverte.</p>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {claims.map((c) => (
-              <div key={c.id} className="rounded-2xl border border-[#E9E2F7] bg-[#FAF9FC] p-4">
+              <div key={c.id} className="rounded-2xl border border-[#DCD6E3] bg-[#F4F1F6] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#6D28D9]">{c.orderNumber || `#${c.orderId}`}</span>
+                  <span className="text-xs font-bold text-[#4B4163]">{c.orderNumber || `#${c.orderId}`}</span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       c.status === 'ouverte'
@@ -397,10 +428,10 @@ export function OrderTrackingPanel({
                         : 'Résolue (remboursement)'}
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm font-bold text-[#2E1065]">
+                <p className="mt-1.5 text-sm font-bold text-[#1E1A24]">
                   {c.type === 'non_reception' ? 'Colis non reçu' : c.motif}
                 </p>
-                <p className="mt-1 text-xs text-[#6B6880]">{c.description}</p>
+                <p className="mt-1 text-xs text-[#6B6573]">{c.description}</p>
               </div>
             ))}
           </div>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Admin Footoovine</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/footoovine/components/bundle.css">
+<script src="ds/footoovine/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--font-sans:'Plus Jakarta Sans',system-ui,sans-serif;--blanc:#fff;--violet-50:#F3EEFF;--violet-500:#7C3AED;--violet-600:#6D28D9;--violet-900:#2E1065;--succes:#15803D;--succes-fond:#ECFDF3;--alerte:#B45309;--alerte-fond:#FFF7E6;--erreur:#B91C1C;--erreur-fond:#FEF2F2;--space-2:8px;--space-3:12px;--space-6:24px;--radius-pill:999px;--ombre-bouton:0 6px 16px rgba(124,58,237,.28)}
+body{margin:0}
+.raise{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 30px -12px rgba(46,16,101,.22),0 2px 6px rgba(46,16,101,.06)}
+.knob{background:#fff;box-shadow:0 6px 14px -4px rgba(46,16,101,.24),inset 0 -2px 0 rgba(46,16,101,.05)}
+.well{background:#E9E5F2;box-shadow:inset 0 2px 6px rgba(46,16,101,.12),inset 0 -1px 0 rgba(255,255,255,.9)}
+::selection{background:#C4B5FD;color:#2E1065}
+.nav a{transition:background 150ms ease}.nav a:hover{background:#4C1D95}
+a:focus-visible,select:focus-visible{outline:2px solid #C4B5FD;outline-offset:2px}
+.tap{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.tap:active{transform:scale(.97)}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 800px; background: #F1EFF6; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2E1065">
+  <aside class="nav" style="flex: 1 1 232px; max-width: 280px; background: #2E1065; color: #FFFFFF; padding: 28px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-size: 20px; font-weight: 800; padding: 0 12px 20px">Équipe Footoovine</div>
+    <a href="#" aria-current="page" style="height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; color: #2E1065; font-size: 15px; font-weight: 700; text-decoration: none">Articles à valider <span style="min-width: 24px; height: 24px; border-radius: 999px; background: #7C3AED; color: #FFFFFF; font-size: 13px; display: flex; align-items: center; justify-content: center">2</span></a>
+    <a href="#" style="height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Commandes</a>
+    <a href="#" style="height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Réclamations &amp; alertes <span style="min-width: 24px; height: 24px; border-radius: 999px; background: #FBCFE8; color: #2E1065; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span></a>
+    <a href="#" style="height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Reversements</a>
+    <a href="#" style="height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Réglages</a>
+    <a href="#" style="height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Comptes</a>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px clamp(16px, 3vw, 40px); box-sizing: border-box">
+    <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em">3 décisions t'attendent</h1>
+    <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+      <div class="raise" style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px"><div style="font-size: 14px; color: #6B6880">Articles à valider</div><div style="font-size: 30px; line-height: 36px; font-weight: 800">2</div></div>
+      <div class="raise" style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px"><div style="font-size: 14px; color: #6B6880">Réclamations ouvertes</div><div style="font-size: 30px; line-height: 36px; font-weight: 800">1</div></div>
+      <div class="raise" style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px"><div style="font-size: 14px; color: #6B6880">Commission de décembre</div><div style="font-size: 30px; line-height: 36px; font-weight: 800; color: #7C3AED; white-space: nowrap">3 450 FCFA</div></div>
+    </div>
+
+    <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section class="raise" style="flex: 3 1 420px; min-width: 0; background: #FFFFFF; border-radius: 32px; padding: 20px">
+        <h2 style="margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 800">Articles à valider</h2>
+        <article style="display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E9E2F7">
+          <img src="/_blob/5a662a6df5deaf594a7964413473ff27" alt="Jean droit taille haute" style="width: 96px; height: 120px; object-fit: cover; border-radius: 999px 999px 18px 18px">
+          <div style="flex: 1 1 220px; min-width: 0">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><b style="font-size: 17px">Jean droit taille haute</b><x-import component-from-global-scope="Footoovine.Badge" tone="alerte">Proposition</x-import></div>
+            <div style="font-size: 14px; line-height: 20px; color: #6B6880">Vendeuse Parakou-03 · Seconde main · M (38) · <b style="color: #7C3AED">5 500 FCFA</b></div>
+            <p style="margin: 6px 0 0; font-size: 14px; line-height: 20px">Jean coupe droite propre. Photo dos à compléter si besoin.</p>
+            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+              <label style="font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">Catégorie
+                <select style="height: 44px; border: 0; border-radius: 999px; box-shadow: inset 0 2px 5px rgba(46,16,101,.12); background: #F1EFF6; padding: 0 12px; font: inherit; font-size: 14px; color: #2E1065; background: #FFFFFF"><option>Vêtements</option><option>Chaussures</option><option>Accessoires</option></select></label>
+              <x-import component-from-global-scope="Footoovine.Button" variant="ghost">Refuser</x-import>
+              <x-import component-from-global-scope="Footoovine.Button" variant="secondary">Demander une photo</x-import>
+              <x-import component-from-global-scope="Footoovine.Button" variant="primary">Accepter</x-import>
+            </div>
+          </div>
+        </article>
+        <article style="display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 0 0">
+          <img src="/_blob/3e7a5a59785a8aa5390005ba8348ec22" alt="Sac structuré et chouchous satin" style="width: 96px; height: 120px; object-fit: cover; border-radius: 999px 999px 18px 18px">
+          <div style="flex: 1 1 220px; min-width: 0">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><b style="font-size: 17px">Sac structuré &amp; chouchous satin</b><x-import component-from-global-scope="Footoovine.Badge">Annonce finale</x-import></div>
+            <div style="font-size: 14px; line-height: 20px; color: #6B6880">Vendeuse Porto-02 · Neuf · <b style="color: #7C3AED">4 500 FCFA</b></div>
+            <p style="margin: 6px 0 0; font-size: 14px; line-height: 20px">Lot neuf jamais utilisé, photos prises à la lumière du jour.</p>
+            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px">
+              <x-import component-from-global-scope="Footoovine.Button" variant="ghost">Refuser</x-import>
+              <x-import component-from-global-scope="Footoovine.Button" variant="secondary">Publier l'annonce</x-import>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section class="raise" style="background: #FFFFFF; border-radius: 32px; padding: 20px">
+          <h2 style="margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 800">Réclamations &amp; alertes</h2>
+          <div style="display: flex; gap: 12px; align-items: center">
+            <img src="/_blob/32b1bf4dd1766201dea21bd1d15a5174" alt="Baskets blanches" style="width: 56px; height: 56px; object-fit: cover; border-radius: 50%">
+            <div style="flex: 1; min-width: 0"><b style="font-size: 15px">Baskets blanches épurées</b><div style="font-size: 13px; line-height: 18px; color: #6B6880">Commande #15 · Vendeur Cotonou-08</div></div>
+          </div>
+          <div style="margin-top: 10px"><x-import component-from-global-scope="Footoovine.Badge" tone="erreur">Suspendu (non-réception)</x-import></div>
+          <p style="margin: 8px 0 0; font-size: 14px; line-height: 20px">L'acheteur dit ne pas avoir reçu le colis remis il y a 7 h. 10 000 FCFA gardés.</p>
+          <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px">
+            <x-import component-from-global-scope="Footoovine.Button" variant="secondary">Rembourser l’acheteur</x-import>
+            <x-import component-from-global-scope="Footoovine.Button" variant="ghost">Reverser au vendeur</x-import>
+          </div>
+        </section>
+        <section class="raise" style="background: #FFFFFF; border-radius: 32px; padding: 20px">
+          <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Commission : 30 %</h2>
+          <p style="margin: 4px 0 12px; font-size: 14px; line-height: 20px; color: #6B6880">Sur une robe à 6 500 FCFA, hors livraison.</p>
+          <div style="display: flex; height: 40px; border-radius: 999px; overflow: hidden; font-size: 13px; font-weight: 700">
+            <div style="width: 70%; background: #EDE9FE; color: #2E1065; display: flex; align-items: center; padding-left: 14px; box-shadow: inset 0 2px 5px rgba(46,16,101,.1); white-space: nowrap">Vendeuse 4 550</div>
+            <div style="width: 30%; background: #7C3AED; color: #FFFFFF; display: flex; align-items: center; justify-content: center; white-space: nowrap">1 950</div>
+          </div>
+          <a href="#" style="display: inline-block; margin-top: 10px; padding: 10px 0; color: #6D28D9; font-size: 14px; font-weight: 700">Modifier dans Réglages</a>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

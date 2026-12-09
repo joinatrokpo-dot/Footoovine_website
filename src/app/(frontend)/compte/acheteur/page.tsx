@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 
+import { AccountMenu } from '@/components/sections/account/AccountMenu'
 import { OrderTrackingPanel } from '@/components/sections/home/OrderTrackingPanel'
 import { getMyClaimsAs, getMyOrdersAs } from '@/lib/data/buyer'
 import { getSession } from '@/lib/payload'
@@ -15,5 +16,10 @@ export default async function BuyerAccountPage() {
     getMyClaimsAs(payload, user),
   ])
 
-  return <OrderTrackingPanel orders={orders} claims={claims} />
+  return (
+    <>
+      <AccountMenu />
+      <OrderTrackingPanel orders={orders} claims={claims} />
+    </>
+  )
 }

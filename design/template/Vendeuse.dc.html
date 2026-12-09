@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace vendeuse</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/footoovine/components/bundle.css">
+<script src="ds/footoovine/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--font-sans:'Plus Jakarta Sans',system-ui,sans-serif;--blanc:#fff;--violet-50:#F3EEFF;--violet-500:#7C3AED;--violet-600:#6D28D9;--violet-900:#2E1065;--rose-400:#F472B6;--succes:#15803D;--succes-fond:#ECFDF3;--alerte:#B45309;--alerte-fond:#FFF7E6;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-xl:32px;--radius-pill:999px;--ombre-bouton:0 6px 16px rgba(124,58,237,.28)}
+body{margin:0}
+.raise{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 30px -12px rgba(46,16,101,.22),0 2px 6px rgba(46,16,101,.06)}
+.knob{background:#fff;box-shadow:0 6px 14px -4px rgba(46,16,101,.24),inset 0 -2px 0 rgba(46,16,101,.05)}
+.well{background:#E9E5F2;box-shadow:inset 0 2px 6px rgba(46,16,101,.12),inset 0 -1px 0 rgba(255,255,255,.9)}
+::selection{background:#C4B5FD;color:#2E1065}
+.fullbtn{justify-content:center}
+.fv-revenue{width:100%}
+.tap{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.tap:active{transform:scale(.97)}
+.tap:focus-visible{outline:2px solid #7C3AED;outline-offset:3px}
+.scroll{scrollbar-width:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F1EFF6; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2E1065">
+  <div class="scroll" style="height: 844px; overflow-y: auto; padding: 16px 16px 32px; box-sizing: border-box">
+    <header style="display: flex; align-items: center; gap: 12px">
+      <a class="tap knob" href="Accueil.dc.html" aria-label="Retour" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E1065" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <h1 style="flex: 1; margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Mon espace vendeuse</h1>
+    </header>
+
+    <div style="margin-top: 16px; border-radius: 32px; box-shadow: 0 18px 34px -14px rgba(46,16,101,.6)">
+      <x-import component-from-global-scope="Footoovine.RevenueCard" label="Mes revenus vendeur" amount="8 050 FCFA" stats="{{ stats }}"></x-import>
+    </div>
+
+    <a class="tap knob" href="#" style="margin-top: 14px; height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #6D28D9; font-size: 15px; font-weight: 700; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Proposer un article</a>
+
+    <h2 style="margin: 24px 0 10px; font-size: 17px; line-height: 24px; font-weight: 800">À remettre au coursier</h2>
+    <div class="raise" style="background: #FFFFFF; border-radius: 28px; padding: 12px">
+      <div style="display: flex; gap: 12px; align-items: center">
+        <img src="/_blob/2606eb29d7dff4f03c8fbd8672abed1a" alt="Robe midi fluide lilas" style="width: 64px; height: 76px; object-fit: cover; border-radius: 999px 999px 14px 14px">
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 15px; line-height: 20px; font-weight: 700">Robe midi fluide lilas</div>
+          <div style="font-size: 13px; line-height: 18px; color: #6B6880">Commande #14 · Fidjrossè, Cotonou</div>
+          <div style="font-size: 13px; line-height: 18px">Ta part : <b style="color: #6D28D9; white-space: nowrap">4 550 FCFA</b></div>
+        </div>
+      </div>
+      <div style="margin-top: 12px; display: flex">
+        <x-import component-from-global-scope="Footoovine.Button" variant="primary" class="fullbtn" style="width: 100%">Livraison envoyée</x-import>
+      </div>
+    </div>
+
+    <h2 style="margin: 24px 0 10px; font-size: 17px; line-height: 24px; font-weight: 800">Mes articles</h2>
+    <ul class="raise" style="list-style: none; margin: 0; padding: 12px; background: #FFFFFF; border-radius: 28px; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ articles }}" as="a" hint-placeholder-count="3">
+        <li style="display: flex; gap: 12px; align-items: center">
+          <img src="{{ a.img }}" alt="" style="width: 52px; height: 52px; object-fit: cover; border-radius: 50%">
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.title }}</div>
+            <div style="font-size: 13px; line-height: 18px; color: #6B6880">{{ a.note }}</div>
+          </div>
+          <x-import component-from-global-scope="Footoovine.Badge" tone="{{ a.tone }}">{{ a.status }}</x-import>
+        </li>
+      </sc-for>
+    </ul>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      stats: [{ label: 'en attente de retour', value: '4 550 FCFA' }, { label: 'déjà reversé', value: '3 500 FCFA' }],
+      articles: [
+        { title: 'Chemise en lin naturel', note: 'Vendue · 5 000 FCFA', status: 'Reversé', tone: 'succes', img: '/_blob/301a9be915572b3bd8e51c4a83033769' },
+        { title: 'Sac structuré & chouchous', note: 'Finalise ton annonce', status: 'Accepté', tone: 'violet', img: '/_blob/3e7a5a59785a8aa5390005ba8348ec22' },
+        { title: 'Jean droit taille haute', note: 'Photo du dos demandée', status: 'À valider', tone: 'alerte', img: '/_blob/5a662a6df5deaf594a7964413473ff27' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

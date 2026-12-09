@@ -20,7 +20,7 @@ export async function createArticle(payload: Payload, seller: User, data: Partia
       title: 'Chemise en lin',
       category: category.id,
       priceFcfa: 5000,
-      condition: 'Seconde main',
+      condition: 'Seconde vie',
       size: 'M',
       description: 'Chemise propre.',
       photos: [photo.id],

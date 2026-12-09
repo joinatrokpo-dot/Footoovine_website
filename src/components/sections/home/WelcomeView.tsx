@@ -1,144 +1,158 @@
-import { ArrowRight, ShieldCheck, ShoppingBag, Store } from 'lucide-react'
+'use client'
+
+import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
-interface WelcomeViewProps {
-  articleCount: number
-  commissionRate: number
+import { NotificationBell } from '@/components/layout/NotificationBell'
+import { ArticleCard } from '@/components/sections/home/ArticleCard'
+import type { CatalogArticle } from '@/lib/prototype-data'
+
+const TABS = ['Tout', 'Femme', 'Homme', 'Enfant'] as const
+type Tab = (typeof TABS)[number]
+export const INTRO_SEEN_KEY = 'footoovine:intro-vue'
+
+// Accueil of the lavender prototype (design/lavande/Accueil.dc.html).
+export function WelcomeView({
+  articles,
+  categories,
+  isAdmin,
+}: {
+  articles: CatalogArticle[]
+  categories: { name: string }[]
   isAdmin: boolean
-}
+}) {
+  const router = useRouter()
+  const [tab, setTab] = useState<Tab>('Tout')
 
-export function WelcomeView({ articleCount, commissionRate, isAdmin }: WelcomeViewProps) {
-  const sellerShare = Math.max(0, 100 - commissionRate)
+  // First visit: show the Shop. Sell. Slay. intro once.
+  useEffect(() => {
+    if (!localStorage.getItem(INTRO_SEEN_KEY)) router.replace('/bienvenue')
+  }, [router])
+
+  const [highlight] = articles
+  const shown = articles.filter(
+    (a) => tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte'),
+  )
+  // A category chip shows the photo of its newest article.
+  const cats = categories.map((c) => ({
+    name: c.name,
+    img: articles.find((a) => a.category === c.name)?.image,
+  }))
 
   return (
-    <section className="relative overflow-hidden py-10 sm:py-16">
-      {/* Cercles décoratifs opaques (20 % violet / 10 % rose) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#F3EEFF]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-16 right-8 h-36 w-36 rounded-full bg-[#FBCFE8] animate-ftv-float"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-6 right-44 h-16 w-16 rounded-full bg-[#F472B6]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-6 left-12 h-28 w-28 rounded-full bg-[#FBCFE8]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 right-1/4 h-56 w-56 rounded-full bg-[#F3EEFF]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center animate-ftv-enter">
-          <p className="ftv-legende text-[#6D28D9]">Tri, vends, fais plaisir</p>
-          <h1 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold tracking-tight text-[#2E1065] sm:text-5xl sm:leading-[1.12]">
-            Bienvenue sur Footoovine
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-base text-[#6B6880]">
-            Que souhaites-tu faire aujourd’hui ?
-          </p>
+    <div className="px-5 pt-14">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[13px] text-[#6B6573]">Bonjour</p>
+          <p className="font-[family-name:var(--font-logo)] text-[30px] leading-9">Footoovine</p>
         </div>
-
-        {/* Deux grandes cartes : Acheter (bouton principal violet) ou Vendre (ambiance Nuit) */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 animate-ftv-enter-delay-1">
+        <div className="flex gap-2.5">
           <Link
             href="/catalogue"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[32px] border border-[#E9E2F7] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] transition hover:-translate-y-1 hover:border-[#7C3AED] sm:p-9"
+            aria-label="Rechercher"
+            className="press flex h-11 w-11 items-center justify-center rounded-full bg-white"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-[#F3EEFF] transition duration-500 group-hover:scale-110"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-14 right-6 h-16 w-16 rounded-full bg-[#FBCFE8]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-[#FCE7F3]"
-            />
-
-            <div className="relative z-10">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7C3AED] text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)]">
-                <ShoppingBag className="h-6 w-6" />
-              </div>
-
-              <h2 className="mt-6 text-2xl font-extrabold text-[#2E1065]">Je veux acheter</h2>
-
-              <p className="mt-2 text-sm text-[#6B6880]">
-                {articleCount} {articleCount > 1 ? 'articles vérifiés' : 'article vérifié'} près de
-                chez toi
-              </p>
-            </div>
-
-            <div className="relative z-10 mt-8">
-              <span className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#7C3AED] px-6 text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition group-hover:bg-[#6D28D9]">
-                <span>Voir le catalogue</span>
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-              </span>
-            </div>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
           </Link>
-
-          <Link
-            href="/compte/vendeur"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[32px] bg-[#2E1065] p-7 text-white shadow-[0_24px_54px_-20px_rgba(46,16,101,0.45)] transition hover:-translate-y-1 sm:p-9"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-14 -right-14 h-52 w-52 rounded-full bg-[#7C3AED] transition duration-500 group-hover:scale-110"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-12 right-12 h-24 w-24 rounded-full bg-[#9461F5]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-[#F472B6]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-10 bottom-16 h-12 w-12 rounded-full bg-[#FBCFE8]"
-            />
-
-            <div className="relative z-10">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#7C3AED] shadow-md">
-                <Store className="h-6 w-6" />
-              </div>
-
-              <h2 className="mt-6 text-2xl font-extrabold text-white">Je veux vendre</h2>
-
-              <p className="mt-2 text-sm text-[#EDE9FE]">
-                {sellerShare} % reversés sur chaque vente · un seul compte
-              </p>
-            </div>
-
-            <div className="relative z-10 mt-8">
-              <span className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-bold text-[#6D28D9] shadow-sm transition group-hover:bg-[#F3EEFF]">
-                <span>Vide ton dressing</span>
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-              </span>
-            </div>
-          </Link>
+          <NotificationBell knob />
         </div>
+      </div>
 
-        {isAdmin && (
-          <div className="mt-8 flex justify-center animate-ftv-enter-delay-2">
+      {highlight && (
+        <div className="relative mt-[18px] flex h-[156px] overflow-hidden rounded-[28px] bg-[#4B4163] text-white">
+          <div className="flex w-[190px] flex-col justify-between p-5">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[.08em] text-[#F2C4D2] uppercase">Coup de cœur du mois</p>
+              <p className="mt-1.5 line-clamp-2 font-[family-name:var(--font-display)] text-lg leading-6 font-extrabold tracking-[-.01em] [font-stretch:112%]">
+                {highlight.title}
+              </p>
+            </div>
             <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 rounded-full border border-[#E9E2F7] bg-white px-4 py-2 text-xs font-semibold text-[#6B6880] transition hover:border-[#7C3AED] hover:text-[#6D28D9]"
+              href={`/article/${highlight.id}`}
+              className="press self-start rounded-full bg-[#BDB3D6] px-4 py-2.5 text-sm font-semibold text-[#1E1A24]"
             >
-              <ShieldCheck className="h-4 w-4 text-[#7C3AED]" />
-              <span>Espace Admin</span>
+              Voir l’article
             </Link>
           </div>
-        )}
+          <div className="absolute top-0 right-0 h-[156px] w-[160px] overflow-hidden rounded-l-[80px]">
+            <Image src={highlight.image} alt="" fill priority sizes="160px" className="object-cover" />
+          </div>
+        </div>
+      )}
+
+      {cats.length > 0 && (
+        <div className="-mx-5 mt-[18px] overflow-hidden px-5">
+          <div className="fv-marquee flex w-max gap-2">
+            {[...cats, ...cats].map((c, i) => (
+              <Link
+                key={`${c.name}-${i}`}
+                href={`/catalogue?categorie=${encodeURIComponent(c.name)}`}
+                aria-hidden={i >= cats.length ? true : undefined}
+                tabIndex={i >= cats.length ? -1 : undefined}
+                className="flex flex-none items-center gap-2 rounded-[14px] bg-white py-1.5 pr-3 pl-1.5 text-sm font-medium"
+              >
+                {c.img ? (
+                  <Image src={c.img} alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-[10px] object-cover" />
+                ) : (
+                  <span aria-hidden="true" className="h-[34px] w-[34px] rounded-[10px] bg-[#EEEAF4]" />
+                )}
+                {c.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-[22px] flex items-center justify-between">
+        <div role="tablist" aria-label="Rayons" className="flex gap-[18px]">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={`cursor-pointer border-b-2 py-3 text-sm ${
+                tab === t ? 'border-[#1E1A24] font-semibold text-[#1E1A24]' : 'border-transparent text-[#6B6573]'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <Link
+          href={tab === 'Tout' ? '/catalogue' : `/catalogue?pour=${tab}`}
+          className="py-[13px] text-[13px] text-[#6B6573] hover:text-[#1E1A24]"
+        >
+          Tout voir
+        </Link>
       </div>
-    </section>
+
+      {shown.length > 0 ? (
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {shown.map((a, i) => (
+            <ArticleCard key={a.id} article={a} eager={i < 2} />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-6 rounded-[22px] bg-white p-6 text-center text-sm text-[#6B6573]">
+          Pas encore d’article ici. Reviens bientôt.
+        </p>
+      )}
+
+      {isAdmin && (
+        <Link
+          href="/admin"
+          className="mt-6 flex min-h-11 items-center justify-center rounded-full bg-white text-[13px] font-medium text-[#6B6573]"
+        >
+          Espace admin
+        </Link>
+      )}
+    </div>
   )
 }

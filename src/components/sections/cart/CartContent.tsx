@@ -1,6 +1,5 @@
 'use client'
 
-import { MapPin, ShieldCheck, Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -67,6 +66,18 @@ export function CartContent({
 
     if (!res.ok) {
       setError(res.error)
+      if (res.error.startsWith('Article plus disponible')) {
+        const prefix = 'Article plus disponible : '
+        if (res.error.startsWith(prefix)) {
+          const unavailableTitle = res.error.slice(prefix.length)
+          for (const item of items) {
+            if (item.title === unavailableTitle) onRemoveItem(item.id)
+          }
+        } else if (items.length === 1) {
+          onRemoveItem(items[0].id)
+        }
+        router.refresh()
+      }
       return
     }
 
@@ -78,182 +89,121 @@ export function CartContent({
     router.refresh()
   }
 
+  const errorBox = error && (
+    <div role="alert" className="rounded-[18px] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]">
+      {error}
+    </div>
+  )
+
+  // Panier of the lavender prototype (design/lavande/Panier.dc.html), plus the delivery details checkout needs.
   if (items.length === 0) {
     return (
-      <div className="rounded-[24px] border border-[#E9E2F7] bg-[#F3EEFF]/60 p-8 text-center">
-        <p className="text-base font-bold text-[#2E1065]">Ton panier est vide.</p>
-        <p className="mt-1 text-xs text-[#6B6880]">
-          Ajoute des articles du catalogue pour préparer ta commande.
-        </p>
-        <Link
-          href="/catalogue"
-          onClick={() => onCloseDrawer?.()}
-          className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-[#7C3AED] px-6 text-xs font-bold text-white hover:bg-[#6D28D9]"
-        >
-          Parcourir le catalogue
-        </Link>
+      <div className="space-y-3">
+        {errorBox}
+        <div className="rounded-[22px] bg-white p-6 text-center">
+          <p className="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-.01em] [font-stretch:112%]">
+            Ton panier est vide
+          </p>
+          <Link href="/" onClick={() => onCloseDrawer?.()} className="mt-2 inline-block py-[13px] text-sm underline">
+            Retour au catalogue
+          </Link>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <ul className="space-y-3">
+    <form id={formId} onSubmit={handleSubmit} className="space-y-3.5">
+      <ul className="flex flex-col gap-2.5">
         {items.map((item) => (
-          <li
-            key={item.id}
-            className="flex items-center gap-3.5 rounded-2xl border border-[#E9E2F7] bg-white p-3"
-          >
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[10px] bg-[#F3EEFF]">
-              <Image
-                src={item.image || '/images/articles/chemise-lin.jpg'}
-                alt={item.title}
-                fill
-                sizes="64px"
-                className="object-cover"
-              />
+          <li key={item.id} className="flex items-center gap-3.5 rounded-[22px] bg-white p-2">
+            <div className="relative h-[76px] w-[76px] flex-none overflow-hidden rounded-2xl bg-[#EEEAF4]">
+              <Image src={item.image || '/images/articles/chemise-lin.jpg'} alt="" fill sizes="76px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[#2E1065]">{item.title}</p>
-              <p className="text-xs text-[#6B6880]">
-                {item.condition}
-                {item.size ? ` · Taille ${item.size}` : ''}
-              </p>
-              <p className="mt-1 text-sm font-extrabold text-[#7C3AED] tabular-nums">
-                {formatFcfa(item.priceFcfa)}
-              </p>
+              <p className="truncate text-[15px] leading-[19px]">{item.title}</p>
+              <p className="mt-0.5 text-[13px] text-[#6B6573]">{item.size ? `Taille ${item.size}` : item.condition}</p>
+              <p className="mt-1.5 text-base font-semibold">{formatFcfa(item.priceFcfa)}</p>
             </div>
             <button
               type="button"
               onClick={() => onRemoveItem(item.id)}
-              aria-label={`Retirer ${item.title}`}
-              className="rounded-full p-2 text-[#6B6880] transition hover:bg-[#FDF2F8] hover:text-[#BE185D] cursor-pointer"
+              aria-label={`Retirer ${item.title} du panier`}
+              className="press flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full bg-[#F4F1F6]"
             >
-              <Trash2 className="h-4 w-4" />
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 7h14" />
+                <path d="M10 7V5h4v2" />
+                <path d="M7 7l1 13h8l1-13" />
+              </svg>
             </button>
           </li>
         ))}
       </ul>
 
-      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#2E1065]">
-          <MapPin className="h-4 w-4 text-[#7C3AED]" />
-          <span>Informations de livraison</span>
-        </div>
+      <div className="flex items-start gap-2.5 rounded-[18px] bg-[#EEEAF4] px-4 py-3.5">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E1A24" strokeWidth="1.8" strokeLinejoin="round" className="mt-px flex-none">
+          <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <p className="text-[13px] leading-[19px]">
+          Ton paiement est gardé par Footoovine. La vendeuse le reçoit quand tu as confirmé la réception.
+        </p>
+      </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`${formId}-fullname`} className="block text-xs font-semibold text-[#2E1065]">
-              Nom et prénom
-            </label>
-            <input
-              id={`${formId}-fullname`}
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Ex. Adjoua Mensah"
-              className="mt-1.5 h-11 w-full rounded-2xl border border-[#E9E2F7] px-3.5 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${formId}-phone`} className="block text-xs font-semibold text-[#2E1065]">
-              Téléphone
-            </label>
-            <input
-              id={`${formId}-phone`}
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Ex. +229 97 00 00 00"
-              className="mt-1.5 h-11 w-full rounded-2xl border border-[#E9E2F7] px-3.5 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
-            />
-          </div>
-        </div>
-
+      <fieldset className="space-y-3.5 rounded-[22px] bg-white p-4">
+        <legend className="sr-only">Livraison</legend>
+        <p className="text-[15px] font-semibold">Livraison</p>
         <div>
-          <label htmlFor={`${formId}-address`} className="block text-xs font-semibold text-[#2E1065]">
-            Adresse ou lieu de livraison
-          </label>
-          <input
-            id={`${formId}-address`}
-            type="text"
-            required
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="Quartier, rue, repère (ex. Haie Vive, Cotonou)"
-            className="mt-1.5 h-11 w-full rounded-2xl border border-[#E9E2F7] px-3.5 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
-          />
+          <label htmlFor={`${formId}-fullname`} className="block text-[13px] leading-[18px] font-medium">Nom et prénom</label>
+          <input id={`${formId}-fullname`} type="text" required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ex. Adjoua Mensah" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
-
         <div>
-          <label htmlFor={`${formId}-notes`} className="block text-xs font-semibold text-[#2E1065]">
-            Précisions utiles pour la livraison (optionnel)
+          <label htmlFor={`${formId}-phone`} className="block text-[13px] leading-[18px] font-medium">Téléphone</label>
+          <input id={`${formId}-phone`} type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Ex. +229 97 00 00 00" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+        </div>
+        <div>
+          <label htmlFor={`${formId}-address`} className="block text-[13px] leading-[18px] font-medium">Adresse ou lieu de livraison</label>
+          <input id={`${formId}-address`} type="text" required value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Quartier, rue, repère" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+        </div>
+        <div>
+          <label htmlFor={`${formId}-notes`} className="block text-[13px] leading-[18px] font-medium">
+            Précisions <span className="font-normal text-[#6B6573]">(facultatif)</span>
           </label>
-          <textarea
-            id={`${formId}-notes`}
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Créneau souhaité ou personne autorisée à réceptionner le colis…"
-            className="mt-1.5 w-full rounded-2xl border border-[#E9E2F7] p-3.5 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
-          />
+          <textarea id={`${formId}-notes`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Créneau, personne qui réceptionne…" className="mt-1.5 w-full resize-none rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 py-3 text-[15px] focus:border-[#4B4163] focus:outline-none" />
         </div>
+        <p className="text-xs leading-[17px] text-[#6B6573]">
+          Un proche peut réceptionner le colis. Paiement simulé pour l’instant : aucun débit réel.
+        </p>
+      </fieldset>
 
-        <div className="rounded-2xl bg-[#F3EEFF] p-3.5 text-xs text-[#6D28D9]">
-          <div className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
-            <span>
-              Livraison coordonnée par Footoovine. Aucun code OTP obligatoire à la réception : un
-              proche peut réceptionner le colis.
-            </span>
-          </div>
+      {errorBox}
+
+      <div className="-mx-5 rounded-t-[32px] bg-white px-6 pt-5 pb-8">
+        <div className="flex justify-between text-sm text-[#6B6573]">
+          <span>Articles</span>
+          <span>{formatFcfa(articlesSubtotal)}</span>
         </div>
-
-        {error && (
-          <div role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]">
-            {error}
+        <div className="mt-1.5 flex justify-between text-sm text-[#6B6573]">
+          <span>Livraison{sellerCount > 1 ? ` (${sellerCount} vendeuses)` : ''}</span>
+          <span>{formatFcfa(deliveryFee)}</span>
+        </div>
+        <div className="mt-3.5 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[13px] text-[#6B6573]">Total</p>
+            <p className="font-[family-name:var(--font-display)] text-2xl leading-8 font-extrabold tracking-[-.01em] [font-stretch:112%]">
+              {formatFcfa(totalAmount)}
+            </p>
           </div>
-        )}
-
-        {/* Récapitulatif et validation */}
-        <div className="rounded-2xl border border-[#E9E2F7] bg-[#FAF9FC] p-4">
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between text-[#6B6880]">
-              <span>Prix des articles</span>
-              <span className="font-semibold text-[#2E1065] tabular-nums">
-                {formatFcfa(articlesSubtotal)}
-              </span>
-            </div>
-            <div className="flex justify-between text-[#6B6880]">
-              <span>
-                Frais de livraison
-                {sellerCount > 1 ? ` (${sellerCount} vendeurs)` : ''}
-              </span>
-              <span className="font-semibold text-[#2E1065] tabular-nums">
-                {formatFcfa(deliveryFee)}
-              </span>
-            </div>
-            <div className="flex justify-between border-t border-[#E9E2F7] pt-2.5 text-base font-extrabold text-[#2E1065]">
-              <span>Total à payer</span>
-              <span className="text-[#7C3AED] tabular-nums">{formatFcfa(totalAmount)}</span>
-            </div>
-          </div>
-
           <button
             type="submit"
             disabled={submitting}
-            className="mt-4 h-12 w-full rounded-full bg-[#7C3AED] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+            className="press flex h-14 cursor-pointer items-center rounded-full bg-[#4B4163] px-[30px] text-base font-semibold text-white disabled:opacity-60"
           >
-            {submitting
-              ? 'Validation en cours…'
-              : user
-                ? 'Valider et payer en ligne'
-                : 'Me connecter pour commander'}
+            {submitting ? 'Envoi…' : user ? 'Commander' : 'Se connecter'}
           </button>
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   )
 }

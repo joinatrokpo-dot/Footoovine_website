@@ -70,7 +70,7 @@ describe('Fonctions serveur pour le front', () => {
     const { publish } = await setup()
     await publish({ title: 'Sac neuf', condition: 'Neuf', priceFcfa: 4500 })
     await publish({ title: 'Montre neuve', condition: 'Neuf', priceFcfa: 7000 })
-    await publish({ title: 'Chemise portée', condition: 'Seconde main', priceFcfa: 5000 })
+    await publish({ title: 'Chemise portée', condition: 'Seconde vie', priceFcfa: 5000 })
     await publish({ title: 'Foulard neuf', condition: 'Neuf', priceFcfa: 4000 })
     const found = await getCatalogArticlesWith(payload, {
       condition: 'Neuf',
@@ -128,8 +128,9 @@ describe('Fonctions serveur pour le front', () => {
       title: 'Robe lilas',
       category: 'Vêtements',
       priceFcfa: '6500',
-      condition: 'Seconde main',
+      condition: 'Seconde vie',
       size: 'S',
+      audience: 'Femme',
       description: 'Robe fluide.',
     }
     const created = await submitArticleAs(payload, vendeur, await photoForm(fields))
@@ -167,6 +168,42 @@ describe('Fonctions serveur pour le front', () => {
     expect((await getArticleWith(payload, created.id))?.description).toBe(
       'Annonce finale, photo du dos ajoutée.',
     )
+  })
+
+  it('« Pour qui » est demandé pour les catégories à taille, la description est facultative', async () => {
+    const { vendeur } = await setup()
+    const base = { title: 'Pagne', priceFcfa: '4000', condition: 'Neuf', size: 'M', description: '' }
+    const noAudience = await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Vêtements' }))
+    expect(noAudience).toMatchObject({ ok: false })
+    const wrong = await submitArticleAs(
+      payload,
+      vendeur,
+      await photoForm({ ...base, category: 'Vêtements', audience: 'Chat' }),
+    )
+    expect(wrong).toMatchObject({ ok: false })
+    expect(
+      (await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Vêtements', audience: 'Enfant' }))).ok,
+    ).toBe(true)
+    // No size in this category: neither the audience nor the description is needed.
+    const sac = await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Accessoires', size: '' }))
+    if (!sac.ok) throw new Error(sac.error)
+    const saved = await payload.findByID({ collection: 'articles', id: Number(sac.id), overrideAccess: true })
+    expect(saved.audience ?? null).toBeNull()
+  })
+
+  it('le filtre « Pour qui » range les articles Mixte avec Femme et Homme', async () => {
+    const { publish } = await setup()
+    await publish({ title: 'Robe', audience: 'Femme' })
+    await publish({ title: 'Chemise', audience: 'Homme' })
+    await publish({ title: 'Body', audience: 'Enfant' })
+    await publish({ title: 'Sac', audience: 'Mixte' })
+    await publish({ title: 'Sans public' })
+    const titles = async (audience: 'Femme' | 'Homme' | 'Enfant' | 'Tout') =>
+      (await getCatalogArticlesWith(payload, { audience })).map((a) => a.title).sort()
+    expect(await titles('Femme')).toEqual(['Robe', 'Sac'])
+    expect(await titles('Homme')).toEqual(['Chemise', 'Sac'])
+    expect(await titles('Enfant')).toEqual(['Body'])
+    expect(await titles('Tout')).toHaveLength(5)
   })
 
   it('ventes, commandes, gains et finances (commission 30 %)', async () => {

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes coups de cœur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Rubik:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#EEEAF4;color:#1E1A24}
+:focus-visible{outline:2px solid #4B4163;outline-offset:3px;border-radius:12px}
+nav :focus-visible{outline-color:#F2C4D2}
+body{font-variant-numeric:tabular-nums}
+@keyframes fv-rise{from{opacity:.35;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fv-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fv-stagger>:not(nav){animation:fv-rise 640ms cubic-bezier(.16,1,.3,1) both}
+.fv-stagger>:nth-child(2){animation-delay:70ms}.fv-stagger>:nth-child(3){animation-delay:140ms}.fv-stagger>:nth-child(4){animation-delay:210ms}.fv-stagger>:nth-child(5){animation-delay:280ms}.fv-stagger>:nth-child(6){animation-delay:350ms}.fv-stagger>:nth-child(7){animation-delay:420ms}.fv-stagger>:nth-child(n+8){animation-delay:490ms}
+.fv-marquee{animation:fv-slide 22s linear infinite}.fv-marquee:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fv-stagger>*,.fv-marquee{animation:none!important}}
+
+a{color:#1E1A24}a:hover{color:#6B6573}
+button{font:inherit;color:inherit;cursor:pointer}
+.press{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.press:active{transform:scale(.96)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F1F6; font-family: 'Rubik', system-ui, sans-serif; color: #1E1A24; padding: 56px 20px 0">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a class="press" href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #1E1A24; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></a>
+    <span style="font-size: 14px; font-weight: 600">Mon compte</span>
+    <span aria-hidden="true" style="width: 44px"></span>
+  </div>
+  <h1 style="margin: 18px 0 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-size: 28px; line-height: 34px; font-stretch: 112%; letter-spacing: -.01em">Mes coups de cœur</h1>
+  <p style="margin: 4px 0 0; font-size: 14px; color: #6B6573">{{countLabel}}</p>
+
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 40px; background: #FFFFFF; border-radius: 28px; padding: 32px 24px; text-align: center">
+      <div aria-hidden="true" style="width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: #F7E6EC; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9A4864" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg></div>
+      <p style="margin: 16px 0 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-size: 20px; line-height: 28px; font-stretch: 112%; letter-spacing: -.01em">Rien pour l'instant</p>
+      <p style="margin: 6px 0 0; font-size: 14px; line-height: 20px; color: #6B6573">Touche le cœur d'un article pour le retrouver ici.</p>
+      <a class="press" href="Accueil.dc.html" style="display: inline-block; margin-top: 18px; background: #4B4163; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600; padding: 14px 22px; border-radius: 999px">Voir le catalogue</a>
+    </div>
+  </sc-if>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+      <div style="background: #FFFFFF; border-radius: 22px; padding: 6px 6px 10px">
+        <div style="position: relative">
+          <a href="Fiche.dc.html"><img src="{{it.img}}" alt="{{it.title}}" style="display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 18px"></a>
+          <button class="press" aria-label="Retirer des coups de cœur" onClick="{{it.remove}}" style="position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#D98FA6" stroke="#9A4864" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg></button>
+        </div>
+        <p style="margin: 10px 6px 0; font-size: 14px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.title}}</p>
+        <p style="margin: 2px 6px 0; font-size: 15px; font-weight: 600">{{it.price}}</p>
+        <a class="press" href="Panier.dc.html" style="display: flex; align-items: center; justify-content: center; height: 40px; margin: 10px 4px 0; border: 1.5px solid #1E1A24; border-radius: 999px; color: #1E1A24; text-decoration: none; font-size: 13px; font-weight: 600">Ajouter au panier</a>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Navigation principale" style="position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 6px; background: #4B4163; border-radius: 999px; padding: 6px">
+    <a href="Accueil.dc.html" aria-label="Accueil" style="width: 48px; height: 48px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4Z"></path></svg></a>
+    <a href="Favoris.dc.html" aria-label="Mes coups de cœur" aria-current="page" style="width: 48px; height: 48px; border-radius: 50%; background: #F7E6EC; color: #1E1A24; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg></a>
+    <a href="Panier.dc.html" aria-label="Panier" style="width: 48px; height: 48px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6Z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg></a>
+    <a href="Main.dc.html" aria-label="Mon compte" style="width: 48px; height: 48px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { gone: {} }; }
+  renderVals() {
+    const B = '/_blob/';
+    const all = [
+      { id: 1, title: 'Robe midi fluide lilas', price: '7 500 FCFA', img: B + '72b1ef369c759bb77bbec5b7280844a1' },
+      { id: 2, title: 'Chemise en lin naturel', price: '5 000 FCFA', img: B + 'a00db3d9278f6b98c8a37bb0a7dd93c7' },
+      { id: 3, title: 'Sac structuré & chouchous', price: '4 500 FCFA', img: B + '6c8ad697d0a6b17911c28d7934b9b87e' },
+    ];
+    const items = all.filter((it) => !this.state.gone[it.id])
+      .map((it) => ({ ...it, remove: () => this.setState({ gone: { ...this.state.gone, [it.id]: true } }) }));
+    const n = items.length;
+    return { items, empty: n === 0, countLabel: n === 0 ? 'Aucun article' : n === 1 ? '1 article' : n + ' articles' };
+  }
+}
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@ export function toSubmission(a: Article, deliverySent = false): SellerSubmission
     priceFcfa: a.priceFcfa,
     condition: a.condition,
     size: a.size ?? undefined,
-    description: a.description,
+    description: a.description ?? '',
     image: photoUrl(a.photos),
     status: a.status,
     adminFeedback: a.adminFeedback ?? undefined,

@@ -1,8 +1,23 @@
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Archivo, Rubik, Shrikhand } from 'next/font/google'
 
-export const plusJakartaSans = Plus_Jakarta_Sans({
+// Lavender prototype type: Archivo (wide, headings), Rubik (body), Shrikhand (wordmark).
+export const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  axes: ['wdth'],
+  variable: '--font-archivo',
+  display: 'swap',
+})
+
+export const rubik = Rubik({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-rubik',
+  display: 'swap',
+})
+
+export const shrikhand = Shrikhand({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-shrikhand',
   display: 'swap',
 })

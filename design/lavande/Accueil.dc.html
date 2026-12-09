@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Rubik:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::selection{background:#EEEAF4;color:#1E1A24}
+:focus-visible{outline:2px solid #4B4163;outline-offset:3px;border-radius:12px}
+nav :focus-visible{outline-color:#F2C4D2}
+body{font-variant-numeric:tabular-nums}
+@keyframes fv-rise{from{opacity:.35;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fv-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fv-stagger>:not(nav){animation:fv-rise 640ms cubic-bezier(.16,1,.3,1) both}
+.fv-stagger>:nth-child(2){animation-delay:70ms}.fv-stagger>:nth-child(3){animation-delay:140ms}.fv-stagger>:nth-child(4){animation-delay:210ms}.fv-stagger>:nth-child(5){animation-delay:280ms}.fv-stagger>:nth-child(6){animation-delay:350ms}.fv-stagger>:nth-child(7){animation-delay:420ms}.fv-stagger>:nth-child(n+8){animation-delay:490ms}
+.fv-marquee{animation:fv-slide 22s linear infinite}.fv-marquee:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fv-stagger>*,.fv-marquee{animation:none!important}}
+
+a{color:#1E1A24}a:hover{color:#6B6573}
+button{font:inherit;color:inherit;cursor:pointer}
+.press{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.press:active{transform:scale(.96)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F1F6; font-family: 'Rubik', system-ui, sans-serif; color: #1E1A24; padding: 56px 20px 0">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div>
+      <p style="margin: 0; font-size: 13px; color: #6B6573">Bonjour</p>
+      <h1 style="margin: 0; font-family: 'Shrikhand', serif; font-weight: 400; font-size: 30px; line-height: 36px">Footoovine</h1>
+    </div>
+    <div style="display: flex; gap: 10px">
+      <button class="press" aria-label="Rechercher" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+      <button class="press" aria-label="Notifications, 2 nouvelles" style="position: relative; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 20a2 2 0 0 0 3.4 0"></path></svg><span style="position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #C2647F; border: 2px solid #FFFFFF"></span></button>
+    </div>
+  </div>
+
+  <div style="margin-top: 18px; height: 156px; border-radius: 28px; background: #4B4163; color: #FFFFFF; position: relative; overflow: hidden; display: flex">
+    <div style="padding: 20px; width: 190px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box">
+      <div>
+        <p style="margin: 0; font-family: 'Rubik', system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #F2C4D2">Coup de cœur du mois</p>
+        <p style="margin: 6px 0 0; font-family: 'Archivo', system-ui, sans-serif; font-weight: 800; font-size: 18px; line-height: 24px; font-stretch: 112%; letter-spacing: -.01em">Robe midi fluide lilas</p>
+      </div>
+      <a class="press" href="Fiche.dc.html" style="align-self: flex-start; background: #BDB3D6; color: #1E1A24; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 999px">Voir l'article</a>
+    </div>
+    <img src="/_blob/72b1ef369c759bb77bbec5b7280844a1" alt="" style="position: absolute; right: 0; top: 0; width: 160px; height: 156px; object-fit: cover; border-radius: 80px 0 0 80px">
+  </div>
+
+  <div style="margin-top: 18px; overflow: hidden">
+    <div class="fv-marquee" style="display: flex; gap: 8px; width: max-content">
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+      <span style="flex: none; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 14px; padding: 6px 12px 6px 6px; font-size: 14px; font-weight: 500"><img src="{{c.img}}" alt="" style="width: 34px; height: 34px; border-radius: 10px; object-fit: cover">{{c.label}}</span>
+    </sc-for>
+    <sc-for list="{{cats2}}" as="c" hint-placeholder-count="4">
+      <span style="flex: none; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 14px; padding: 6px 12px 6px 6px; font-size: 14px; font-weight: 500"><img src="{{c.img}}" alt="" style="width: 34px; height: 34px; border-radius: 10px; object-fit: cover">{{c.label}}</span>
+    </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 22px">
+    <div role="tablist" aria-label="Rayons" style="display: flex; gap: 18px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+        <button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="border: 0; background: none; padding: 12px 0; font-size: 14px; font-weight: {{t.weight}}; color: {{t.color}}; border-bottom: 2px solid {{t.line}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <a href="Favoris.dc.html" style="font-size: 13px; color: #6B6573; text-decoration: none; padding: 13px 0">Tout voir</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+      <div style="background: #FFFFFF; border-radius: 22px; padding: 6px 6px 12px">
+        <div style="position: relative">
+          <a href="Fiche.dc.html"><img src="{{it.img}}" alt="{{it.title}}" style="display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 18px"></a>
+          <button class="press" aria-label="{{it.favLabel}}" aria-pressed="{{it.fav}}" onClick="{{it.toggle}}" style="position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{it.fill}}" stroke="{{it.stroke}}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg></button>
+        </div>
+        <p style="margin: 10px 6px 0; font-size: 14px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.title}}</p>
+        <p style="margin: 2px 6px 0; font-size: 15px; font-weight: 600">{{it.price}}</p>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Navigation principale" style="position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 6px; background: #4B4163; border-radius: 999px; padding: 6px">
+    <a href="Accueil.dc.html" aria-label="Accueil" aria-current="page" style="width: 48px; height: 48px; border-radius: 50%; background: #EEEAF4; color: #1E1A24; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4Z"></path></svg></a>
+    <a href="Favoris.dc.html" aria-label="Mes coups de cœur" style="width: 48px; height: 48px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg></a>
+    <a href="Panier.dc.html" aria-label="Panier" style="width: 48px; height: 48px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6Z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg></a>
+    <a href="Main.dc.html" aria-label="Mon compte" style="width: 48px; height: 48px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Tout', favs: { 1: true } }; }
+  renderVals() {
+    const B = '/_blob/';
+    const tabs = ['Tout', 'Femme', 'Homme', 'Enfant'].map((label) => {
+      const on = this.state.tab === label;
+      return { label, on, weight: on ? 600 : 400, color: on ? '#1E1A24' : '#6B6573', line: on ? '#1E1A24' : 'transparent', pick: () => this.setState({ tab: label }) };
+    });
+    const raw = [
+      { id: 1, title: 'Chemise en lin naturel', price: '5 000 FCFA', img: B + 'a00db3d9278f6b98c8a37bb0a7dd93c7' },
+      { id: 2, title: 'Baskets blanches épurées', price: '6 500 FCFA', img: B + '56a4def5ca2ffb5ce9a3fbd892fe34b8' },
+      { id: 3, title: 'Jean droit taille haute', price: '4 500 FCFA', img: B + '525783ccba0315a328d811d2c7c16413' },
+      { id: 4, title: 'Brume parfumée florale', price: '3 500 FCFA', img: B + '6cea7302ffe71847a265607653fc9b1a' },
+    ];
+    const items = raw.map((it) => {
+      const fav = !!this.state.favs[it.id];
+      return { ...it, fav, fill: fav ? '#D98FA6' : 'none', stroke: fav ? '#9A4864' : '#1E1A24',
+        favLabel: fav ? 'Retirer des coups de cœur' : 'Ajouter aux coups de cœur',
+        toggle: () => this.setState({ favs: { ...this.state.favs, [it.id]: !fav } }) };
+    });
+    const cats = [
+      { label: 'Vêtements', img: B + 'a00db3d9278f6b98c8a37bb0a7dd93c7' },
+      { label: 'Chaussures', img: B + '56a4def5ca2ffb5ce9a3fbd892fe34b8' },
+      { label: 'Sacs', img: B + '6c8ad697d0a6b17911c28d7934b9b87e' },
+      { label: 'Beauté', img: B + '6cea7302ffe71847a265607653fc9b1a' },
+    ];
+    return { tabs, items, cats, cats2: cats };
+  }
+}
+</script>
+</body>
+</html>

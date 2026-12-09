@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Catalogue et filtres</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/footoovine/components/bundle.css">
+<script src="ds/footoovine/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--font-sans:'Plus Jakarta Sans',system-ui,sans-serif;--blanc:#fff;--violet-50:#F3EEFF;--violet-500:#7C3AED;--violet-600:#6D28D9;--violet-900:#2E1065;--texte-secondaire:#6B6880;--ligne:#E9E2F7;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-pill:999px;--ombre-bouton:0 6px 16px rgba(124,58,237,.28)}
+body{margin:0}
+.raise{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 30px -12px rgba(46,16,101,.22),0 2px 6px rgba(46,16,101,.06)}
+.knob{background:#fff;box-shadow:0 6px 14px -4px rgba(46,16,101,.24),inset 0 -2px 0 rgba(46,16,101,.05)}
+.well{background:#E9E5F2;box-shadow:inset 0 2px 6px rgba(46,16,101,.12),inset 0 -1px 0 rgba(255,255,255,.9)}
+::selection{background:#C4B5FD;color:#2E1065}
+.fullbtn{justify-content:center}
+.tap{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.tap:active{transform:scale(.97)}
+.tap:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #7C3AED;outline-offset:2px}
+.sheet{animation:up 300ms cubic-bezier(.32,.72,0,1) both}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F1EFF6; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2E1065">
+  <header style="display: flex; align-items: center; gap: 12px; padding: 16px 16px 0">
+    <a class="tap" href="Accueil.dc.html" aria-label="Retour à l'accueil" style="width: 48px; height: 48px; border-radius: 50%; background: #F3EEFF; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E1065" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div style="flex: 1">
+      <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Catalogue</h1>
+      <div style="font-size: 13px; line-height: 18px; color: #6B6880">{{ count }}</div>
+    </div>
+  </header>
+
+  <div style="display: flex; gap: 8px; padding: 16px 16px 0">
+    <label for="cq" class="knob" style="flex: 1; height: 48px; border-radius: 999px; display: flex; align-items: center; gap: 8px; padding: 0 16px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6880" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="cq" placeholder="Rechercher" aria-label="Rechercher un article" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: #2E1065; outline: none">
+    </label>
+    <button class="tap raise" onClick="{{ openSheet }}" style="height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: #2E1065; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Filtres</button>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 0">
+    <span style="font-size: 14px; font-weight: 600; color: #6B6880">{{ summary }}</span>
+    <label style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600">Trier
+      <select aria-label="Trier par" style="height: 40px; border: 0; border-radius: 999px; padding: 0 12px; font: inherit; font-size: 14px; color: #2E1065; background: #FFFFFF; box-shadow: 0 6px 14px -4px rgba(46,16,101,.24)">
+        <option>Plus récents</option><option>Prix croissant</option><option>Prix décroissant</option>
+      </select></label>
+  </div>
+
+  <div style="height: 640px; overflow-y: auto; padding: 16px 16px 120px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-content: start">
+    <sc-for list="{{ items }}" as="it" hint-placeholder-count="4">
+      <a class="tap raise" href="Fiche.dc.html" style="position: relative; display: block; height: 224px; border-radius: 28px; overflow: hidden; background: {{ it.bg }}; text-decoration: none; color: #2E1065">
+        <div style="padding: 14px 14px 0">
+          <div style="font-size: 15px; line-height: 19px; font-weight: 700; height: 38px; overflow: hidden">{{ it.title }}</div>
+          <div style="margin-top: 2px; font-size: 15px; line-height: 20px; font-weight: 800; color: #7C3AED; white-space: nowrap">{{ it.price }}</div>
+        </div>
+        <img src="{{ it.img }}" alt="{{ it.title }}" style="position: absolute; right: 0; bottom: 0; width: 74%; height: 136px; object-fit: cover; border-radius: 26px 0 0 0">
+        <span class="knob" aria-hidden="true" style="position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E1065" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span>
+      </a>
+    </sc-for>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <p style="grid-column: 1 / -1; margin: 40px 0; text-align: center; font-size: 16px; line-height: 24px; color: #6B6880">Aucun article pour ces filtres. Essaie « Tout ».</p>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; background: rgba(46,16,101,.36)" onClick="{{ closeSheet }}"></div>
+    <section class="sheet" role="dialog" aria-label="Filtres" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 32px 32px 0 0; padding: 12px 20px 24px">
+      <div aria-hidden="true" style="width: 40px; height: 4px; border-radius: 4px; background: #DDD6FE; margin: 0 auto 12px"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Filtres</h2>
+        <button class="tap" onClick="{{ reset }}" style="height: 44px; border: 0; background: transparent; color: #6D28D9; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Réinitialiser</button>
+      </div>
+      <div style="margin-top: 12px; font-size: 14px; font-weight: 700">Catégorie</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+          <button class="tap" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.name }}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 16px; font-size: 14px; font-weight: 700">État</div>
+      <div role="radiogroup" aria-label="État" class="well" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 4px; border-radius: 999px">
+        <sc-for list="{{ etats }}" as="e" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{ e.on }}" onClick="{{ e.pick }}" style="{{ e.style }}">{{ e.name }}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <label style="font-size: 14px; font-weight: 700">Taille
+          <select style="margin-top: 6px; width: 100%; height: 48px; border: 0; border-radius: 16px; background: #F1EFF6; box-shadow: inset 0 2px 5px rgba(46,16,101,.12); padding: 0 10px; font: inherit; font-size: 16px; color: #2E1065; background: #FFFFFF"><option>Toutes</option><option>S</option><option>M</option><option>L</option><option>39</option></select></label>
+        <label style="font-size: 14px; font-weight: 700">Prix min
+          <input inputmode="numeric" placeholder="0" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border: 0; border-radius: 16px; background: #F1EFF6; box-shadow: inset 0 2px 5px rgba(46,16,101,.12); padding: 0 12px; font: inherit; font-size: 16px; color: #2E1065"></label>
+        <label style="font-size: 14px; font-weight: 700">Prix max
+          <input inputmode="numeric" placeholder="10 000" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border: 0; border-radius: 16px; background: #F1EFF6; box-shadow: inset 0 2px 5px rgba(46,16,101,.12); padding: 0 12px; font: inherit; font-size: 16px; color: #2E1065"></label>
+      </div>
+      <div style="margin-top: 20px; display: flex">
+        <x-import component-from-global-scope="Footoovine.Button" variant="primary" class="fullbtn" on-click="{{ closeSheet }}" style="width: 100%">{{ applyLabel }}</x-import>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: true, cat: 'Vêtements', etat: 'Tout' }; }
+  renderVals() {
+    const { open, cat, etat } = this.state;
+    const all = [
+      { title: 'Robe midi fluide lilas', cat: 'Vêtements', etat: 'Seconde main', meta: 'Taille S · Abomey-Calavi', price: '6 500 FCFA', img: '/_blob/2606eb29d7dff4f03c8fbd8672abed1a' },
+      { title: 'Chemise en lin naturel', cat: 'Vêtements', etat: 'Seconde main', meta: 'Taille M · Cotonou', price: '5 000 FCFA', img: '/_blob/301a9be915572b3bd8e51c4a83033769' },
+      { title: 'Jean droit taille haute', cat: 'Vêtements', etat: 'Seconde main', meta: 'M (38) · Parakou', price: '5 500 FCFA', img: '/_blob/5a662a6df5deaf594a7964413473ff27' },
+      { title: 'Baskets blanches épurées', cat: 'Chaussures', etat: 'Seconde main', meta: 'Pointure 39 · Cotonou', price: '9 000 FCFA', img: '/_blob/32b1bf4dd1766201dea21bd1d15a5174' },
+      { title: 'Sac structuré & chouchous', cat: 'Accessoires', etat: 'Neuf', meta: 'Neuf · Porto-Novo', price: '4 500 FCFA', img: '/_blob/3e7a5a59785a8aa5390005ba8348ec22' },
+      { title: 'Brume parfumée florale', cat: 'Parfumerie & soins', etat: 'Neuf', meta: '100 ml · Cotonou', price: '4 000 FCFA', img: '/_blob/c3662b5a481f553b8a1c713ac3f0f2d1' }
+    ];
+    const tints = ['linear-gradient(160deg, #FFFFFF 40%, #EDE9FE)', 'linear-gradient(160deg, #FFFFFF 40%, #FDF2F8)'];
+    const items = all.filter(a => (cat === 'Tout' || a.cat === cat) && (etat === 'Tout' || a.etat === etat)).map((a, k) => ({ ...a, bg: tints[(k + (k >> 1)) % 2] }));
+    const n = items.length;
+    const plural = n > 1 ? 's' : '';
+    const chip = on => 'height:40px;padding:0 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:' + (on ? '700;background:#2E1065;color:#fff;border:0;box-shadow:0 6px 14px -4px rgba(46,16,101,.5)' : '600;background:#fff;color:#2E1065;border:0;box-shadow:0 6px 14px -4px rgba(46,16,101,.24)') + ';cursor:pointer';
+    const seg = on => 'height:40px;border:0;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;font-weight:' + (on ? '700;background:#2E1065;color:#fff;box-shadow:0 4px 10px -3px rgba(46,16,101,.5)' : '600;background:transparent;color:#47445A');
+    return {
+      open, items, empty: n === 0,
+      count: '6 articles en ligne',
+      summary: n + ' résultat' + plural + (cat === 'Tout' ? '' : ' · ' + cat),
+      applyLabel: 'Voir ' + n + ' article' + plural,
+      openSheet: () => this.setState({ open: true }),
+      closeSheet: () => this.setState({ open: false }),
+      reset: () => this.setState({ cat: 'Tout', etat: 'Tout' }),
+      cats: ['Tout', 'Vêtements', 'Chaussures', 'Accessoires', 'Parfumerie & soins'].map(c => ({ name: c, on: c === cat, style: chip(c === cat), pick: () => this.setState({ cat: c }) })),
+      etats: ['Tout', 'Neuf', 'Seconde main'].map(e => ({ name: e, on: e === etat, style: seg(e === etat), pick: () => this.setState({ etat: e }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

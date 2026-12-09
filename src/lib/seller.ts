@@ -1,5 +1,6 @@
 import { APIError, type Payload } from 'payload'
 
+import { ARTICLE_AUDIENCES, type ArticleAudience } from '@/lib/prototype-data'
 import type { Article, User } from '@/payload-types'
 
 type Result = { ok: true; id: string } | { ok: false; error: string }
@@ -20,10 +21,16 @@ async function readListing(
   if (form.has('title')) data.title = text(form, 'title', 120)
   if (form.has('description')) data.description = text(form, 'description', 4000)
   if (form.has('size')) data.size = text(form, 'size', 30) || null
+  if (form.has('audience')) {
+    const audience = text(form, 'audience', 20)
+    if (audience && !ARTICLE_AUDIENCES.includes(audience as ArticleAudience))
+      return { error: 'Choisissez pour qui est l’article.' }
+    data.audience = (audience as ArticleAudience) || null
+  }
   if (form.has('priceFcfa')) data.priceFcfa = Number(form.get('priceFcfa'))
   if (form.has('condition')) {
     const condition = form.get('condition')
-    if (condition !== 'Neuf' && condition !== 'Seconde main')
+    if (condition !== 'Neuf' && condition !== 'Seconde vie')
       return { error: 'Choisissez l’état de l’article.' }
     data.condition = condition
   }
@@ -36,9 +43,10 @@ async function readListing(
     })
     if (!docs[0]) return { error: 'Choisissez une catégorie.' }
     data.category = docs[0].id
+    if (docs[0].hasSize && !data.audience)
+      return { error: 'Indiquez pour qui est l’article : Femme, Homme, Enfant ou Mixte.' }
   }
   if ('title' in data && !data.title) return { error: 'Indiquez le titre de l’article.' }
-  if ('description' in data && !data.description) return { error: 'Décrivez l’article.' }
   return data
 }
 
@@ -88,7 +96,7 @@ export async function submitArticleAs(
   if (!user) return { ok: false, error: 'Connectez-vous pour vendre.' }
   const data = await readListing(payload, form)
   if ('error' in data) return { ok: false, error: data.error as string }
-  for (const key of ['title', 'description', 'priceFcfa', 'condition', 'category'] as const) {
+  for (const key of ['title', 'priceFcfa', 'condition', 'category'] as const) {
     if (!(key in data)) return { ok: false, error: 'Remplissez tous les champs de l’annonce.' }
   }
   const files = readPhotos(form)

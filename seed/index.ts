@@ -87,6 +87,7 @@ type Listing = {
   category: string
   priceFcfa: number
   condition: Article['condition']
+  audience?: Article['audience']
   size?: string
   description: string
   image: string
@@ -112,6 +113,7 @@ async function article(seller: User, a: Listing, data: Partial<Article>): Promis
       category: categories.get(a.category)!,
       priceFcfa: a.priceFcfa,
       condition: a.condition,
+      audience: a.audience,
       size: a.size,
       description: a.description,
       photos: [photo.id],

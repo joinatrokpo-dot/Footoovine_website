@@ -38,24 +38,24 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
   return (
     <section className="relative overflow-hidden py-10 sm:py-16">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-[#F3EEFF]" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-8 bottom-8 h-36 w-36 rounded-full bg-[#FBCFE8]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-[#EEEAF4]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-8 bottom-8 h-36 w-36 rounded-full bg-[#F2C4D2]" />
 
       <div className="relative z-10 mx-auto max-w-md px-4">
-        <div className="rounded-[32px] border border-[#E9E2F7] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] sm:p-9 animate-ftv-enter">
-          <p className="ftv-legende text-[#6D28D9]">Compte unique</p>
-          <h1 className="mt-2 ftv-titre-1 text-[#2E1065]">Connexion</h1>
-          <p className="mt-1.5 text-sm text-[#6B6880]">
+        <div className="rounded-[32px] border border-[#DCD6E3] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)] sm:p-9 animate-ftv-enter">
+          <p className="ftv-legende text-[#4B4163]">Compte unique</p>
+          <h1 className="mt-2 ftv-titre-1 text-[#1E1A24]">Connexion</h1>
+          <p className="mt-1.5 text-sm text-[#6B6573]">
             Un seul compte pour acheter et vendre sur Footoovine.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="login-email" className="block text-xs font-bold text-[#2E1065]">
+              <label htmlFor="login-email" className="block text-xs font-bold text-[#1E1A24]">
                 Adresse e-mail
               </label>
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
                 <input
                   id="login-email"
                   type="email"
@@ -64,17 +64,17 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="toi@exemple.com"
-                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="login-password" className="block text-xs font-bold text-[#2E1065]">
+              <label htmlFor="login-password" className="block text-xs font-bold text-[#1E1A24]">
                 Mot de passe
               </label>
               <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
                 <input
                   id="login-password"
                   type="password"
@@ -83,7 +83,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
             </div>
@@ -97,17 +97,17 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             <button
               type="submit"
               disabled={submitting}
-              className="h-12 w-full rounded-full bg-[#7C3AED] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+              className="h-12 w-full rounded-full bg-[#4B4163] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(75,65,99,0.42)] transition hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
             >
               {submitting ? 'Connexion…' : 'Se connecter'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#6B6880]">
+          <p className="mt-6 text-center text-sm text-[#6B6573]">
             Pas encore de compte ?{' '}
             <Link
               href={nextPath ? `/inscription?next=${encodeURIComponent(target)}` : '/inscription'}
-              className="font-bold text-[#6D28D9] hover:underline"
+              className="font-bold text-[#4B4163] hover:underline"
             >
               Créer un compte
             </Link>
@@ -149,25 +149,25 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
 
   return (
     <section className="relative overflow-hidden py-10 sm:py-14">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#F3EEFF]" />
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-8 left-8 h-36 w-36 rounded-full bg-[#FBCFE8]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#EEEAF4]" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-8 left-8 h-36 w-36 rounded-full bg-[#F2C4D2]" />
 
       <div className="relative z-10 mx-auto max-w-md px-4">
-        <div className="rounded-[32px] border border-[#E9E2F7] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(46,16,101,0.14)] sm:p-9 animate-ftv-enter">
-          <p className="ftv-legende text-[#6D28D9]">Compte unique</p>
-          <h1 className="mt-2 ftv-titre-1 text-[#2E1065]">Créer mon compte</h1>
-          <p className="mt-1.5 text-sm text-[#6B6880]">
+        <div className="rounded-[32px] border border-[#DCD6E3] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)] sm:p-9 animate-ftv-enter">
+          <p className="ftv-legende text-[#4B4163]">Compte unique</p>
+          <h1 className="mt-2 ftv-titre-1 text-[#1E1A24]">Créer mon compte</h1>
+          <p className="mt-1.5 text-sm text-[#6B6573]">
             Rejoins Footoovine pour chiner et vider ton dressing en toute confiance.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="reg-firstname" className="block text-xs font-bold text-[#2E1065]">
+                <label htmlFor="reg-firstname" className="block text-xs font-bold text-[#1E1A24]">
                   Prénom
                 </label>
                 <div className="relative mt-1.5">
-                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
                   <input
                     id="reg-firstname"
                     type="text"
@@ -175,12 +175,12 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Awa"
-                    className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-3 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                    className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-3 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="reg-lastname" className="block text-xs font-bold text-[#2E1065]">
+                <label htmlFor="reg-lastname" className="block text-xs font-bold text-[#1E1A24]">
                   Nom
                 </label>
                 <input
@@ -190,17 +190,17 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Dossou"
-                  className="mt-1.5 h-12 w-full rounded-2xl border border-[#E9E2F7] px-3.5 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  className="mt-1.5 h-12 w-full rounded-2xl border border-[#DCD6E3] px-3.5 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-email" className="block text-xs font-bold text-[#2E1065]">
+              <label htmlFor="reg-email" className="block text-xs font-bold text-[#1E1A24]">
                 Adresse e-mail
               </label>
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
                 <input
                   id="reg-email"
                   type="email"
@@ -209,17 +209,17 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="awa@exemple.com"
-                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-phone" className="block text-xs font-bold text-[#2E1065]">
+              <label htmlFor="reg-phone" className="block text-xs font-bold text-[#1E1A24]">
                 Téléphone
               </label>
               <div className="relative mt-1.5">
-                <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
                 <input
                   id="reg-phone"
                   type="tel"
@@ -227,17 +227,17 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+229 97 00 00 00"
-                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-password" className="block text-xs font-bold text-[#2E1065]">
+              <label htmlFor="reg-password" className="block text-xs font-bold text-[#1E1A24]">
                 Mot de passe (8 caractères minimum)
               </label>
               <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6880]" />
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
                 <input
                   id="reg-password"
                   type="password"
@@ -247,7 +247,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="h-12 w-full rounded-2xl border border-[#E9E2F7] pr-4 pl-10 text-sm text-[#2E1065] focus:border-[#7C3AED] focus:outline-none"
+                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
             </div>
@@ -261,17 +261,17 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
             <button
               type="submit"
               disabled={submitting}
-              className="h-12 w-full rounded-full bg-[#7C3AED] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.42)] transition hover:bg-[#6D28D9] cursor-pointer disabled:opacity-60"
+              className="h-12 w-full rounded-full bg-[#4B4163] text-[15px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(75,65,99,0.42)] transition hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
             >
               {submitting ? 'Création…' : 'Créer mon compte'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#6B6880]">
+          <p className="mt-6 text-center text-sm text-[#6B6573]">
             Déjà inscrite ?{' '}
             <Link
               href={nextPath ? `/connexion?next=${encodeURIComponent(target)}` : '/connexion'}
-              className="font-bold text-[#6D28D9] hover:underline"
+              className="font-bold text-[#4B4163] hover:underline"
             >
               Se connecter
             </Link>

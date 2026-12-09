@@ -3,6 +3,7 @@ import type { Access, CollectionConfig, Where } from 'payload'
 import { userHasPermission } from '@/access/isAdmin'
 import { enforceArticleWorkflow, notifyArticleChange } from '@/hooks/articleWorkflow'
 import { hidePhotosOfDeletedArticle, syncPhotoVisibility } from '@/hooks/syncPhotoVisibility'
+import { ARTICLE_AUDIENCES } from '@/lib/prototype-data'
 
 const publicCatalog: Where = { and: [{ status: { equals: 'Publié' } }, { sold: { equals: false } }] }
 
@@ -41,16 +42,18 @@ export const Articles: CollectionConfig = {
   fields: [
     { name: 'title', label: 'Titre', type: 'text', required: true },
     { name: 'category', label: 'Catégorie', type: 'relationship', relationTo: 'categories', required: true },
+    // Required by the seller form for categories with a size (see readListing); optional otherwise.
+    { name: 'audience', label: 'Pour qui', type: 'select', options: [...ARTICLE_AUDIENCES], index: true },
     { name: 'priceFcfa', label: 'Prix (FCFA)', type: 'number', required: true, validate: positiveIntegerFcfa },
     {
       name: 'condition',
       label: 'État',
       type: 'select',
       required: true,
-      options: ['Neuf', 'Seconde main'],
+      options: ['Neuf', 'Seconde vie'],
     },
     { name: 'size', label: 'Taille', type: 'text' },
-    { name: 'description', label: 'Description', type: 'textarea', required: true },
+    { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'detailsNote', label: 'Note de vérification', type: 'textarea' },
     {
       name: 'photos',

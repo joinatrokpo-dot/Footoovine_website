@@ -161,7 +161,7 @@ export function FootoovineProvider({
         return [...prev, article]
       })
       if (alreadyPresent) {
-        setCartOpen(true)
+        showToast('Déjà dans ton panier.')
       } else {
         showToast(`« ${article.title} » ajouté au panier.`)
       }

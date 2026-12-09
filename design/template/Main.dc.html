@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Coup de cœur du mois</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/footoovine/components/bundle.css">
+<script src="ds/footoovine/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--font-sans:'Plus Jakarta Sans',system-ui,sans-serif;--blanc:#fff;--violet-50:#F3EEFF;--violet-500:#7C3AED;--violet-600:#6D28D9;--violet-900:#2E1065;--rose-50:#FDF2F8;--rose-200:#FBCFE8;--rose-400:#F472B6;--rose-500:#EC4899;--rose-700:#BE185D;--texte-secondaire:#6B6880;--ligne:#E9E2F7;--succes:#15803D;--succes-fond:#ECFDF3;--alerte:#B45309;--alerte-fond:#FFF7E6;--erreur:#B91C1C;--erreur-fond:#FEF2F2;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--radius-md:16px;--radius-xl:32px;--radius-pill:999px;--ombre-carte:0 8px 24px rgba(46,16,101,.08);--ombre-bouton:0 6px 16px rgba(124,58,237,.28)}
+body{margin:0}
+.slide img{box-shadow:0 18px 30px -14px rgba(46,16,101,.45)}
+::selection{background:#DDD6FE;color:#2E1065}
+.slide{animation:rise 300ms cubic-bezier(.23,1,.32,1) both}
+.slide img{animation:unblur 240ms cubic-bezier(.23,1,.32,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes unblur{from{opacity:0;filter:blur(6px)}}
+.dot:focus-visible,.skip:focus-visible{outline:2px solid #7C3AED;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.slide,.slide img{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #FFFFFF; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2E1065; box-sizing: border-box">
+  <div aria-hidden="true" style="position: absolute; left: -120px; top: 70px; width: 640px; height: 44px; background: #EDE9FE; transform: rotate(-32deg)"></div>
+  <div aria-hidden="true" style="position: absolute; left: -60px; top: 300px; width: 640px; height: 36px; background: #FBCFE8; opacity: .8; transform: rotate(28deg)"></div>
+  <div aria-hidden="true" style="position: absolute; left: -200px; top: 560px; width: 640px; height: 40px; background: #FBEFE3; transform: rotate(-24deg)"></div>
+
+  <div style="position: relative; display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 0">
+    <img src="/_blob/35cc1d2598c2e9658329737f83e3281d" alt="Footoovine" style="width: 64px; height: 64px; border-radius: 50%">
+    <a class="skip" href="Accueil.dc.html" style="font-size: 15px; font-weight: 700; color: #6D28D9; text-decoration: none; padding: 12px 8px; border-radius: 12px">Passer</a>
+  </div>
+
+  <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+  <div class="slide" style="position: relative; padding: 12px 24px 0">
+    <div style="display: flex; gap: 14px; align-items: flex-start">
+      <img src="/_blob/2606eb29d7dff4f03c8fbd8672abed1a" alt="Robe midi fluide lilas portée" style="width: 160px; height: 236px; object-fit: cover; border-radius: 999px 999px 32px 32px; margin-top: 28px">
+      <img src="/_blob/301a9be915572b3bd8e51c4a83033769" alt="Chemise en lin naturel" style="flex: 1; height: 220px; object-fit: cover; border-radius: 999px">
+    </div>
+    <div style="position: relative; margin-top: 14px">
+      <img src="/_blob/3e7a5a59785a8aa5390005ba8348ec22" alt="Sac structuré et chouchous satin" style="display: block; width: 100%; height: 170px; object-fit: cover; border-radius: 32px">
+      <span style="position: absolute; left: 14px; bottom: 14px; background: #FFFFFF; color: #BE185D; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px">Décembre</span>
+    </div>
+    <h1 style="margin: 24px 0 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance">Le coup de cœur du mois</h1>
+    <p style="margin: 8px 0 0; font-size: 16px; line-height: 24px; color: #6B6880">La robe midi lilas de Calavi, la chemise en lin et le petit sac satin. Dès <b style="color: #7C3AED; font-weight: 800; white-space: nowrap">4 500 FCFA</b>.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+  <div class="slide" style="position: relative; padding: 12px 24px 0">
+    <div style="display: flex; gap: 14px; align-items: flex-end">
+      <img src="/_blob/5a662a6df5deaf594a7964413473ff27" alt="Jean droit taille haute plié" style="flex: 1; height: 250px; object-fit: cover; border-radius: 999px 999px 32px 32px">
+      <img src="/_blob/32b1bf4dd1766201dea21bd1d15a5174" alt="Baskets blanches" style="width: 150px; height: 190px; object-fit: cover; border-radius: 999px">
+    </div>
+    <img src="/_blob/c3662b5a481f553b8a1c713ac3f0f2d1" alt="Brume parfumée florale" style="display: block; margin-top: 14px; width: 100%; height: 170px; object-fit: cover; border-radius: 32px">
+    <h1 style="margin: 24px 0 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance">Vends ce que tu ne portes plus</h1>
+    <p style="margin: 8px 0 0; font-size: 16px; line-height: 24px; color: #6B6880">Prends trois photos, on vérifie ton annonce, tu remets le colis au coursier.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+  <div class="slide" style="position: relative; padding: 12px 24px 0">
+    <img src="/_blob/2606eb29d7dff4f03c8fbd8672abed1a" alt="Robe midi fluide lilas" style="display: block; width: 100%; height: 300px; object-fit: cover; border-radius: 999px 999px 32px 32px">
+    <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; background: #F3EEFF; border-radius: 24px; padding: 16px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      <span style="font-size: 14px; line-height: 20px; font-weight: 600">Ton paiement reste gardé jusqu'à ce que tu confirmes la réception.</span>
+    </div>
+    <h1 style="margin: 24px 0 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance">Achète sans crainte</h1>
+    <p style="margin: 8px 0 0; font-size: 16px; line-height: 24px; color: #6B6880">Colis non reçu ou pas conforme ? L'équipe te rembourse.</p>
+  </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 32px; display: flex; justify-content: space-between; align-items: center">
+    <div style="display: flex; gap: 2px">
+      <sc-for list="{{ dots }}" as="d" hint-placeholder-count="3">
+        <button class="dot" aria-label="{{ d.label }}" onClick="{{ d.pick }}" style="width: 32px; height: 44px; border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="{{ d.style }}"></span></button>
+      </sc-for>
+    </div>
+    <x-import component-from-global-scope="Footoovine.Button" variant="primary" on-click="{{ next }}">{{ cta }}</x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const i = this.state.i;
+    const labels = ['Coup de cœur du mois', 'Vendre', 'Paiement gardé'];
+    return {
+      s0: i === 0, s1: i === 1, s2: i === 2,
+      cta: i === 2 ? 'Entrer' : 'Suivant',
+      next: () => this.setState({ i: (i + 1) % 3 }),
+      dots: labels.map((l, k) => ({
+        label: 'Écran ' + (k + 1) + ' : ' + l,
+        pick: () => this.setState({ i: k }),
+        style: 'display:block;height:8px;border-radius:999px;transition:width 200ms cubic-bezier(.23,1,.32,1);background:' + (k === i ? '#7C3AED;width:24px' : '#DDD6FE;width:8px')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
