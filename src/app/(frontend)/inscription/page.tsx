@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 
 import { RegisterForm } from '@/components/sections/auth/AuthForms'
 import { getCurrentUser } from '@/lib/payload'
+import { safeNext } from '@/lib/safeNext'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,8 +14,7 @@ export default async function InscriptionPage({
   const { next } = await searchParams
   const user = await getCurrentUser()
   if (user) {
-    const safe = next && next.startsWith('/') && !next.startsWith('//') ? next : '/compte/acheteur'
-    redirect(safe)
+    redirect(safeNext(next, '/compte/acheteur'))
   }
   return <RegisterForm nextPath={next} />
 }

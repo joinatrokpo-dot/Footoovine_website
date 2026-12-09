@@ -7,8 +7,7 @@ import { useState } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { login, register } from '@/lib/actions/auth'
-
-const safeNext = (next?: string) => (next && next.startsWith('/') && !next.startsWith('//') ? next : '/')
+import { safeNext } from '@/lib/safeNext'
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
   const router = useRouter()
@@ -38,8 +37,14 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
   return (
     <section className="relative overflow-hidden py-10 sm:py-16">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-[#EEEAF4]" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-8 bottom-8 h-36 w-36 rounded-full bg-[#F2C4D2]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-[#EEEAF4]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-8 bottom-8 h-36 w-36 rounded-full bg-[#F2C4D2]"
+      />
 
       <div className="relative z-10 mx-auto max-w-md px-4">
         <div className="rounded-[32px] border border-[#DCD6E3] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)] sm:p-9 animate-ftv-enter">
@@ -89,7 +94,10 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             </div>
 
             {error && (
-              <div role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]">
+              <div
+                role="alert"
+                className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]"
+              >
                 {error}
               </div>
             )}
@@ -149,8 +157,14 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
 
   return (
     <section className="relative overflow-hidden py-10 sm:py-14">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#EEEAF4]" />
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-8 left-8 h-36 w-36 rounded-full bg-[#F2C4D2]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#EEEAF4]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-8 left-8 h-36 w-36 rounded-full bg-[#F2C4D2]"
+      />
 
       <div className="relative z-10 mx-auto max-w-md px-4">
         <div className="rounded-[32px] border border-[#DCD6E3] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)] sm:p-9 animate-ftv-enter">
@@ -253,7 +267,10 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
             </div>
 
             {error && (
-              <div role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]">
+              <div
+                role="alert"
+                className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]"
+              >
                 {error}
               </div>
             )}
