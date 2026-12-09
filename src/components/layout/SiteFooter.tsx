@@ -1,27 +1,28 @@
 'use client'
 
-import { Mail } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import {
+  FacebookLogo,
   InstagramLogo,
   SnapchatLogo,
   TikTokLogo,
   WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
+import { SOCIAL_URLS } from '@/lib/socials'
 
 const SOCIALS = [
   {
     name: 'Snapchat',
-    href: 'https://www.snapchat.com/add/footoovine.bj',
+    href: SOCIAL_URLS.snapchat,
     external: true,
     Logo: SnapchatLogo,
   },
   {
     name: 'Instagram',
-    href: 'https://www.instagram.com/footoovine.bj/',
+    href: SOCIAL_URLS.instagram,
     external: true,
     Logo: InstagramLogo,
   },
@@ -33,9 +34,15 @@ const SOCIALS = [
   },
   {
     name: 'TikTok',
-    href: 'https://www.tiktok.com/@footoovine.bj',
+    href: SOCIAL_URLS.tiktok,
     external: true,
     Logo: TikTokLogo,
+  },
+  {
+    name: 'Facebook',
+    href: SOCIAL_URLS.facebook,
+    external: true,
+    Logo: FacebookLogo,
   },
 ]
 
@@ -208,16 +215,10 @@ export function SiteFooter() {
             )
           })}
         </ul>
-        <p className="mt-2 text-sm font-bold text-[#1E1A24]">footoovine.bj</p>
-        <p className="mt-3 flex items-center gap-2 text-sm text-[#6B6573]">
-          <Mail className="h-4 w-4 shrink-0 text-[#4B4163]" />
-          <a href="mailto:contact@footoovine.bj" className="transition hover:text-[#4B4163]">
-            contact@footoovine.bj
-          </a>
-        </p>
+        <p className="mt-2 text-sm font-bold text-[#1E1A24]">Footoovine</p>
 
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#DCD6E3] pt-4 text-xs text-[#6B6573]">
-          <p>© {new Date().getFullYear()} footoovine.bj</p>
+          <p>© {new Date().getFullYear()} Footoovine</p>
           <Link href="/admin" className="font-semibold text-[#4B4163] hover:underline">
             Espace équipe
           </Link>

@@ -75,3 +75,15 @@ export function TikTokLogo({ className = 'h-7 w-7 shrink-0' }: SocialLogoProps) 
     </svg>
   )
 }
+
+export function FacebookLogo({ className = 'h-7 w-7 shrink-0' }: SocialLogoProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
+      <rect width="32" height="32" rx="8" fill="#1877F2" />
+      <path
+        d="M18 26V17.5h2.8l.4-3.3H18v-2.1c0-1 .3-1.6 1.7-1.6h1.7V7.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H12v3.3h2.7V26H18Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  )
+}
