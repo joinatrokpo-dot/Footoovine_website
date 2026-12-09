@@ -5,7 +5,10 @@ export function safeNext(next: string | undefined | null, fallback = '/'): strin
   const base = 'https://footoovine.invalid'
   try {
     const url = new URL(next, base)
-    return url.origin === base ? url.pathname + url.search + url.hash : fallback
+    if (url.origin !== base) return fallback
+    // Normalisation can turn "/.//evil.com" into "//evil.com": check the result too.
+    const out = url.pathname + url.search + url.hash
+    return out.startsWith('//') ? fallback : out
   } catch {
     return fallback
   }
