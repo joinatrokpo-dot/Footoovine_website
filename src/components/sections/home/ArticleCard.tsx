@@ -42,7 +42,7 @@ export function ArticleCard({
       <div className="relative">
         <Link href={`/article/${article.id}`} className="relative block h-[150px] overflow-hidden rounded-[18px] bg-[#EEEAF4]">
           <Image
-            src={article.image || '/images/articles/chemise-lin.jpg'}
+            src={article.image || '/images/articles/chemise-bleue.jpg'}
             alt={article.title}
             fill
             loading={eager ? 'eager' : 'lazy'}

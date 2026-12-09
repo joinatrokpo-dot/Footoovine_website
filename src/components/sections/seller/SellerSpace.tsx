@@ -378,7 +378,7 @@ export function SellerSpace({
                     <div className="flex items-start gap-3.5">
                       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[10px] bg-[#EEEAF4]">
                         <Image
-                          src={item.image || '/images/articles/chemise-lin.jpg'}
+                          src={item.image || '/images/articles/chemise-bleue.jpg'}
                           alt={item.title}
                           fill
                           sizes="64px"

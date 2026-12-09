@@ -164,7 +164,7 @@ export function SellerSubmissionForm({
 
       <div>
         <label htmlFor="sell-title" className="block text-[13px] leading-[18px] font-medium">Nom de l’article</label>
-        <input id="sell-title" name="title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Robe midi fluide lilas" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+        <input id="sell-title" name="title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Jupe plissée marron" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
       </div>
 
       <fieldset>

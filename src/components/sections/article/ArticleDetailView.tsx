@@ -27,7 +27,7 @@ export function ArticleDetailView({
   const canReport = Boolean(user && !isOwnArticle)
 
   const gallery = (photos?.length ? photos : article.photos?.length ? article.photos : [article.image]).filter(Boolean)
-  const fallbackImg = '/images/articles/chemise-lin.jpg'
+  const fallbackImg = '/images/articles/chemise-bleue.jpg'
   const images = gallery.length > 0 ? gallery : [fallbackImg]
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
   const activeSrc = images[activePhotoIndex] ?? images[0]

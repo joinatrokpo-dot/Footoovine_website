@@ -68,7 +68,7 @@ export function ArticleModal({
         <div className="grid gap-7 md:grid-cols-12">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-[#F4F1F6] md:col-span-6">
             <Image
-              src={article.image || '/images/articles/chemise-lin.jpg'}
+              src={article.image || '/images/articles/chemise-bleue.jpg'}
               alt={article.title}
               fill
               loading="eager"

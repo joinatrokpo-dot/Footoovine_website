@@ -263,7 +263,7 @@ export function AdminSpace({
                       <div className="flex items-start gap-4">
                         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[10px] bg-[#EEEAF4]">
                           <Image
-                            src={sub.image || '/images/articles/chemise-lin.jpg'}
+                            src={sub.image || '/images/articles/chemise-bleue.jpg'}
                             alt={sub.title}
                             fill
                             sizes="64px"

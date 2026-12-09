@@ -152,8 +152,8 @@ const delivery = {
   address: 'Akpakpa, Cotonou',
 }
 for (const { title, sentHoursAgo } of [
-  { title: 'Chemise en lin naturel', sentHoursAgo: null },
-  { title: 'Robe midi fluide lilas', sentHoursAgo: 8 },
+  { title: 'Chemise bleu clair', sentHoursAgo: null },
+  { title: 'Jupe plissée marron', sentHoursAgo: 8 },
 ]) {
   const a = published.get(title)!
   if (a.sold) continue

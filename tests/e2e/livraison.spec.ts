@@ -52,16 +52,16 @@ async function buy(page: Page, title: string): Promise<number> {
   await page.getByLabel('Téléphone').fill('+229 97 44 55 66')
   await page.getByLabel(/Mot de passe/).fill('MotDePasse123!')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/(bienvenue)?$/)
 
   await page.goto('/catalogue')
   await page.getByRole('link', { name: title }).first().click()
-  await page.getByRole('button', { name: 'Ajouter au panier' }).click()
-  const drawer = page.getByRole('dialog', { name: 'Panier et livraison' })
-  await drawer.getByLabel('Nom et prénom').fill('Koffi Agossou')
-  await drawer.getByLabel('Téléphone').fill('+229 97 44 55 66')
-  await drawer.getByLabel('Adresse ou lieu de livraison').fill('Fidjrossè, Cotonou')
-  await drawer.getByRole('button', { name: 'Valider et payer en ligne' }).click()
+  await page.getByRole('button', { name: 'Acheter' }).click()
+  await expect(page).toHaveURL(/\/panier/)
+  await page.getByLabel('Nom et prénom').fill('Koffi Agossou')
+  await page.getByLabel('Téléphone').fill('+229 97 44 55 66')
+  await page.getByLabel('Adresse ou lieu de livraison').fill('Fidjrossè, Cotonou')
+  await page.getByRole('button', { name: 'Commander' }).click()
   await expect(page).toHaveURL(/\/compte\/acheteur/)
 
   const card = orderCard(page, title)
@@ -88,21 +88,21 @@ const payoutsOf = async (orderId: number) =>
   (await (await db()).find({ collection: 'payouts', where: { order: { equals: orderId } }, depth: 0 })).docs
 
 test('livraison envoyée → « tout est bon » → reversement unique de la part vendeur', async ({ page, browser }) => {
-  const orderId = await buy(page, 'Jean droit taille haute')
+  const orderId = await buy(page, 'Veste en cuir marron')
   const seller = await sendAndWait6Hours(browser, 'Vendeuse Parakou-03', orderId)
 
-  // 5 500 FCFA − 30 % de commission = 3 850 FCFA pour la vendeuse, en attente du retour.
+  // 12 000 FCFA − 30 % de commission = 8 400 FCFA pour la vendeuse, en attente du retour.
   await seller.reload()
-  await expect(seller.getByText(/En attente de retour acheteur : 3\s*850 FCFA/)).toBeVisible()
+  await expect(seller.getByText(/En attente de retour acheteur : 8\s*400 FCFA/)).toBeVisible()
 
   await page.reload()
-  const card = orderCard(page, 'Jean droit taille haute')
+  const card = orderCard(page, 'Veste en cuir marron')
   await card.getByRole('button', { name: 'Oui, j’ai reçu mon colis, tout est bon.' }).click()
   await expect(card.getByText('Reversement déclenché')).toBeVisible()
 
   const payouts = await payoutsOf(orderId)
   expect(payouts).toHaveLength(1)
-  expect(payouts[0].amountFcfa).toBe(3850)
+  expect(payouts[0].amountFcfa).toBe(8400)
 
   await seller.reload()
   await expect(seller.getByText(/En attente de retour acheteur : 0 FCFA/)).toBeVisible()
@@ -110,11 +110,11 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
 })
 
 test('colis non reçu → reversement suspendu → l’admin rembourse l’acheteur', async ({ page, browser }) => {
-  const orderId = await buy(page, 'Baskets blanches épurées')
+  const orderId = await buy(page, 'Robe longue noire')
   await sendAndWait6Hours(browser, 'Vendeur Cotonou-08', orderId)
 
   await page.reload()
-  const card = orderCard(page, 'Baskets blanches épurées')
+  const card = orderCard(page, 'Robe longue noire')
   await card.getByRole('button', { name: 'Non, je n’ai pas reçu mon colis.' }).click()
   await expect(card.getByText('Suspendu (non-réception)')).toBeVisible()
 
@@ -129,5 +129,5 @@ test('colis non reçu → reversement suspendu → l’admin rembourse l’achet
   expect(await payoutsOf(orderId)).toHaveLength(0)
 
   await page.reload()
-  await expect(orderCard(page, 'Baskets blanches épurées').getByText('Statut : Annulée')).toBeVisible()
+  await expect(orderCard(page, 'Robe longue noire').getByText('Statut : Annulée')).toBeVisible()
 })

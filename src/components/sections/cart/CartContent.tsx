@@ -118,7 +118,7 @@ export function CartContent({
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-3.5 rounded-[22px] bg-white p-2">
             <div className="relative h-[76px] w-[76px] flex-none overflow-hidden rounded-2xl bg-[#EEEAF4]">
-              <Image src={item.image || '/images/articles/chemise-lin.jpg'} alt="" fill sizes="76px" className="object-cover" />
+              <Image src={item.image || '/images/articles/chemise-bleue.jpg'} alt="" fill sizes="76px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] leading-[19px]">{item.title}</p>

@@ -23,14 +23,14 @@ export default function BienvenuePage() {
 
         <div className="mt-5 flex items-start gap-3.5">
           <div className="relative h-[226px] flex-1 overflow-hidden rounded-t-full rounded-b-[28px] bg-[#EEEAF4]">
-            <Image src="/images/articles/robe-ete.jpg" alt="Robe midi fluide lilas" fill priority sizes="170px" className="object-cover" />
+            <Image src="/images/articles/robe-noire.jpg" alt="Robe longue noire" fill priority sizes="170px" className="object-cover" />
           </div>
           <div className="relative mt-[34px] h-[200px] flex-1 overflow-hidden rounded-full bg-[#EEEAF4]">
-            <Image src="/images/articles/chemise-lin.jpg" alt="Chemise en lin naturel" fill priority sizes="170px" className="object-cover" />
+            <Image src="/images/articles/veste-cuir.jpg" alt="Veste en cuir marron" fill priority sizes="170px" className="object-cover" />
           </div>
         </div>
         <div className="relative mt-3.5 h-[176px] overflow-hidden rounded-[28px] bg-[#EEEAF4]">
-          <Image src="/images/articles/sac-accessoires.jpg" alt="Sac structuré et chouchous" fill sizes="390px" className="object-cover" />
+          <Image src="/images/articles/gilet-bordeaux.jpg" alt="Gilet en maille bordeaux" fill sizes="390px" className="object-cover" />
         </div>
 
         <h1 className="mt-[22px] text-[40px] leading-10">
