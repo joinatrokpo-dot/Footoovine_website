@@ -6,6 +6,7 @@ import { toSubmission } from '@/lib/data/seller'
 import { toOrderRecord } from '@/lib/orders/record'
 import { getPayloadClient, requireAdmin } from '@/lib/payload'
 import type { OrderRecord, SellerSubmission } from '@/lib/prototype-data'
+import { monthlySeries, seriesStart } from '@/lib/rules/monthlySeries'
 import { getSettings as readSettings } from '@/lib/settings'
 import type { Article, Media, Order, User } from '@/payload-types'
 
@@ -141,6 +142,38 @@ export async function getAdminFinanceAs(payload: Payload, user: User | null) {
   }
 }
 
+// The main admin's charts: the last 12 months, month by month (Cotonou time).
+export async function getOwnerTrendsAs(payload: Payload, user: User | null, now = new Date()) {
+  assert(user, 'comptes')
+  const since = { greater_than_equal: seriesStart(now).toISOString() }
+  const all = { depth: 0, limit: 0, pagination: false } as const
+  const [logins, users, articles, published, orders] = await Promise.all([
+    payload.find({ collection: 'logins', ...all, where: { createdAt: since }, select: { createdAt: true } }),
+    payload.find({ collection: 'users', ...all, where: { createdAt: since }, select: { createdAt: true } }),
+    // shortcut: reads every article's seller and date to find each seller's first one; a SQL GROUP BY past ~50k articles.
+    payload.find({ collection: 'articles', ...all, select: { seller: true, createdAt: true }, sort: 'createdAt' }),
+    payload.find({ collection: 'articles', ...all, where: { publishedAt: since }, select: { publishedAt: true } }),
+    payload.find({
+      collection: 'orders',
+      ...all,
+      where: { and: [{ createdAt: since }, { paymentStatus: { not_equals: 'remboursé' } }] },
+      select: { createdAt: true, priceFcfa: true, commissionFcfa: true },
+    }),
+  ])
+  const firstArticle = new Map<unknown, string>()
+  for (const a of articles.docs) if (!firstArticle.has(a.seller)) firstArticle.set(a.seller, a.createdAt)
+  const series = (items: { at: string; value?: number }[]) => monthlySeries(items, now)
+  return {
+    logins: series(logins.docs.map((d) => ({ at: d.createdAt }))),
+    signups: series(users.docs.map((d) => ({ at: d.createdAt }))),
+    newSellers: series([...firstArticle.values()].map((at) => ({ at }))),
+    publishedArticles: series(published.docs.map((d) => ({ at: d.publishedAt! }))),
+    salesCount: series(orders.docs.map((d) => ({ at: d.createdAt }))),
+    salesFcfa: series(orders.docs.map((d) => ({ at: d.createdAt, value: d.priceFcfa }))),
+    commissionsFcfa: series(orders.docs.map((d) => ({ at: d.createdAt, value: d.commissionFcfa }))),
+  }
+}
+
 const as =
   <A extends unknown[], R>(
     permission: AdminPermission,
@@ -154,4 +187,5 @@ export const getAdminOrders = as('commandes', getAdminOrdersAs)
 export const getOpenClaims = as('reclamations', getOpenClaimsAs)
 export const getSellerReports = as('articles', getSellerReportsAs)
 export const getAdminFinance = as('reversements', getAdminFinanceAs)
+export const getOwnerTrends = as('comptes', getOwnerTrendsAs)
 export const getSettings = async () => readSettings(await getPayloadClient())

@@ -22,7 +22,7 @@ export function ArticleDetailView({
 }) {
   const router = useRouter()
   const { user, favorites, toggleFavorite, addToCart, cartItems } = useFootoovine()
-  const inCart = cartItems.some((c) => c.id === article.id)
+  const inCart = Boolean(user) && cartItems.some((c) => c.id === article.id)
   const isFav = favorites.includes(article.id)
   const canReport = Boolean(user && !isOwnArticle)
 
@@ -33,7 +33,7 @@ export function ArticleDetailView({
   const activeSrc = images[activePhotoIndex] ?? images[0]
 
   const addThen = (go: boolean) => {
-    if (!inCart) addToCart(article)
+    if (!inCart && !addToCart(article)) return
     if (go) router.push('/panier')
   }
 

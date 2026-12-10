@@ -20,5 +20,14 @@ export default async function BuyerOrderDetailPage({
     getMyClaimsAs(payload, user),
   ])
 
-  return <OrderTrackingPanel orders={orders} claims={claims} highlightedOrderId={id} />
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? ''
+
+  return (
+    <OrderTrackingPanel
+      orders={orders}
+      claims={claims}
+      highlightedOrderId={id}
+      turnstileSiteKey={turnstileSiteKey}
+    />
+  )
 }

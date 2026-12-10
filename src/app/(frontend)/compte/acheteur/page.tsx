@@ -16,10 +16,12 @@ export default async function BuyerAccountPage() {
     getMyClaimsAs(payload, user),
   ])
 
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? ''
+
   return (
     <>
       <AccountMenu />
-      <OrderTrackingPanel orders={orders} claims={claims} />
+      <OrderTrackingPanel orders={orders} claims={claims} turnstileSiteKey={turnstileSiteKey} />
     </>
   )
 }

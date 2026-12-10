@@ -14,7 +14,7 @@ interface ArticleModalProps {
   isFavorite: boolean
   onClose: () => void
   onToggleFavorite: (articleId: string) => void
-  onAddToCart: (article: CatalogArticle) => void
+  onAddToCart: (article: CatalogArticle) => boolean
 }
 
 export function ArticleModal({

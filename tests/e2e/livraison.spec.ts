@@ -75,7 +75,7 @@ async function sendAndWait6Hours(browser: Browser, sellerLabel: string, orderId:
   const seller = await login(browser, sellerEmail(sellerLabel), E2E_DEMO_PASSWORD, '/compte/vendeur')
   // These demo sellers have this one sale only.
   await seller.getByRole('button', { name: 'Livraison envoyée' }).click()
-  await expect(seller.getByText('Colis remis au coursier')).toBeVisible()
+  await expect(seller.getByText('Colis remis au livreur')).toBeVisible()
 
   const p = await db()
   await p.db.drizzle.execute(
@@ -93,7 +93,7 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
 
   // 12 000 FCFA − 30 % de commission = 8 400 FCFA pour la vendeuse, en attente du retour.
   await seller.reload()
-  await expect(seller.getByText(/En attente de retour acheteur : 8\s*400 FCFA/)).toBeVisible()
+  await expect(seller.getByText(/En attente de l’acheteuse : 8\s*400 FCFA/)).toBeVisible()
 
   await page.reload()
   const card = orderCard(page, 'Veste en cuir marron')
@@ -105,7 +105,7 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
   expect(payouts[0].amountFcfa).toBe(8400)
 
   await seller.reload()
-  await expect(seller.getByText(/En attente de retour acheteur : 0 FCFA/)).toBeVisible()
+  await expect(seller.getByText(/En attente de l’acheteuse : 0 FCFA/)).toBeVisible()
   await expect(seller.getByText('Reversement déclenché')).toBeVisible()
 })
 

@@ -16,5 +16,6 @@ export default async function InscriptionPage({
   if (user) {
     redirect(safeNext(next, '/compte/acheteur'))
   }
-  return <RegisterForm nextPath={next} />
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? ''
+  return <RegisterForm nextPath={next} turnstileSiteKey={turnstileSiteKey} />
 }

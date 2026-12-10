@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { Turnstile } from '@/components/ui/Turnstile'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { login, register } from '@/lib/actions/auth'
 import { safeNext } from '@/lib/safeNext'
@@ -130,7 +131,13 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   )
 }
 
-export function RegisterForm({ nextPath }: { nextPath?: string }) {
+export function RegisterForm({
+  nextPath,
+  turnstileSiteKey,
+}: {
+  nextPath?: string
+  turnstileSiteKey?: string
+}) {
   const router = useRouter()
   const { showToast } = useFootoovine()
   const [firstName, setFirstName] = useState('')
@@ -143,15 +150,25 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
 
   const target = safeNext(nextPath)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (submitting) return
+    const formData = new FormData(e.currentTarget)
+    const turnstileToken = String(formData.get('cf-turnstile-response') ?? '')
     setError(null)
     setSubmitting(true)
-    const res = await register({ firstName, lastName, email, phone, password })
+    const res = await register({
+      firstName,
+      lastName,
+      email,
+      phone,
+      password,
+      turnstileToken: turnstileToken || undefined,
+    })
     setSubmitting(false)
     if (!res.ok) {
       setError(res.error)
+      window.turnstile?.reset()
       return
     }
     showToast('Bienvenue sur Footoovine !')
@@ -278,6 +295,8 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                 {error}
               </div>
             )}
+
+            <Turnstile siteKey={turnstileSiteKey} />
 
             <button
               type="submit"

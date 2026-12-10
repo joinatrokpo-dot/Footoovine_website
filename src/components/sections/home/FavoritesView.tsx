@@ -10,7 +10,7 @@ import type { CatalogArticle } from '@/lib/prototype-data'
 // Favoris of the lavender prototype (design/lavande/Favoris.dc.html).
 export function FavoritesView({ articles }: { articles: CatalogArticle[] }) {
   const router = useRouter()
-  const { favorites, addToCart, cartItems } = useFootoovine()
+  const { user, favorites, addToCart, cartItems } = useFootoovine()
   const items = articles.filter((a) => favorites.includes(a.id))
   const n = items.length
 
@@ -51,7 +51,7 @@ export function FavoritesView({ articles }: { articles: CatalogArticle[] }) {
       ) : (
         <div className="mt-[18px] grid grid-cols-2 gap-3">
           {items.map((a, i) => {
-            const inCart = cartItems.some((c) => c.id === a.id)
+            const inCart = Boolean(user) && cartItems.some((c) => c.id === a.id)
             return (
               <ArticleCard key={a.id} article={a} eager={i < 2}>
                 <button

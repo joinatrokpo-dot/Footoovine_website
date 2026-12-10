@@ -8,6 +8,7 @@ import {
 } from '@/access/isAdmin'
 import { notifyAdminGranted } from '@/hooks/notifyAdminGranted'
 import { notifyLogin } from '@/hooks/notifyLogin'
+import { recordLogin } from '@/hooks/recordLogin'
 import { resetEmailHTML, resetSubject } from '@/lib/email/resetPassword'
 
 // One account per person: the same user buys and sells. Admins are users with the 'admin' role.
@@ -37,7 +38,7 @@ export const Users: CollectionConfig = {
     delete: ({ req: { user } }) => userHasPermission(user, 'comptes'),
   },
   hooks: {
-    afterLogin: [notifyLogin],
+    afterLogin: [notifyLogin, recordLogin],
     afterChange: [notifyAdminGranted],
     beforeChange: [
       // The first account ever created (via /cms) becomes a full admin, otherwise nobody could manage the site.

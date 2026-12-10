@@ -266,6 +266,7 @@ export function AdminSpace({
                             src={sub.image || '/images/articles/chemise-bleue.jpg'}
                             alt={sub.title}
                             fill
+                            unoptimized
                             sizes="64px"
                             className="object-cover"
                           />
@@ -519,7 +520,7 @@ export function AdminSpace({
                                   rel="noreferrer"
                                   className="relative h-16 w-16 overflow-hidden rounded-[10px] border border-[#DCD6E3]"
                                 >
-                                  <Image src={url} alt="Preuve réclamation" fill sizes="64px" className="object-cover" />
+                                  <Image src={url} alt="Preuve réclamation" fill unoptimized sizes="64px" className="object-cover" />
                                 </a>
                               ))}
                             </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname, useRouter } from 'next/navigation'
 import {
   createContext,
   useCallback,
@@ -39,7 +40,7 @@ interface FootoovineContextValue {
   cartItems: CatalogArticle[]
   cartOpen: boolean
   setCartOpen: (open: boolean) => void
-  addToCart: (article: CatalogArticle) => void
+  addToCart: (article: CatalogArticle) => boolean
   removeFromCart: (articleId: string) => void
   clearCart: () => void
   selectedArticle: CatalogArticle | null
@@ -122,6 +123,8 @@ export function FootoovineProvider({
   initialDeliveryFeeFcfa: number
   initialNotifications: BellNotification[]
 }) {
+  const router = useRouter()
+  const pathname = usePathname()
   const [readIds, setReadIds] = useState<string[]>([])
   const [favorites, setFavorites] = useStoredJsonArray<string>(FAVORITES_STORAGE_KEY)
   const [cartItems, setCartItems] = useStoredJsonArray<CatalogArticle>(CART_STORAGE_KEY)
@@ -152,6 +155,15 @@ export function FootoovineProvider({
 
   const addToCart = useCallback(
     (article: CatalogArticle) => {
+      if (!initialUser) {
+        const search = typeof window !== 'undefined' ? window.location.search : ''
+        const currentPath = `${pathname}${search}`
+        setSelectedArticle(null)
+        setCartOpen(false)
+        showToast('Connecte-toi pour ajouter un article au panier.')
+        router.push(`/connexion?next=${encodeURIComponent(currentPath)}`)
+        return false
+      }
       let alreadyPresent = false
       setCartItems((prev) => {
         if (prev.some((i) => i.id === article.id)) {
@@ -165,8 +177,9 @@ export function FootoovineProvider({
       } else {
         showToast(`« ${article.title} » ajouté au panier.`)
       }
+      return true
     },
-    [setCartItems, showToast],
+    [initialUser, pathname, router, setCartItems, showToast],
   )
 
   const removeFromCart = useCallback(

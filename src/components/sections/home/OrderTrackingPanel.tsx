@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { shrinkPhoto } from '@/components/sections/seller/photoValidation'
+import { Turnstile } from '@/components/ui/Turnstile'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { respondToDelivery, submitClaim } from '@/lib/actions/buyerReturn'
-import { shrinkPhoto } from '@/components/sections/seller/photoValidation'
 import type { MyClaim } from '@/lib/data/buyer'
 import { CLAIM_MOTIFS, formatFcfa, type OrderRecord } from '@/lib/prototype-data'
 
@@ -15,6 +16,7 @@ interface OrderTrackingPanelProps {
   orders: OrderRecord[]
   claims: MyClaim[]
   highlightedOrderId?: string
+  turnstileSiteKey?: string
 }
 
 async function uploadClaimPhoto(file: File): Promise<string> {
@@ -38,6 +40,7 @@ export function OrderTrackingPanel({
   orders,
   claims,
   highlightedOrderId,
+  turnstileSiteKey,
 }: OrderTrackingPanelProps) {
   const router = useRouter()
   const { showToast } = useFootoovine()
@@ -77,9 +80,11 @@ export function OrderTrackingPanel({
     router.refresh()
   }
 
-  const handleClaimSubmit = async (e: React.FormEvent, orderId: string) => {
+  const handleClaimSubmit = async (e: React.FormEvent<HTMLFormElement>, orderId: string) => {
     e.preventDefault()
     if (!claimDescription.trim() || busyId) return
+    const formData = new FormData(e.currentTarget)
+    const turnstileToken = String(formData.get('cf-turnstile-response') ?? '')
     setActionError(null)
     setBusyId(orderId)
     try {
@@ -89,10 +94,12 @@ export function OrderTrackingPanel({
         motif: claimReason,
         description: claimDescription.trim(),
         photoIds,
+        turnstileToken: turnstileToken || undefined,
       })
       setBusyId(null)
       if (!res.ok) {
         setActionError(res.error)
+        window.turnstile?.reset()
         return
       }
       setClaimOrderId(null)
@@ -350,6 +357,8 @@ export function OrderTrackingPanel({
                           </ul>
                         )}
                       </div>
+
+                      <Turnstile siteKey={turnstileSiteKey} />
 
                       <div className="flex flex-wrap items-center gap-2">
                         <button
