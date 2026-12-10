@@ -1,10 +1,10 @@
 'use client'
 
-import { Check, ChevronRight, FileText, Lock, Plus, Truck, Upload } from 'lucide-react'
+import { Check, ChevronRight, FileText, Lock, Plus, Sparkles, Truck, Upload, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import {
   IdentityVerificationBanner,
@@ -62,8 +62,18 @@ export function SellerSpace({
   const [editSize, setEditSize] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [editPhotos, setEditPhotos] = useState<File[]>([])
+  const [editListingPhoto, setEditListingPhoto] = useState<File | null>(null)
   const [editError, setEditError] = useState<string | null>(null)
   const [editBusy, setEditBusy] = useState(false)
+
+  const editListingPreview = useMemo(
+    () => (editListingPhoto ? URL.createObjectURL(editListingPhoto) : null),
+    [editListingPhoto],
+  )
+  useEffect(() => {
+    if (!editListingPreview) return
+    return () => URL.revokeObjectURL(editListingPreview)
+  }, [editListingPreview])
 
   // Delivery button
   const [sendingOrderId, setSendingOrderId] = useState<string | null>(null)
@@ -107,6 +117,7 @@ export function SellerSpace({
     setEditSize(item.size ?? '')
     setEditDescription(item.description)
     setEditPhotos([])
+    setEditListingPhoto(null)
     setEditError(null)
   }
 
@@ -124,6 +135,20 @@ export function SellerSpace({
     setEditPhotos(incoming)
   }
 
+  const handleEditListingPhotoSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null
+    e.target.value = ''
+    if (!file) return
+
+    const err = validateArticlePhotos([file])
+    if (err) {
+      setEditError(err)
+      return
+    }
+    setEditError(null)
+    setEditListingPhoto(file)
+  }
+
   const handleSubmitFinal = async (e: React.FormEvent, id: string) => {
     e.preventDefault()
     if (editBusy) return
@@ -133,8 +158,16 @@ export function SellerSpace({
       setEditError(photoErr)
       return
     }
+    if (editListingPhoto) {
+      const listingErr = validateArticlePhotos([editListingPhoto])
+      if (listingErr) {
+        setEditError(listingErr)
+        return
+      }
+    }
 
     setEditError(null)
+    setEditBusy(true)
     const formData = new FormData()
     formData.set('title', editTitle.trim())
     formData.set('priceFcfa', String(Math.max(1, Number(editPrice) || 0)))
@@ -142,8 +175,10 @@ export function SellerSpace({
     formData.set('description', editDescription.trim())
     for (const file of await Promise.all(editPhotos.map((f) => shrinkPhoto(f))))
       formData.append('photos', file)
+    if (editListingPhoto) {
+      formData.set('listingPhoto', await shrinkPhoto(editListingPhoto))
+    }
 
-    setEditBusy(true)
     const res = await submitFinalListing(id, formData)
     setEditBusy(false)
 
@@ -152,6 +187,8 @@ export function SellerSpace({
       return
     }
     setEditingId(null)
+    setEditPhotos([])
+    setEditListingPhoto(null)
     showToast('Annonce finale envoyée pour publication.')
     router.refresh()
   }
@@ -203,7 +240,7 @@ export function SellerSpace({
     'mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none'
 
   return (
-    <div className="space-y-4 px-5 pt-14 pb-10">
+    <div className="mx-auto max-w-2xl space-y-4 px-5 pt-6 pb-10">
       <header className="px-1">
         <p className="ftv-legende text-[#4B4163]">Espace vendeuse</p>
         <h1 className="mt-1 text-[28px] leading-[34px] text-[#1E1A24]">Vide ton dressing</h1>
@@ -524,23 +561,85 @@ export function SellerSpace({
                           className={`${field} h-[88px] resize-none py-3`}
                         />
                       </div>
-                      <label
-                        htmlFor={`final-photos-${item.id}`}
-                        className="press flex min-h-11 cursor-pointer items-center gap-2 text-[13px] font-medium text-[#4B4163]"
-                      >
-                        <Upload aria-hidden="true" className="h-4 w-4" />
-                        {editPhotos.length > 0
-                          ? `${editPhotos.length} / ${MAX_ARTICLE_PHOTOS} nouvelle(s) photo(s)`
-                          : `Remplacer les photos (max ${MAX_ARTICLE_PHOTOS})`}
-                      </label>
-                      <input
-                        id={`final-photos-${item.id}`}
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        className="sr-only"
-                        onChange={handleEditPhotoSelection}
-                      />
+                      <div>
+                        <label
+                          htmlFor={`final-photos-${item.id}`}
+                          className="press flex min-h-11 cursor-pointer items-center gap-2 text-[13px] font-medium text-[#4B4163]"
+                        >
+                          <Upload aria-hidden="true" className="h-4 w-4 shrink-0" />
+                          <span>
+                            {editPhotos.length > 0
+                              ? `${editPhotos.length} photo(s) ajoutée(s) (max ${MAX_ARTICLE_PHOTOS} au total)`
+                              : 'Ajouter des photos (elles s’ajoutent à celles déjà envoyées)'}
+                          </span>
+                        </label>
+                        <input
+                          id={`final-photos-${item.id}`}
+                          name="photos"
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="sr-only"
+                          onChange={handleEditPhotoSelection}
+                        />
+                      </div>
+
+                      <div className="rounded-[14px] border border-[#DCD6E3] bg-white p-3">
+                        <p className="text-xs leading-[17px] text-[#6B6573]">
+                          <strong className="font-medium text-[#1E1A24]">
+                            Photo d’annonce (facultative)
+                          </strong>{' '}
+                          — une jolie photo mise en avant en premier dans le catalogue. Sans elle,
+                          ce sont tes vraies photos qui sont affichées.
+                        </p>
+                        <input
+                          id={`final-listing-photo-${item.id}`}
+                          name="listingPhoto"
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={handleEditListingPhotoSelection}
+                        />
+                        {editListingPreview ? (
+                          <div className="mt-2.5 flex items-center gap-3">
+                            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#EEEAF4]">
+                              <Image
+                                src={editListingPreview}
+                                alt="Aperçu de la photo d’annonce"
+                                fill
+                                unoptimized
+                                sizes="64px"
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label
+                                htmlFor={`final-listing-photo-${item.id}`}
+                                className="press inline-flex h-9 cursor-pointer items-center rounded-full border border-[#DCD6E3] px-3 text-xs font-medium text-[#4B4163]"
+                              >
+                                Changer
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => setEditListingPhoto(null)}
+                                aria-label="Retirer la photo d’annonce"
+                                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs text-[#6B6573] hover:text-[#B91C1C]"
+                              >
+                                <X aria-hidden="true" className="h-3.5 w-3.5" />
+                                Retirer
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <label
+                            htmlFor={`final-listing-photo-${item.id}`}
+                            className="press mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#4B4163] px-3.5 text-xs font-medium text-[#4B4163]"
+                          >
+                            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span>Choisir une photo d’annonce</span>
+                          </label>
+                        )}
+                      </div>
                       {editError && (
                         <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
                           {editError}
