@@ -77,7 +77,7 @@ export function NotificationBell({ knob = false }: { knob?: boolean }) {
         <div
           role="dialog"
           aria-label="Mes notifications"
-          className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[24px] border border-[#DCD6E3] bg-white shadow-[0_18px_50px_-20px_rgba(30,26,36,0.28)] animate-ftv-enter sm:w-96"
+          className="fixed top-[72px] right-4 left-4 z-50 overflow-hidden rounded-[24px] border border-[#DCD6E3] bg-white shadow-[0_18px_50px_-20px_rgba(30,26,36,0.28)] animate-ftv-enter sm:absolute sm:top-auto sm:right-0 sm:left-auto sm:mt-2 sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-[#DCD6E3] px-5 py-3.5">
             <h2 className="text-sm font-extrabold text-[#1E1A24]">Notifications</h2>

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import { NotificationBell } from '@/components/layout/NotificationBell'
 import { ArticleCard } from '@/components/sections/home/ArticleCard'
 import type { CatalogArticle } from '@/lib/prototype-data'
 
@@ -42,26 +41,7 @@ export function WelcomeView({
   }))
 
   return (
-    <div className="px-5 pt-14">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="font-[family-name:var(--font-logo)] text-[30px] leading-9">Footoovine</p>
-        </div>
-        <div className="flex gap-2.5">
-          <Link
-            href="/catalogue"
-            aria-label="Rechercher"
-            className="press flex h-11 w-11 items-center justify-center rounded-full bg-white"
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-          </Link>
-          <NotificationBell knob />
-        </div>
-      </div>
-
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
       {highlight && (
         <div className="relative mt-[18px] flex h-[156px] overflow-hidden rounded-[28px] bg-[#4B4163] text-white">
           <div className="flex w-[190px] flex-col justify-between p-5">
@@ -145,7 +125,7 @@ export function WelcomeView({
       </div>
 
       {shown.length > 0 ? (
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((a, i) => (
             <ArticleCard key={a.id} article={a} eager={i < 2} />
           ))}

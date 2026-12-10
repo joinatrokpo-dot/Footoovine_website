@@ -7,6 +7,7 @@ import { Suspense, type ReactNode } from 'react'
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { NavProgress } from '@/components/layout/NavProgress'
 import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SiteHeader } from '@/components/layout/SiteHeader'
 import { ArticleModal } from '@/components/sections/home/ArticleModal'
 import { CartDrawer } from '@/components/sections/home/CartDrawer'
 import {
@@ -33,11 +34,17 @@ function FrontendChromeInner({ children }: { children: ReactNode }) {
   const isIntro = ['/bienvenue', '/notre-histoire'].includes(usePathname())
 
   return (
-    // Phone column centred on every screen size (lavender prototype, 390 px wide).
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[#F4F1F6] shadow-[0_0_60px_-20px_rgba(30,26,36,0.25)]">
+    <div
+      className={
+        isIntro
+          ? 'relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-white shadow-[0_0_60px_-20px_rgba(30,26,36,0.25)]'
+          : 'relative flex min-h-dvh w-full flex-col bg-[#F4F1F6]'
+      }
+    >
       <Suspense fallback={null}>
         <NavProgress />
       </Suspense>
+      {!isIntro && <SiteHeader />}
       <main className="flex-1">{children}</main>
       {!isIntro && <SiteFooter />}
       {!isIntro && <MobileBottomNav />}

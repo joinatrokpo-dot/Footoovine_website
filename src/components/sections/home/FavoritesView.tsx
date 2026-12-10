@@ -15,7 +15,7 @@ export function FavoritesView({ articles }: { articles: CatalogArticle[] }) {
   const n = items.length
 
   return (
-    <div className="px-5 pt-14">
+    <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -49,7 +49,7 @@ export function FavoritesView({ articles }: { articles: CatalogArticle[] }) {
           </Link>
         </div>
       ) : (
-        <div className="mt-[18px] grid grid-cols-2 gap-3">
+        <div className="mt-[18px] grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {items.map((a, i) => {
             const inCart = Boolean(user) && cartItems.some((c) => c.id === a.id)
             return (

@@ -4,7 +4,6 @@ import { ArrowUpDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useTransition } from 'react'
 
-import { NotificationBell } from '@/components/layout/NotificationBell'
 import { ArticleCard } from '@/components/sections/home/ArticleCard'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { type ArticleAudience, type ArticleCondition, type CatalogArticle } from '@/lib/prototype-data'
@@ -129,17 +128,12 @@ export function CatalogSection({
     (applied.maxPrice !== '' ? 1 : 0)
 
   return (
-    <section id="catalogue" className="px-5 pt-14">
-      {/* Catalogue of the lavender prototype (Catalogue-Fonce.dc.html): Shrikhand header, white cards. */}
+    <section id="catalogue" className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-[family-name:var(--font-logo)] text-[30px] leading-9">Footoovine</p>
-          </div>
-          <NotificationBell knob />
-        </div>
         <div className="flex items-baseline justify-between">
-          <h1 className="text-xl leading-7">{applied.favoritesOnly ? 'Mes coups de cœur' : 'Nouveautés'}</h1>
+          <h1 className="text-xl leading-7 sm:text-2xl">
+            {applied.favoritesOnly ? 'Mes coups de cœur' : 'Nouveautés'}
+          </h1>
           <p className="text-[13px] text-[#6B6573]">
             {visibleArticles.length} {visibleArticles.length > 1 ? 'articles' : 'article'}
           </p>
@@ -420,7 +414,7 @@ export function CatalogSection({
         </div>
       ) : (
         <div
-          className={`mt-3 grid grid-cols-2 gap-3 ${
+          className={`mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 ${
             isPending ? 'opacity-70 transition-opacity' : ''
           }`}
         >

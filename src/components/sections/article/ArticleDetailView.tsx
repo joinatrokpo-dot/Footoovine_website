@@ -79,7 +79,7 @@ export function ArticleDetailView({
 
   // Fiche of the lavender prototype (design/lavande/Fiche.dc.html): full-bleed photo, round thumbs, white sheet.
   return (
-    <div className="relative bg-[#F4F1F6]">
+    <div className="relative mx-auto max-w-lg bg-[#F4F1F6] md:my-6 md:overflow-hidden md:rounded-[32px] md:shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)]">
       <div className="relative h-[500px] w-full bg-[#EEEAF4]">
         <Image
           src={activeSrc}

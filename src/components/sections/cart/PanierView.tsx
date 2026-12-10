@@ -11,7 +11,7 @@ export function PanierView() {
   const n = cartItems.length
 
   return (
-    <div className="px-5 pt-14">
+    <div className="mx-auto max-w-xl px-5 pt-6">
       <div className="flex items-center justify-between">
         <button
           type="button"

@@ -27,7 +27,7 @@ export function AccountMenu() {
   }
 
   return (
-    <div className="px-5 pt-14">
+    <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
       <p className="text-[13px] text-[#6B6573]">Bonjour{user?.firstName ? ` ${user.firstName}` : ''}</p>
       <h1 className="text-[28px] leading-[34px]">Mon compte</h1>
       <ul className="mt-[18px] overflow-hidden rounded-[22px] bg-white">

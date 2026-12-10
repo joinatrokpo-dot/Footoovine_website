@@ -19,7 +19,7 @@ export default async function ProposerArticlePage() {
   ])
 
   return (
-    <div className="px-6 pt-14 pb-8">
+    <div className="mx-auto max-w-xl px-6 pt-6 pb-8">
       <div className="flex items-center gap-3">
         <Link
           href="/compte/vendeur"

@@ -84,13 +84,6 @@
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-logo: var(--font-shrikhand), serif;
 
-  /* Phone-only site (lavender prototype): breakpoints never trigger, every page keeps its mobile layout. */
-  --breakpoint-sm: 999rem;
-  --breakpoint-md: 999rem;
-  --breakpoint-lg: 999rem;
-  --breakpoint-xl: 999rem;
-  --breakpoint-2xl: 999rem;
-
   /* Arrondis charte (préfixés ftv pour éviter tout conflit avec l'échelle Tailwind par défaut) */
   --radius-ftv-sm: 10px;
   --radius-ftv-md: 16px;
