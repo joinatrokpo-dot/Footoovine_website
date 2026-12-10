@@ -37,5 +37,7 @@ export async function publishArticle(payload: Payload, article: Article, seller:
     payload.update({ collection: 'articles', id: article.id, data, user, overrideAccess: false })
   await as(admin, { status: 'Accepté' })
   await as(seller, { description: 'Annonce finale.' })
+  // Publication needs the seller's identity checked.
+  await payload.update({ collection: 'users', id: seller.id, data: { identityStatus: 'vérifiée' } })
   return as(admin, { status: 'Publié' })
 }

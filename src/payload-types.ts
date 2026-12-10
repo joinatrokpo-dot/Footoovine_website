@@ -160,6 +160,8 @@ export interface User {
   phone?: string | null;
   city?: string | null;
   payoutMobileMoney?: string | null;
+  identityStatus?: ('à fournir' | 'à vérifier' | 'vérifiée' | 'refusée') | null;
+  identityDocument?: (number | null) | Media;
   /**
    * Affiché sur les annonces, ex. « Vendeuse Cotonou-01 ».
    */
@@ -189,25 +191,12 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  slug?: string | null;
-  hasSize?: boolean | null;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
   alt: string;
-  usage: 'article' | 'reclamation';
+  usage: 'article' | 'reclamation' | 'identite';
   /**
    * Automatique : cochée tant que la photo illustre un article publié.
    */
@@ -229,6 +218,19 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  slug?: string | null;
+  hasSize?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
@@ -242,6 +244,7 @@ export interface Article {
   description?: string | null;
   detailsNote?: string | null;
   photos: (number | Media)[];
+  listingPhoto?: (number | null) | Media;
   seller?: (number | null) | User;
   status: 'En attente de validation' | 'Accepté' | 'Refusé' | 'Publié';
   reviewStage: 'initiale' | 'finale';
@@ -354,7 +357,8 @@ export interface Notification {
     | 'reclamation'
     | 'alerte'
     | 'reversement'
-    | 'signalement';
+    | 'signalement'
+    | 'identite';
   message: string;
   link?: string | null;
   order?: (number | null) | Order;
@@ -604,6 +608,8 @@ export interface UsersSelect<T extends boolean = true> {
   phone?: T;
   city?: T;
   payoutMobileMoney?: T;
+  identityStatus?: T;
+  identityDocument?: T;
   sellerLabel?: T;
   roles?: T;
   adminPermissions?: T;
@@ -674,6 +680,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   description?: T;
   detailsNote?: T;
   photos?: T;
+  listingPhoto?: T;
   seller?: T;
   status?: T;
   reviewStage?: T;

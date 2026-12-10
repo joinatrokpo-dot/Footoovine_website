@@ -73,6 +73,8 @@ for (const { sellerLabel, city } of INITIAL_ARTICLES) {
     await user(`${slugify(sellerLabel)}@demo.footoovine.local`, {
       sellerLabel,
       city,
+      // Demo sellers are treated as checked, so their demo articles can be republished.
+      identityStatus: 'vérifiée',
       phone: '+229 97 00 00 00',
     }),
   )

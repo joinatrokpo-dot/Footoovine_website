@@ -18,9 +18,9 @@ export type CatalogFilters = {
 const SORTS = { prix_asc: 'priceFcfa', prix_desc: '-priceFcfa', recents: '-publishedAt' } as const
 const PUBLIC: Where[] = [{ status: { equals: 'Publié' } }, { sold: { equals: false } }]
 
-export const photoUrls = (photos: Article['photos']) =>
+export const photoUrls = (photos: unknown[] | null | undefined) =>
   (photos ?? []).flatMap((p) => (p && typeof p === 'object' && (p as Media).url ? [(p as Media).url!] : []))
-export const photoUrl = (photos: Article['photos']) => photoUrls(photos)[0] ?? ''
+export const photoUrl = (photos: unknown[] | null | undefined) => photoUrls(photos)[0] ?? ''
 const categoryName = (c: Article['category']) => (typeof c === 'object' ? (c as Category).name : '')
 
 // Only public fields of the seller leave the server (label and city, never e-mail or phone).
@@ -36,8 +36,9 @@ export function toCatalogArticle(a: Article): CatalogArticle {
     size: a.size ?? undefined,
     description: a.description ?? '',
     detailsNote: a.detailsNote ?? '',
-    image: photoUrl(a.photos),
-    photos: photoUrls(a.photos),
+    // The optional listing photo first, then the real photos the team checked.
+    image: photoUrl([a.listingPhoto, ...a.photos]),
+    photos: photoUrls([a.listingPhoto, ...a.photos]),
     sellerLabel: seller?.sellerLabel ?? '',
     city: seller?.city ?? '',
     createdAtOrder: a.publishedAt ? new Date(a.publishedAt).getTime() : 0,

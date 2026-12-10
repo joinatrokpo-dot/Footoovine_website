@@ -4,6 +4,7 @@ import { type AdminPermission, userHasPermission } from '@/access/isAdmin'
 import { photoUrl } from '@/lib/data/catalog'
 import { toSubmission } from '@/lib/data/seller'
 import { toOrderRecord } from '@/lib/orders/record'
+import { getPendingIdentitiesAs } from '@/lib/identity'
 import { getPayloadClient, requireAdmin } from '@/lib/payload'
 import type { OrderRecord, SellerSubmission } from '@/lib/prototype-data'
 import { monthlySeries, seriesStart } from '@/lib/rules/monthlySeries'
@@ -188,4 +189,5 @@ export const getOpenClaims = as('reclamations', getOpenClaimsAs)
 export const getSellerReports = as('articles', getSellerReportsAs)
 export const getAdminFinance = as('reversements', getAdminFinanceAs)
 export const getOwnerTrends = as('comptes', getOwnerTrendsAs)
+export const getPendingIdentities = as('articles', getPendingIdentitiesAs)
 export const getSettings = async () => readSettings(await getPayloadClient())

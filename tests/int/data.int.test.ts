@@ -164,6 +164,9 @@ describe('Fonctions serveur pour le front', () => {
     const final = new FormData()
     final.set('description', 'Annonce finale, photo du dos ajoutée.')
     expect((await submitFinalListingAs(payload, vendeur, created.id, final)).ok).toBe(true)
+    // Publication waits for the seller's identity to be checked.
+    expect((await reviewSubmissionAs(payload, admin, created.id, 'publier')).ok).toBe(false)
+    await payload.update({ collection: 'users', id: vendeur.id, data: { identityStatus: 'vérifiée' } })
     expect(await reviewSubmissionAs(payload, admin, created.id, 'publier')).toEqual({ ok: true })
     expect((await getArticleWith(payload, created.id))?.description).toBe(
       'Annonce finale, photo du dos ajoutée.',

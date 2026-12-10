@@ -3,24 +3,30 @@ import type { Access, CollectionConfig, Where } from 'payload'
 import { userHasPermission } from '@/access/isAdmin'
 
 const articlePhotos: Where = { usage: { equals: 'article' } }
+const claimPhotos: Where = { usage: { equals: 'reclamation' } }
+// Identity documents: seen by their owner and by the 'articles' admins who check sellers, never public.
+const identityDocs: Where = { usage: { equals: 'identite' } }
 // `public` is kept by the Articles hooks: true only while a published article holds the photo.
 const publishedPhotos: Where = { and: [articlePhotos, { public: { equals: true } }] }
 
 const read: Access = ({ req: { user } }) => {
-  if (userHasPermission(user, 'reclamations')) return true
   if (!user) return publishedPhotos
-  const own: Where = { owner: { equals: user.id } }
-  // 'articles' admins moderate pending listings, so they see every article photo.
-  if (userHasPermission(user, 'articles')) return { or: [articlePhotos, own] }
-  return { or: [publishedPhotos, own] }
+  const visible: Where[] = [{ owner: { equals: user.id } }]
+  // 'articles' admins moderate pending listings and check identities.
+  if (userHasPermission(user, 'articles')) visible.push(articlePhotos, identityDocs)
+  else visible.push(publishedPhotos)
+  // Claims admins compare evidence with the article's real photos, published or not.
+  if (userHasPermission(user, 'reclamations')) visible.push(claimPhotos, articlePhotos)
+  return { or: visible }
 }
 
 const ownerOrAdmin: Access = ({ req: { user } }): boolean | Where => {
   if (!user) return false
-  if (userHasPermission(user, 'reclamations')) return true
-  // 'articles' admins moderate article photos only, never claim evidence.
-  if (userHasPermission(user, 'articles')) return { or: [articlePhotos, { owner: { equals: user.id } }] }
-  return { owner: { equals: user.id } }
+  const allowed: Where[] = [{ owner: { equals: user.id } }]
+  // Each team only manages its own kind of photo; identity documents stay with their owner.
+  if (userHasPermission(user, 'articles')) allowed.push(articlePhotos)
+  if (userHasPermission(user, 'reclamations')) allowed.push(claimPhotos)
+  return { or: allowed }
 }
 
 export const Media: CollectionConfig = {
@@ -57,6 +63,7 @@ export const Media: CollectionConfig = {
       options: [
         { label: "Photo d'article", value: 'article' },
         { label: 'Preuve de réclamation', value: 'reclamation' },
+        { label: "Pièce d'identité", value: 'identite' },
       ],
       access: { update: () => false },
     },

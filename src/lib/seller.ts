@@ -113,7 +113,8 @@ export async function submitArticleAs(
 }
 
 // Final listing after the first acceptance (or a requested complement): the hook sends it to the final review.
-// New photos, if any, replace the old ones.
+// New real photos are added to the ones already checked (they stay as proof); `listingPhoto` is the optional
+// nicer picture shown first in the catalogue, and a new one replaces the previous one.
 export async function submitFinalListingAs(
   payload: Payload,
   user: User | null,
@@ -124,17 +125,38 @@ export async function submitFinalListingAs(
   const articleId = Number(id)
   if (!Number.isInteger(articleId) || articleId <= 0)
     return { ok: false, error: 'Article introuvable.' }
+  const article = await payload.findByID({
+    collection: 'articles',
+    id: articleId,
+    depth: 0,
+    user,
+    overrideAccess: false,
+    disableErrors: true,
+  })
+  if (!article) return { ok: false, error: 'Article introuvable.' }
   const data = await readListing(payload, form)
   if ('error' in data) return { ok: false, error: data.error as string }
   const files = readPhotos(form)
   if ('error' in files) return { ok: false, error: files.error }
-  return withPhotos(payload, user, files, data.title ?? '', (photos) =>
-    payload.update({
+  const kept = (article.photos ?? []).map((p) => (typeof p === 'object' ? p.id : p))
+  if (kept.length + files.length > MAX_PHOTOS)
+    return { ok: false, error: `${MAX_PHOTOS} photos au maximum (${kept.length} déjà envoyées).` }
+  const listing = form.get('listingPhoto')
+  const listingFile = listing instanceof File && listing.size > 0 ? listing : null
+  if (listingFile && listingFile.size > MAX_PHOTO_BYTES)
+    return { ok: false, error: 'Chaque photo doit faire moins de 10 Mo.' }
+  return withPhotos(payload, user, listingFile ? [...files, listingFile] : files, data.title ?? '', (ids) => {
+    const added = listingFile ? ids.slice(0, -1) : ids
+    return payload.update({
       collection: 'articles',
       id: articleId,
-      data: photos.length ? { ...data, photos } : data,
+      data: {
+        ...data,
+        ...(added.length ? { photos: [...kept, ...added] } : {}),
+        ...(listingFile ? { listingPhoto: ids.at(-1) } : {}),
+      },
       user,
       overrideAccess: false,
-    }),
-  )
+    })
+  })
 }

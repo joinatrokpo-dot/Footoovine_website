@@ -67,6 +67,14 @@ export const Articles: CollectionConfig = {
       filterOptions: { usage: { equals: 'article' } },
     },
     {
+      // Optional nicer picture for the listing, shown first; the real photos stay as proof and follow it.
+      name: 'listingPhoto',
+      label: "Photo d'annonce (facultative)",
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { usage: { equals: 'article' } },
+    },
+    {
       name: 'seller',
       label: 'Vendeur',
       type: 'relationship',

@@ -76,6 +76,42 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      // Checked by an 'articles' admin before the seller's articles can be published.
+      // Both fields change only through lib/identity.ts, never directly over the API.
+      type: 'collapsible',
+      label: "Pièce d'identité (vendeuse)",
+      fields: [
+        {
+          name: 'identityStatus',
+          label: 'Statut',
+          type: 'select',
+          defaultValue: 'à fournir',
+          index: true,
+          options: [
+            { label: 'À fournir', value: 'à fournir' },
+            { label: 'À vérifier', value: 'à vérifier' },
+            { label: 'Vérifiée', value: 'vérifiée' },
+            { label: 'Refusée', value: 'refusée' },
+          ],
+          access: { create: () => false, update: () => false },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'identityDocument',
+          label: "Photo de la pièce d'identité",
+          type: 'upload',
+          relationTo: 'media',
+          access: {
+            read: ({ req: { user }, doc }) =>
+              Boolean(user && (user.id === doc?.id || userHasPermission(user, 'articles'))),
+            create: () => false,
+            update: () => false,
+          },
+          admin: { readOnly: true },
+        },
+      ],
+    },
+    {
       name: 'sellerLabel',
       label: 'Pseudonyme vendeur (public)',
       type: 'text',

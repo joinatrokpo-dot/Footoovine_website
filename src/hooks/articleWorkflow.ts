@@ -33,6 +33,7 @@ async function assertOwnPhotos(req: PayloadRequest, photos: unknown) {
 export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async ({ data, originalDoc, operation, req }) => {
   const isStaff = !req.user || userHasPermission(req.user, 'articles')
   if (!isStaff && 'photos' in data) await assertOwnPhotos(req, data.photos)
+  if (!isStaff && data.listingPhoto) await assertOwnPhotos(req, [data.listingPhoto])
 
   if (operation === 'create') {
     if (req.user) {
@@ -60,7 +61,19 @@ export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async
   if (data.status && data.status !== originalDoc.status) {
     const allowed = TRANSITIONS[`${originalDoc.status}/${originalDoc.reviewStage}`] ?? []
     if (!allowed.includes(data.status)) throw new APIError('Transition non autorisée', 400)
-    if (data.status === 'Publié') data.publishedAt = new Date().toISOString()
+    if (data.status === 'Publié') {
+      // A seller's articles go public only once an admin has checked her identity document.
+      const seller = await req.payload.findByID({
+        collection: 'users',
+        id: idOf(originalDoc.seller) as number,
+        depth: 0,
+        overrideAccess: true,
+        req,
+      })
+      if (seller.identityStatus !== 'vérifiée')
+        throw new APIError('La pièce d’identité de la vendeuse n’est pas encore vérifiée.', 400)
+      data.publishedAt = new Date().toISOString()
+    }
   }
   return data
 }
