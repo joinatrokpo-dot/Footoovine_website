@@ -12,6 +12,7 @@ import { getSettings as readSettings } from '@/lib/settings'
 import type { Article, Media, Order, User } from '@/payload-types'
 
 export { getCategories } from '@/lib/data/catalog'
+export { getPendingIdentitiesAs } from '@/lib/identity'
 
 // Every read checks the permission on the server, whatever the interface shows.
 function assert(user: User | null, permission: AdminPermission) {

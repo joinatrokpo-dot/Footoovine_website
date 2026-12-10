@@ -2,6 +2,80 @@
 
 Gemini, tu prends en charge **le front de chaque module** de `docs/ARCHITECTURE.md` (lot 2). Le serveur est terminé et testé : tu n'as plus qu'à brancher les écrans dessus.
 
+## ⭐ Travail en cours — du 10 au 14 décembre 2026 (Claude revient dimanche)
+
+Claude a terminé le serveur des tâches ci-dessous : tout est sur la branche `feat/payload-setup` (commit `a16dea0`) et testé.
+**Ne travaille que sur cette branche.** Fais les tâches dans l'ordre : 1 et 2 débloquent la mise en ligne.
+
+### Règles de sécurité (en plus des règles communes plus bas)
+
+- **Demande toujours avant** une suppression de fichier (`rm`, `git rm`…), une grosse modification (refonte d'un fichier entier, plus de ~150 lignes changées) ou toute commande hors de ce dépôt.
+- **Interdit** : `git push`, `git reset --hard`, `git checkout -- …`, `git clean`, `git stash`, `sudo`, `pnpm add` / `npm install` (aucune nouvelle dépendance), toucher à `.env*`.
+- **Autorisé** : un `git commit` local par tâche terminée, message en anglais du type `feat: seller identity upload screen`. Claude relit et déploie.
+- Avant chaque commit : `pnpm lint`, `pnpm typecheck` et `pnpm build` passent. Les écrans touchés sont testés à la main sur `pnpm dev`, en largeur téléphone (390 px) puis ordinateur.
+- Tes fichiers restent `src/components/**`, `src/app/(frontend)/**`, `src/context/**`, `public/**`. Si une fonction serveur manque, **n'écris pas de code serveur** : note le besoin dans la section « Questions pour Claude » tout en bas de ce bloc.
+
+### Tâche 1 — Pièce d'identité de la vendeuse (espace vendeuse)
+
+Règle métier : une vendeuse peut proposer des articles tout de suite, mais **aucun ne sera publié tant que sa pièce d'identité n'est pas vérifiée** par l'équipe.
+
+- Le statut est dans l'utilisateur de la session : `user.identityStatus` vaut `'à fournir' | 'à vérifier' | 'vérifiée' | 'refusée'` (lis-le côté serveur dans la page, avec `getCurrentUser()` de `@/lib/payload`, et passe-le en prop).
+- Envoi : Server Action `submitIdentity(formData)` de `@/lib/actions/identity`, avec la photo dans le champ **`document`**. Réduis la photo avant l'envoi avec `shrinkPhoto` (`src/components/sections/seller/photoValidation.ts`), comme pour les articles. Réponse `{ ok: true } | { ok: false, error }`.
+- Dans `/compte/vendeur` (en haut) et sur `/compte/vendeur/proposer`, un bandeau selon le statut :
+  - `à fournir` : « Pour que tes articles soient publiés, envoie une photo de ta pièce d'identité (CNI, passeport ou permis). Elle reste privée : seule l'équipe Footoovine la voit. » + bouton « Envoyer ma pièce d'identité » ;
+  - `à vérifier` : « Ta pièce d'identité est en cours de vérification. Tes articles pourront être publiés dès qu'elle est validée. » (pas de bouton) ;
+  - `refusée` : « Ta pièce d'identité n'a pas pu être validée. Envoie une nouvelle photo, nette et lisible. » + bouton ;
+  - `vérifiée` : rien, ou une petite pastille « Identité vérifiée ».
+- Champ fichier avec `accept="image/*"` et `capture="environment"` (appareil photo du téléphone), un aperçu, et le rappel « Photo nette, les 4 coins visibles, sans reflet ».
+- Après succès : toast « Pièce d'identité envoyée. » puis `router.refresh()`.
+
+### Tâche 2 — Photo d'annonce facultative (2ᵉ étape de l'article)
+
+- À l'étape « annonce finale » (`SellerSpace.tsx`, l'appel à `submitFinalListing(id, formData)`) :
+  - les photos du champ `photos` **s'ajoutent** désormais aux vraies photos déjà vérifiées (8 au total au maximum). Change le texte : « Ajouter des photos (elles s'ajoutent à celles déjà envoyées) » ;
+  - ajoute un champ **`listingPhoto`** (une seule image, facultative) : « Photo d'annonce (facultative) — une jolie photo mise en avant en premier dans le catalogue. Sans elle, ce sont tes vraies photos qui sont affichées. »
+- Le catalogue et la fiche article l'affichent déjà en premier (rien à faire côté affichage).
+
+### Tâche 3 — Tableau de bord des admins (`/admin`, onglet « Vue d'ensemble » en premier)
+
+Chaque bloc n'apparaît que si l'admin a la permission indiquée (la page reçoit déjà `permissions`).
+
+| Bloc | Permission | Données (`@/lib/data/admin`, à charger dans `src/app/(frontend)/admin/page.tsx`) |
+|---|---|---|
+| Articles à valider (nombre + lien vers l'onglet) | `articles` | `getPendingSubmissionsAs` (déjà chargé) |
+| **Pièces d'identité à vérifier** | `articles` | **`getPendingIdentitiesAs(payload, user)`** → `{ userId, label, email, documentUrl, sentAt }[]` |
+| Commandes à suivre | `commandes` | `getAdminOrdersAs` (déjà chargé) |
+| Réclamations ouvertes, signalements | `reclamations`, `articles` | déjà chargés |
+| Argent : ventes, commission, à reverser, déjà reversé, remboursements | `reversements` | `getAdminFinanceAs` (déjà chargé) : `salesFcfa`, `commissionsFcfa`, `toPayFcfa`, `paidFcfa`, `refundsFcfa` |
+
+- Pièces d'identité : pour chacune, la photo (`<Image … unoptimized />` obligatoire, c'est une photo privée ; clic = ouverture en grand), le nom, la date d'envoi, et deux boutons **« Valider »** / **« Refuser »** → `reviewIdentity(userId, 'vérifiée' | 'refusée')` de `@/lib/actions/identity`, puis `router.refresh()`. Demande une confirmation avant « Refuser ».
+- Les chiffres en grandes tuiles (style des cartes de `Design.md`), montants avec `formatFcfa`.
+
+### Tâche 4 — Tableau de bord de l'admin principale (même page, seulement si `permissions` contient `comptes`)
+
+- Données : `getOwnerTrendsAs(payload, user)` → 7 séries de 12 mois, chacune `{ month: '2026-12', value }[]`, du plus ancien au plus récent : `logins`, `signups`, `newSellers`, `publishedArticles`, `salesCount`, `salesFcfa`, `commissionsFcfa`.
+- Affichage : une tuile « ce mois-ci » par série avec l'évolution par rapport au mois précédent (▲ +12 % / ▼ −5 %), et un graphique par série sur 12 mois (barres ou courbe). Mois en français court (« déc. 26 »).
+- **Pas de bibliothèque de graphiques** (pas de nouvelle dépendance) : des barres en SVG ou en `div` suffisent. Accessibles : un `aria-label` résumé ou un tableau masqué avec les valeurs.
+- Les connexions ne sont comptées que depuis le 10 décembre 2026 : sous ce graphique, « Comptées depuis le 10 décembre 2026 ».
+
+### Tâche 5 — Refonte du header et du footer
+
+- Direction : le canvas validé « Template Footoovine » (`design/template/*.dc.html`, voir aussi la section « Refonte du design » de `docs/BRANCHEMENT.md`) et `Design.md`.
+- **Header** : logo, recherche, cloche (`NotificationBell`), panier avec pastille du nombre d'articles, compte. Sur téléphone : simple et léger, la navigation principale reste en bas (`MobileBottomNav`).
+- **Footer** : slogan « Shop. Sell. Slay. », liens (Comment ça marche, Politique de vente, Notre histoire, Contact), réseaux (Instagram, Snapchat, WhatsApp, déjà dans `SiteFooter`), et une place prévue pour « Mentions légales · CGU · CGV · Confidentialité » (pages pas encore écrites : liens masqués pour l'instant).
+- On dit « seconde vie », jamais « seconde main ».
+- Fais des captures (téléphone et ordinateur) avant/après et note leur chemin ici : la propriétaire valide avant que Claude déploie.
+
+### Hors de ton périmètre (Claude, à son retour)
+
+Notifications push et e-mail, contrats (textes à fournir par la propriétaire), nouvelles catégories (liste à valider par la propriétaire ; un admin peut déjà en ajouter depuis `/admin`), mise en ligne.
+
+### Questions pour Claude
+
+_(écris ici ce qui te bloque, avec le fichier concerné)_
+
+---
+
 ## Règles communes
 
 - **Tes fichiers** : `src/components/**`, `src/app/(frontend)/**`, `public/**`. Ne modifie rien d'autre. Si une fonction serveur manque ou ne te convient pas, demande-la à Claude au lieu de l'écrire.
