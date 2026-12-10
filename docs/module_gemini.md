@@ -5,7 +5,7 @@ Gemini, tu prends en charge **le front de chaque module** de `docs/ARCHITECTURE.
 ## ⭐ Travail en cours — du 10 au 14 décembre 2026 (Claude revient dimanche)
 
 Claude a terminé le serveur des tâches ci-dessous : tout est sur la branche `feat/payload-setup` (commit `a16dea0`) et testé.
-**Ne travaille que sur cette branche.** Fais les tâches dans l'ordre : 1 et 2 débloquent la mise en ligne.
+**Ne travaille que sur cette branche.** Fais les tâches dans l'ordre : 1 à 3 débloquent la mise en ligne de la pièce d'identité ; 6 à 10 sont des améliorations indépendantes.
 
 ### Règles de sécurité (en plus des règles communes plus bas)
 
@@ -65,6 +65,40 @@ Chaque bloc n'apparaît que si l'admin a la permission indiquée (la page reçoi
 - **Footer** : slogan « Shop. Sell. Slay. », liens (Comment ça marche, Politique de vente, Notre histoire, Contact), réseaux (Instagram, Snapchat, WhatsApp, déjà dans `SiteFooter`), et une place prévue pour « Mentions légales · CGU · CGV · Confidentialité » (pages pas encore écrites : liens masqués pour l'instant).
 - On dit « seconde vie », jamais « seconde main ».
 - Fais des captures (téléphone et ordinateur) avant/après et note leur chemin ici : la propriétaire valide avant que Claude déploie.
+
+### Tâche 6 — Message clair sur la page de connexion
+
+- Quand `/connexion` est ouverte avec un `next` qui vient du panier, d'une fiche article ou des coups de cœur, affiche au-dessus du formulaire une phrase adaptée :
+  - `next` commence par `/panier` ou `/article/` : « Connecte-toi pour ajouter cet article à ton panier et finaliser ton achat. » ;
+  - `next` commence par `/favoris` : « Connecte-toi pour retrouver tes coups de cœur. » ;
+  - sinon, rien de plus qu'aujourd'hui.
+- Même phrase sur `/inscription` si on y arrive avec ce `next`, avec « Pas encore de compte ? Il ne faut qu'une minute. »
+
+### Tâche 7 — Pages d'erreur à l'image de Footoovine
+
+- `src/app/(frontend)/not-found.tsx` : page 404 douce (« Cet article a peut-être trouvé une seconde vie ailleurs… »), boutons « Voir le catalogue » et « Retour à l'accueil ».
+- `src/app/(frontend)/error.tsx` (composant client, voir le guide Next dans `node_modules/next/dist/docs/`) : « Oups, quelque chose s'est mal passé. » + bouton « Réessayer » (`reset()`) + lien accueil. N'affiche jamais le message technique de l'erreur.
+- Une fiche article introuvable (`/article/[id]`) doit montrer cette 404 (`notFound()`), pas une page vide.
+
+### Tâche 8 — Partage WhatsApp / réseaux et titres des pages
+
+- Chaque page a un `title` et une `description` en français (`metadata` ou `generateMetadata`), au format « Catalogue — Footoovine ».
+- `/article/[id]` : `generateMetadata` avec le titre de l'article, son prix (`formatFcfa`) et **sa première photo en image Open Graph** (`openGraph.images`). Lis l'article avec la même fonction de `@/lib/data/catalog` que la page. Résultat attendu : un lien d'article collé dans WhatsApp affiche la photo, le titre et le prix.
+- Ne mets aucune image Open Graph sur les pages du compte ou de l'admin (privées).
+
+### Tâche 9 — Site installable sur le téléphone (préparation des notifications)
+
+- Exception à tes dossiers : tu peux créer `src/app/manifest.ts` (voir le guide « manifest » de Next) et des icônes dans `public/icons/`.
+- Manifeste : nom « Footoovine », nom court « Footoovine », `start_url: '/'`, `display: 'standalone'`, couleurs de `Design.md` (fond et thème), icônes 192 et 512 px (+ une version `maskable`), et une `apple-touch-icon` (180 px) déclarée dans les `metadata` du layout.
+- Pars du logo existant (`public/brand/`, `src/app/(frontend)/icon.svg`). Si tu dois générer des PNG, demande avant d'installer quoi que ce soit.
+- Ne crée **pas** de service worker : Claude s'en charge avec les notifications push.
+
+### Tâche 10 — Passe téléphone et accessibilité sur toutes les pages
+
+- Sur `pnpm dev`, en 390 px puis en ordinateur, parcours : accueil, catalogue (filtres, tri, recherche), fiche article, panier, connexion, inscription, mot de passe oublié, compte acheteur, compte vendeuse (proposer, articles, ventes), coups de cœur, comment ça marche, politique de vente, contact, notre histoire, admin.
+- Corrige ce qui déborde, ce qui est trop petit à toucher (cibles d'au moins 44 px), les contrastes faibles, les champs sans label, les boutons sans nom accessible, l'ordre de tabulation et le focus invisible.
+- Liste dans « Questions pour Claude » ce que tu n'as pas pu corriger seul.
+- Le dossier vide `src/app/(frontend)/[locale]/` semble inutile : **demande à la propriétaire** avant de le supprimer.
 
 ### Hors de ton périmètre (Claude, à son retour)
 
