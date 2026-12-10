@@ -18,6 +18,8 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
+import { AdminOverview } from '@/components/sections/admin/AdminOverview'
+import type { OwnerTrends } from '@/components/sections/admin/OwnerTrends'
 import { useFootoovine } from '@/context/FootoovineContext'
 import {
   cancelUnavailableOrder,
@@ -28,6 +30,7 @@ import {
   upsertCategory,
 } from '@/lib/actions/admin'
 import type { OrderFilter, PendingSubmission } from '@/lib/data/admin'
+import type { PendingIdentity } from '@/lib/identity'
 import {
   calculateCommissionSplit,
   formatFcfa,
@@ -68,24 +71,28 @@ type AdminFinance = {
 interface AdminSpaceProps {
   permissions: AdminPermission[]
   submissions: PendingSubmission[]
+  identities?: PendingIdentity[]
   orders: (OrderRecord & { number: string })[]
   claims: OpenClaim[]
   reports: SellerReport[]
   finance: AdminFinance | null
+  trends?: OwnerTrends | null
   categories: { id?: string; name: string; hasSize: boolean }[]
   commissionRate: number
   deliveryFeeFcfa: number
 }
 
-type SectionKey = 'articles' | 'commandes' | 'reclamations' | 'reglages'
+type SectionKey = 'overview' | 'articles' | 'commandes' | 'reclamations' | 'reglages'
 
 export function AdminSpace({
   permissions,
   submissions,
+  identities = [],
   orders,
   claims,
   reports,
   finance,
+  trends = null,
   categories,
   commissionRate: initialCommissionRate,
   deliveryFeeFcfa: initialDeliveryFeeFcfa,
@@ -96,6 +103,7 @@ export function AdminSpace({
   const openReportsCount = reports.filter((r) => r.status === 'ouvert').length
 
   const navItems: { key: SectionKey; label: string; count?: number; visible: boolean }[] = [
+    { key: 'overview', label: 'Vue d’ensemble', visible: true },
     { key: 'articles', label: 'Articles à valider', count: submissions.length, visible: has('articles') },
     { key: 'commandes', label: 'Commandes', count: orders.length, visible: has('commandes') },
     {
@@ -111,8 +119,7 @@ export function AdminSpace({
     },
   ]
 
-  const firstVisibleSection = navItems.find((i) => i.visible)?.key ?? 'articles'
-  const [section, setSection] = useState<SectionKey>(firstVisibleSection)
+  const [section, setSection] = useState<SectionKey>('overview')
   const [orderFilter, setOrderFilter] = useState<OrderFilter>('toutes')
   const [confirmingCancelOrderId, setConfirmingCancelOrderId] = useState<string | null>(null)
   const [feedbackById, setFeedbackById] = useState<Record<string, string>>({})
@@ -216,31 +223,21 @@ export function AdminSpace({
             </div>
           )}
 
-          {/* KPIs — première carte en violet-500, les autres blanches (Charte p. 12) */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-[24px] bg-[#4B4163] p-5 text-white shadow-[0_12px_28px_-10px_rgba(75,65,99,0.42)]">
-              <p className="text-xs font-semibold text-[#EEEAF4]">À valider</p>
-              <p className="mt-2 text-3xl font-extrabold tabular-nums">{submissions.length}</p>
-            </div>
-            <div className="rounded-[24px] border border-[#DCD6E3] bg-white p-5">
-              <p className="text-xs font-semibold text-[#6B6573]">Commandes suivies</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#1E1A24] tabular-nums">
-                {orders.length}
-              </p>
-            </div>
-            <div className="rounded-[24px] border border-[#DCD6E3] bg-white p-5">
-              <p className="text-xs font-semibold text-[#6B6573]">Réclamations & alertes</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#1E1A24] tabular-nums">
-                {claims.length + openReportsCount}
-              </p>
-            </div>
-            <div className="rounded-[24px] border border-[#DCD6E3] bg-white p-5">
-              <p className="text-xs font-semibold text-[#6B6573]">Commission actuelle</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#4B4163] tabular-nums">
-                {initialCommissionRate} %
-              </p>
-            </div>
-          </div>
+          {section === 'overview' && (
+            <AdminOverview
+              permissions={permissions}
+              submissions={submissions}
+              identities={identities}
+              orders={orders}
+              claims={claims}
+              reports={reports}
+              finance={finance}
+              trends={trends}
+              busy={busy}
+              onNavigate={setSection}
+              onRunAction={runAction}
+            />
+          )}
 
           {/* Section Articles à valider */}
           {section === 'articles' && has('articles') && (

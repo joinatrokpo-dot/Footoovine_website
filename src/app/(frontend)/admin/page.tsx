@@ -4,6 +4,8 @@ import {
   getAdminFinanceAs,
   getAdminOrdersAs,
   getOpenClaimsAs,
+  getOwnerTrendsAs,
+  getPendingIdentitiesAs,
   getPendingSubmissionsAs,
   getSellerReportsAs,
 } from '@/lib/data/admin'
@@ -17,28 +19,37 @@ export default async function AdminPage() {
   const user = await requireAdmin()
   const payload = await getPayloadClient()
 
-  const [submissions, orders, claims, reports, finance, categories, settings] = await Promise.all([
-    userHasPermission(user, 'articles') ? getPendingSubmissionsAs(payload, user) : Promise.resolve([]),
-    userHasPermission(user, 'commandes')
-      ? getAdminOrdersAs(payload, user, 'toutes')
-      : Promise.resolve([]),
-    userHasPermission(user, 'reclamations') ? getOpenClaimsAs(payload, user) : Promise.resolve([]),
-    userHasPermission(user, 'articles') ? getSellerReportsAs(payload, user) : Promise.resolve([]),
-    userHasPermission(user, 'reversements')
-      ? getAdminFinanceAs(payload, user)
-      : Promise.resolve(null),
-    getCategoriesWith(payload),
-    getSettings(payload),
-  ])
+  const [submissions, identities, orders, claims, reports, finance, trends, categories, settings] =
+    await Promise.all([
+      userHasPermission(user, 'articles')
+        ? getPendingSubmissionsAs(payload, user)
+        : Promise.resolve([]),
+      userHasPermission(user, 'articles')
+        ? getPendingIdentitiesAs(payload, user)
+        : Promise.resolve([]),
+      userHasPermission(user, 'commandes')
+        ? getAdminOrdersAs(payload, user, 'toutes')
+        : Promise.resolve([]),
+      userHasPermission(user, 'reclamations') ? getOpenClaimsAs(payload, user) : Promise.resolve([]),
+      userHasPermission(user, 'articles') ? getSellerReportsAs(payload, user) : Promise.resolve([]),
+      userHasPermission(user, 'reversements')
+        ? getAdminFinanceAs(payload, user)
+        : Promise.resolve(null),
+      userHasPermission(user, 'comptes') ? getOwnerTrendsAs(payload, user) : Promise.resolve(null),
+      getCategoriesWith(payload),
+      getSettings(payload),
+    ])
 
   return (
     <AdminSpace
       permissions={(user.adminPermissions ?? []) as AdminPermission[]}
       submissions={submissions}
+      identities={identities}
       orders={orders}
       claims={claims}
       reports={reports}
       finance={finance}
+      trends={trends}
       categories={categories}
       commissionRate={settings.commissionRate}
       deliveryFeeFcfa={settings.deliveryFeeFcfa}
