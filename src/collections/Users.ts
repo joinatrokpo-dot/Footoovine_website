@@ -6,6 +6,7 @@ import {
   userHasPermission,
   userIsAdmin,
 } from '@/access/isAdmin'
+import { notifyAdminGranted } from '@/hooks/notifyAdminGranted'
 import { notifyLogin } from '@/hooks/notifyLogin'
 import { resetEmailHTML, resetSubject } from '@/lib/email/resetPassword'
 
@@ -37,6 +38,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     afterLogin: [notifyLogin],
+    afterChange: [notifyAdminGranted],
     beforeChange: [
       // The first account ever created (via /cms) becomes a full admin, otherwise nobody could manage the site.
       async ({ data, operation, req }) => {
@@ -49,6 +51,7 @@ export const Users: CollectionConfig = {
         if (totalDocs === 0) {
           data.roles = ['membre', 'admin']
           data.adminPermissions = ADMIN_PERMISSIONS.map((p) => p.value)
+          req.context.firstAccount = true
         }
         return data
       },

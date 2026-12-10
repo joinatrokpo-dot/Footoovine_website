@@ -45,7 +45,6 @@ export function WelcomeView({
     <div className="px-5 pt-14">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[13px] text-[#6B6573]">Bonjour</p>
           <p className="font-[family-name:var(--font-logo)] text-[30px] leading-9">Footoovine</p>
         </div>
         <div className="flex gap-2.5">

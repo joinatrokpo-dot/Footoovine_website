@@ -11,6 +11,7 @@ import {
   TikTokLogo,
   WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
+import { useFootoovine } from '@/context/FootoovineContext'
 import { SOCIAL_URLS } from '@/lib/socials'
 
 const SOCIALS = [
@@ -73,6 +74,7 @@ function dripPath(progress: number, viscosity: number, offset = 0) {
 
 // "Navigation" pours a plum liquid down the phone column, then the links cascade in (Gemini "dégouline" prototype).
 export function SiteFooter() {
+  const { user } = useFootoovine()
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const main = useRef<SVGPathElement>(null)
@@ -219,9 +221,11 @@ export function SiteFooter() {
 
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#DCD6E3] pt-4 text-xs text-[#6B6573]">
           <p>© {new Date().getFullYear()} Footoovine</p>
-          <Link href="/admin" className="font-semibold text-[#4B4163] hover:underline">
-            Espace équipe
-          </Link>
+          {user?.isAdmin && (
+            <Link href="/admin" className="font-semibold text-[#4B4163] hover:underline">
+              Espace équipe
+            </Link>
+          )}
         </div>
       </div>
       <button

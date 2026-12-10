@@ -1,6 +1,6 @@
 import { siteUrl } from '@/lib/site'
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 export const RESET_PATH = '/mot-de-passe/nouveau'

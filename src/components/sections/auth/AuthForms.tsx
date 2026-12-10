@@ -93,6 +93,10 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               </div>
             </div>
 
+            <Link href="/mot-de-passe/oublie" className="-mt-1 inline-block py-1.5 text-xs font-semibold text-[#4B4163] hover:underline">
+              Mot de passe oublié ?
+            </Link>
+
             {error && (
               <div
                 role="alert"

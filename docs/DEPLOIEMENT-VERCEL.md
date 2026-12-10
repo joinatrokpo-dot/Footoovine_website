@@ -46,7 +46,7 @@ pnpm seed                # catégories, articles de démo, compte admin ; photos
 | `SITE_URL` | `https://<projet>.vercel.app` (puis le vrai domaine) |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | voir §1 |
 | `CRON_SECRET` | `openssl rand -hex 32` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS` | ex. Brevo (offre gratuite) ; vide = pas d'e-mails envoyés |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS` | Gmail : `smtp.gmail.com`, port `465`, `footoovine@gmail.com` et un mot de passe d'application (compte Google › Sécurité › Validation en deux étapes › Mots de passe des applications) ; vide = pas d'e-mails envoyés |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile (gratuit) ; vide = anti-spam coupé |
 | `ROBOTS_ALLOW_INDEXING` | `false` pendant les tests, `true` au lancement |
 
@@ -74,3 +74,10 @@ Le site n'a pas de processus permanent sur Vercel : un appel planifié lance les
 
 Supabase gratuit ne garde pas de sauvegardes téléchargeables. Depuis ton PC :
 `pg_dump "$DATABASE_URL" -Fc -f backups/footoovine-$(date +%F).dump` (URL « Session pooler », port 5432).
+
+## Nommer des admins
+
+`ADMINS="a@exemple.com|Prénom|Nom,b@exemple.com" pnpm grant-admins` (`NO_MAIL=1` : sans e-mail) (avec les variables de production chargées).
+Chaque adresse devient admin avec tous les droits sauf « Comptes », réservé à l'administratrice principale.
+Un compte manquant est créé. La personne reçoit l'e-mail « Bienvenue dans l'équipe Footoovine » avec le lien
+pour choisir son mot de passe. Nommer un admin depuis `/cms` envoie le même e-mail.
