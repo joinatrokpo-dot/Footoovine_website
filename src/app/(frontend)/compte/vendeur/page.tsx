@@ -28,6 +28,7 @@ export default async function SellerAccountPage() {
       categories={categories}
       commissionRate={commissionRate}
       initialMobileMoney={user.payoutMobileMoney ?? undefined}
+      identityStatus={user.identityStatus}
     />
   )
 }

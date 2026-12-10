@@ -33,6 +33,7 @@ export default async function SellerOrderDetailPage({
       categories={categories}
       commissionRate={commissionRate}
       initialMobileMoney={user.payoutMobileMoney ?? undefined}
+      identityStatus={user.identityStatus}
       highlightedOrderId={id}
     />
   )

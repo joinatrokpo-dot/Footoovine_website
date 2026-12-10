@@ -33,6 +33,7 @@ export default async function SellerArticleDetailPage({
       categories={categories}
       commissionRate={commissionRate}
       initialMobileMoney={user.payoutMobileMoney ?? undefined}
+      identityStatus={user.identityStatus}
       highlightedArticleId={id}
     />
   )

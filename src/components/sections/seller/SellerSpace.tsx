@@ -7,6 +7,10 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import {
+  IdentityVerificationBanner,
+  type IdentityStatus,
+} from '@/components/sections/seller/IdentityVerificationBanner'
+import {
   MAX_ARTICLE_PHOTOS,
   shrinkPhoto,
   validateArticlePhotos,
@@ -33,6 +37,7 @@ interface SellerSpaceProps {
   categories: { name: string; hasSize: boolean }[]
   commissionRate: number
   initialMobileMoney?: string
+  identityStatus?: IdentityStatus | null
   highlightedArticleId?: string
   highlightedOrderId?: string
 }
@@ -43,6 +48,7 @@ export function SellerSpace({
   earnings,
   commissionRate,
   initialMobileMoney,
+  identityStatus,
   highlightedArticleId,
   highlightedOrderId,
 }: SellerSpaceProps) {
@@ -205,6 +211,8 @@ export function SellerSpace({
           Tu proposes, l’équipe valide, l’acheteuse paie, tu remets au livreur.
         </p>
       </header>
+
+      <IdentityVerificationBanner status={identityStatus} />
 
       <Link
         href="/compte/vendeur/proposer"

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { IdentityVerificationBanner } from '@/components/sections/seller/IdentityVerificationBanner'
 import { SellerSubmissionForm } from '@/components/sections/seller/SellerSubmissionForm'
 import { getCategoriesWith } from '@/lib/data/catalog'
 import { getSession } from '@/lib/payload'
@@ -36,7 +37,8 @@ export default async function ProposerArticlePage() {
       </div>
       <h1 className="mt-4 text-[28px] leading-[34px]">Vends ta pièce</h1>
       <p className="mt-1.5 text-sm leading-5 text-[#6B6573]">Lavée, repassée, pliée. Photos face, dos et côtés.</p>
-      <div className="mt-5">
+      <div className="mt-5 space-y-5">
+        <IdentityVerificationBanner status={user.identityStatus} />
         <SellerSubmissionForm categories={categories} commissionRate={commissionRate} redirectToOnSuccess="/compte/vendeur" />
       </div>
     </div>
