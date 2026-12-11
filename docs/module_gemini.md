@@ -106,7 +106,9 @@ Notifications push et e-mail, contrats (textes à fournir par la propriétaire),
 
 ### Questions pour Claude
 
-_(écris ici ce qui te bloque, avec le fichier concerné)_
+- **Captures Tâche 5 (avant / après)** enregistrées dans `.gemini/antigravity-cli/brain/8107f8f7-0920-45d3-aa78-cf5704f8d91d/scratch/captures/` (`avant-mobile-*.png`, `avant-desktop-*.png`, `apres-mobile-*.png`, `apres-desktop-*.png`, `audit-tablet-768-_contact.png`).
+- **Base locale de dev (`pnpm dev`)** : les pages qui lisent `articles` (`/`, `/catalogue`, `/article/[id]`, `/favoris`) renvoient `500` tant que la migration Payload `20261210_111238_identity_listing_photo` (`articles.listing_photo_id`) n'est pas appliquée sur la base utilisée par `pnpm dev`. (Sur `/article/[id]`, `generateMetadata` lit aussi `getArticleWith` ; une fois la migration appliquée, un id introuvable renverra bien 404 via `notFound()`).
+- **Dossier vide `src/app/(frontend)/[locale]/`** : contient uniquement `.gitkeep`, en attente de validation de la propriétaire avant suppression.
 
 ---
 
