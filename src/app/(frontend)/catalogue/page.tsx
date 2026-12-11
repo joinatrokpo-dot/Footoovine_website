@@ -1,9 +1,17 @@
+import type { Metadata } from 'next'
+
 import { CatalogSection, type CatalogFilterState, type SortOption } from '@/components/sections/home/CatalogSection'
 import { getCatalogArticlesWith, getCategoriesWith } from '@/lib/data/catalog'
 import { getPayloadClient } from '@/lib/payload'
 import { ARTICLE_AUDIENCES, type ArticleAudience, type ArticleCondition } from '@/lib/prototype-data'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Catalogue — Footoovine',
+  description:
+    'Parcours les articles neufs et de seconde vie vérifiés par l’équipe Footoovine : vêtements, chaussures et accessoires.',
+}
 
 const str = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '')
 const validSort = (v: string): SortOption =>

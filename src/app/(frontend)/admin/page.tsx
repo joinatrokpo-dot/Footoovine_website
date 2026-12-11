@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 import { userHasPermission, type AdminPermission } from '@/access/isAdmin'
 import { AdminSpace } from '@/components/sections/admin/AdminSpace'
 import {
@@ -14,6 +16,11 @@ import { getPayloadClient, requireAdmin } from '@/lib/payload'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Administration — Footoovine',
+  description: 'Espace d’administration et de modération Footoovine.',
+}
 
 export default async function AdminPage() {
   const user = await requireAdmin()

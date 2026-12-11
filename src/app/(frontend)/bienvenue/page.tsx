@@ -3,7 +3,10 @@ import Image from 'next/image'
 
 import { IntroLink } from '@/components/sections/intro/IntroLinks'
 
-export const metadata: Metadata = { title: 'Bienvenue — Footoovine' }
+export const metadata: Metadata = {
+  title: 'Bienvenue — Footoovine',
+  description: 'Shop. Sell. Slay. Donne une seconde vie à tes vêtements sur Footoovine.',
+}
 
 // Intro of the lavender prototype (design/lavande/Main.dc.html).
 export default function BienvenuePage() {

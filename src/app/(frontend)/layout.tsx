@@ -8,6 +8,7 @@ import type { SessionUserSummary } from '@/context/FootoovineContext'
 import { getNotifications } from '@/lib/data/notifications'
 import { getSession } from '@/lib/payload'
 import { getSettings } from '@/lib/settings'
+import { siteUrl } from '@/lib/site'
 
 import './globals.css'
 
@@ -15,9 +16,13 @@ export const dynamic = 'force-dynamic'
 
 // Root layout of the site: Payload's (payload) group renders its own <html> for /cms, so there is no src/app/layout.tsx.
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: 'Footoovine — Un vide-grenier virtuel, local et convivial',
   description:
-    'Donnez une seconde vie aux articles que vous n’utilisez plus. Achetez et vendez vêtements, chaussures et accessoires validés par Footoovine.',
+    'Donne une seconde vie aux articles que tu n’utilises plus. Achète et vends vêtements, chaussures et accessoires vérifiés par Footoovine.',
+  icons: {
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 }
 
 export const viewport: Viewport = {

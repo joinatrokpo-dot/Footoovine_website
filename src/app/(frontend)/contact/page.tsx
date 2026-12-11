@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { MapPin, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 
@@ -9,6 +10,11 @@ import {
   WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
 import { SOCIAL_URLS } from '@/lib/socials'
+
+export const metadata: Metadata = {
+  title: 'Contact — Footoovine',
+  description: 'Une question sur une commande ou une vente ? Contacte l’équipe Footoovine sur WhatsApp et nos réseaux.',
+}
 
 const CHANNELS = [
   {
