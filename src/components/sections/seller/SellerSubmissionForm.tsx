@@ -137,7 +137,7 @@ export function SellerSubmissionForm({
                 type="button"
                 onClick={() => removePhotoAt(idx)}
                 aria-label={`Retirer la photo ${idx + 1}`}
-                className="press absolute top-1 right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/92"
+                className="press absolute top-0.5 right-0.5 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/92"
               >
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6 6 18" />

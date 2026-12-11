@@ -10,6 +10,17 @@ import { useFootoovine } from '@/context/FootoovineContext'
 import { login, register } from '@/lib/actions/auth'
 import { safeNext } from '@/lib/safeNext'
 
+function getAuthContextMessage(nextPath?: string): string | null {
+  const safe = safeNext(nextPath, '')
+  if (safe.startsWith('/panier') || safe.startsWith('/article/')) {
+    return 'Connecte-toi pour ajouter cet article à ton panier et finaliser ton achat.'
+  }
+  if (safe.startsWith('/favoris')) {
+    return 'Connecte-toi pour retrouver tes coups de cœur.'
+  }
+  return null
+}
+
 export function LoginForm({ nextPath }: { nextPath?: string }) {
   const router = useRouter()
   const { showToast } = useFootoovine()
@@ -19,6 +30,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   const [submitting, setSubmitting] = useState(false)
 
   const target = safeNext(nextPath)
+  const contextMessage = getAuthContextMessage(nextPath)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,6 +66,12 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           <p className="mt-1.5 text-sm text-[#6B6573]">
             Un seul compte pour acheter et vendre sur Footoovine.
           </p>
+
+          {contextMessage && (
+            <div className="mt-4 rounded-2xl bg-[#EEEAF4] px-4 py-3 text-xs leading-relaxed font-semibold text-[#4B4163]">
+              {contextMessage}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
@@ -94,7 +112,10 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               </div>
             </div>
 
-            <Link href="/mot-de-passe/oublie" className="-mt-1 inline-block py-1.5 text-xs font-semibold text-[#4B4163] hover:underline">
+            <Link
+              href="/mot-de-passe/oublie"
+              className="-mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-[#4B4163] hover:underline"
+            >
               Mot de passe oublié ?
             </Link>
 
@@ -116,11 +137,11 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#6B6573]">
+          <p className="mt-4 text-center text-sm text-[#6B6573]">
             Pas encore de compte ?{' '}
             <Link
               href={nextPath ? `/inscription?next=${encodeURIComponent(target)}` : '/inscription'}
-              className="font-bold text-[#4B4163] hover:underline"
+              className="inline-flex min-h-11 items-center font-bold text-[#4B4163] hover:underline"
             >
               Créer un compte
             </Link>
@@ -149,6 +170,7 @@ export function RegisterForm({
   const [submitting, setSubmitting] = useState(false)
 
   const target = safeNext(nextPath)
+  const contextMessage = getAuthContextMessage(nextPath)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -194,6 +216,13 @@ export function RegisterForm({
           <p className="mt-1.5 text-sm text-[#6B6573]">
             Rejoins Footoovine pour chiner et vider ton dressing en toute confiance.
           </p>
+
+          {contextMessage && (
+            <div className="mt-4 rounded-2xl bg-[#EEEAF4] px-4 py-3 text-xs leading-relaxed text-[#4B4163]">
+              <p className="font-semibold">{contextMessage}</p>
+              <p className="mt-0.5 text-[#1E1A24]">Pas encore de compte ? Il ne faut qu’une minute.</p>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -307,11 +336,11 @@ export function RegisterForm({
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#6B6573]">
+          <p className="mt-4 text-center text-sm text-[#6B6573]">
             Déjà inscrite ?{' '}
             <Link
               href={nextPath ? `/connexion?next=${encodeURIComponent(target)}` : '/connexion'}
-              className="font-bold text-[#4B4163] hover:underline"
+              className="inline-flex min-h-11 items-center font-bold text-[#4B4163] hover:underline"
             >
               Se connecter
             </Link>

@@ -106,12 +106,12 @@ export function SiteFooter() {
                 <p className="text-xs font-bold tracking-wider text-[#F2C4D2] uppercase">
                   Découvrir
                 </p>
-                <ul className="mt-3 space-y-2.5 text-sm">
+                <ul className="mt-3 space-y-1 text-sm">
                   {DISCOVER_LINKS.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="text-[#EEEAF4] transition hover:text-[#F2C4D2]"
+                        className="inline-flex min-h-11 items-center text-[#EEEAF4] transition hover:text-[#F2C4D2]"
                       >
                         {item.label}
                       </Link>
@@ -124,12 +124,12 @@ export function SiteFooter() {
                 <p className="text-xs font-bold tracking-wider text-[#F2C4D2] uppercase">
                   Vendre & aide
                 </p>
-                <ul className="mt-3 space-y-2.5 text-sm">
+                <ul className="mt-3 space-y-1 text-sm">
                   {HELP_LINKS.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="text-[#EEEAF4] transition hover:text-[#F2C4D2]"
+                        className="inline-flex min-h-11 items-center text-[#EEEAF4] transition hover:text-[#F2C4D2]"
                       >
                         {item.label}
                       </Link>
@@ -146,7 +146,7 @@ export function SiteFooter() {
               <ul className="mt-3 flex flex-wrap items-center gap-2.5">
                 {SOCIALS.map(({ name, href, external, Logo }) => {
                   const cls =
-                    'press flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1E1A24] ring-1 ring-white/15 transition hover:-translate-y-0.5'
+                    'press flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1E1A24] ring-1 ring-white/15 transition hover:-translate-y-0.5'
                   return (
                     <li key={name}>
                       {external ? (

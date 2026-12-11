@@ -315,7 +315,7 @@ export function OrderTrackingPanel({
                       </div>
 
                       <div>
-                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#DCD6E3] bg-white px-4 py-2 text-xs font-bold text-[#4B4163] hover:border-[#4B4163]">
+                        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#DCD6E3] bg-white px-4 py-2 text-xs font-bold text-[#4B4163] hover:border-[#4B4163]">
                           <Upload className="h-3.5 w-3.5" />
                           <span>
                             {claimFiles.length > 0
@@ -364,14 +364,14 @@ export function OrderTrackingPanel({
                         <button
                           type="submit"
                           disabled={busyId === order.id}
-                          className="h-10 rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
+                          className="h-11 rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                         >
                           {busyId === order.id ? 'Envoi…' : 'Envoyer la réclamation'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setClaimOrderId(null)}
-                          className="h-10 rounded-full px-4 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24] cursor-pointer"
+                          className="h-11 rounded-full px-4 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24] cursor-pointer"
                         >
                           Annuler
                         </button>

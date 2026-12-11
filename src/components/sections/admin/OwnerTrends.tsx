@@ -299,7 +299,7 @@ function SeriesChartCard({ config, points }: { config: SeriesConfig; points: Mon
                   onFocus={() => setSelectedIndex(idx)}
                   onClick={() => setSelectedIndex(idx)}
                   aria-label={`${formatShortMonth(p.month)} : ${formatMetricValue(p.value, config.isMoney)}`}
-                  className="group flex h-full flex-1 cursor-pointer flex-col items-center justify-end focus:outline-none"
+                  className="group flex h-full flex-1 cursor-pointer flex-col items-center justify-end rounded-lg"
                 >
                   <span
                     className={`w-full rounded-full transition-all ${

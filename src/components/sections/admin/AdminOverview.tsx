@@ -293,7 +293,7 @@ export function AdminOverview({
                           )
                           setConfirmRefuseId(null)
                         }}
-                        className="h-9 cursor-pointer rounded-full bg-[#9A4864] px-3.5 text-xs font-bold text-white disabled:opacity-60"
+                        className="h-11 cursor-pointer rounded-full bg-[#9A4864] px-4 text-xs font-bold text-white disabled:opacity-60"
                       >
                         Confirmer
                       </button>
@@ -301,7 +301,7 @@ export function AdminOverview({
                         type="button"
                         disabled={busy}
                         onClick={() => setConfirmRefuseId(null)}
-                        className="h-9 cursor-pointer rounded-full border border-[#DCD6E3] bg-white px-3 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24]"
+                        className="h-11 cursor-pointer rounded-full border border-[#DCD6E3] bg-white px-4 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24]"
                       >
                         Annuler
                       </button>
@@ -317,7 +317,7 @@ export function AdminOverview({
                             'Pièce d’identité validée.',
                           )
                         }
-                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white disabled:opacity-60"
+                        className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white disabled:opacity-60"
                       >
                         <Check aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>Valider</span>
@@ -326,7 +326,7 @@ export function AdminOverview({
                         type="button"
                         disabled={busy}
                         onClick={() => setConfirmRefuseId(item.userId)}
-                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#F2C4D2] bg-[#F7E6EC] px-4 text-xs font-bold text-[#9A4864] hover:border-[#9A4864] disabled:opacity-60"
+                        className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[#F2C4D2] bg-[#F7E6EC] px-4 text-xs font-bold text-[#9A4864] hover:border-[#9A4864] disabled:opacity-60"
                       >
                         <X aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>Refuser</span>
@@ -356,7 +356,7 @@ export function AdminOverview({
             <button
               type="button"
               onClick={() => onNavigate('commandes')}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#4B4163] px-3.5 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4]"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[#4B4163] px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4]"
             >
               <span>Voir toutes les commandes</span>
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -402,7 +402,7 @@ export function AdminOverview({
             <button
               type="button"
               onClick={() => onNavigate('reclamations')}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#4B4163] px-3.5 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4]"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[#4B4163] px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4]"
             >
               <span>Traiter</span>
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -511,7 +511,7 @@ export function AdminOverview({
                 type="button"
                 onClick={() => setEnlargedIdentity(null)}
                 aria-label="Fermer l’aperçu"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163]"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163]"
               >
                 <X aria-hidden="true" className="h-5 w-5" />
               </button>

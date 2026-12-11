@@ -291,7 +291,7 @@ export function CatalogSection({
                     type="button"
                     aria-pressed={draft.audience === who}
                     onClick={() => setDraft((prev) => ({ ...prev, audience: who }))}
-                    className={`flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-11 flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
                       draft.audience === who
                         ? 'bg-[#1E1A24] text-white'
                         : 'bg-white text-[#1E1A24]'
@@ -310,8 +310,9 @@ export function CatalogSection({
                   <button
                     key={cond}
                     type="button"
+                    aria-pressed={draft.condition === cond}
                     onClick={() => setDraft((prev) => ({ ...prev, condition: cond }))}
-                    className={`flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-11 flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
                       draft.condition === cond
                         ? 'bg-[#1E1A24] text-white'
                         : 'bg-white text-[#1E1A24]'

@@ -56,7 +56,7 @@ export function NotificationBell({ knob = false }: { knob?: boolean }) {
         className={
           knob
             ? 'press relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1E1A24] cursor-pointer'
-            : 'relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24] transition hover:border-[#4B4163] hover:text-[#4B4163] cursor-pointer'
+            : 'relative inline-flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24] transition hover:border-[#4B4163] hover:text-[#4B4163] cursor-pointer'
         }
       >
         <Bell className={knob ? 'h-5 w-5' : 'h-4 w-4'} strokeWidth={knob ? 1.8 : 2} />

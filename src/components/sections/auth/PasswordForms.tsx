@@ -15,7 +15,7 @@ const submit =
 
 function Card({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
-    <section className="px-4 py-10">
+    <section className="mx-auto max-w-md px-4 py-10">
       <div className="rounded-[32px] border border-[#DCD6E3] bg-white p-7">
         <p className="ftv-legende text-[#4B4163]">Mot de passe</p>
         <h1 className="mt-2 ftv-titre-1 text-[#1E1A24]">{title}</h1>
@@ -88,8 +88,11 @@ export function ForgotPasswordForm({ initialEmail = '' }: { initialEmail?: strin
           </button>
         </form>
       )}
-      <p className="mt-6 text-center text-sm">
-        <Link href="/connexion" className="font-bold text-[#4B4163] hover:underline">
+      <p className="mt-4 text-center text-sm">
+        <Link
+          href="/connexion"
+          className="inline-flex min-h-11 items-center font-bold text-[#4B4163] hover:underline"
+        >
           Retour à la connexion
         </Link>
       </p>

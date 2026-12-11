@@ -56,7 +56,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-3 lg:gap-6">
           <Link
             href="/"
-            className="shrink-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163] focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163] focus-visible:ring-offset-2"
           >
             <BrandLogo />
           </Link>
@@ -67,7 +67,7 @@ export function SiteHeader() {
           >
             <Link
               href="/catalogue"
-              className={`whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition lg:px-4 ${
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition md:min-h-10 lg:px-4 ${
                 isCatalogue
                   ? 'bg-[#4B4163] text-white'
                   : 'text-[#6B6573] hover:text-[#1E1A24]'
@@ -77,7 +77,7 @@ export function SiteHeader() {
             </Link>
             <Link
               href="/compte/vendeur"
-              className={`whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition lg:px-4 ${
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition md:min-h-10 lg:px-4 ${
                 isVendeur ? 'bg-[#4B4163] text-white' : 'text-[#6B6573] hover:text-[#1E1A24]'
               }`}
             >
@@ -85,7 +85,7 @@ export function SiteHeader() {
             </Link>
             <Link
               href="/comment-ca-marche"
-              className={`hidden whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition lg:inline-flex ${
+              className={`hidden min-h-10 items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition lg:inline-flex ${
                 isHowItWorks
                   ? 'bg-[#4B4163] text-white'
                   : 'text-[#6B6573] hover:text-[#1E1A24]'
@@ -96,7 +96,7 @@ export function SiteHeader() {
             {user?.isAdmin && (
               <Link
                 href="/admin"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition lg:px-4 ${
+                className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition lg:px-4 ${
                   isAdmin ? 'bg-[#1E1A24] text-white' : 'text-[#4B4163] hover:bg-white'
                 }`}
               >
@@ -151,7 +151,7 @@ export function SiteHeader() {
             type="button"
             onClick={handleDesktopCartClick}
             aria-label={`Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`}
-            className="press inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#4B4163] px-3 text-xs font-bold text-white shadow-sm shadow-[#4B4163]/20 lg:px-3.5"
+            className="press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#4B4163] px-3 text-xs font-bold text-white shadow-sm shadow-[#4B4163]/20 md:h-10 lg:px-3.5"
           >
             <ShoppingBag aria-hidden="true" className="h-4 w-4" />
             <span className="hidden lg:inline">Panier</span>
@@ -195,18 +195,18 @@ export function SiteHeader() {
         <div className="flex h-16 items-center justify-between gap-2">
           <Link
             href="/"
-            className="shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
           >
             <BrandLogo />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setMobileSearchOpen((v) => !v)}
               aria-expanded={mobileSearchOpen}
               aria-label={mobileSearchOpen ? 'Fermer la recherche' : 'Rechercher'}
-              className="press inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24]"
+              className="press inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24]"
             >
               {mobileSearchOpen ? (
                 <X aria-hidden="true" className="h-4 w-4" />
@@ -224,7 +224,7 @@ export function SiteHeader() {
                   ? `Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`
                   : 'Panier'
               }
-              className="press relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24]"
+              className="press relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24]"
             >
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />
               {cartItems.length > 0 && (
@@ -237,7 +237,7 @@ export function SiteHeader() {
             <Link
               href={user ? '/compte/acheteur' : '/connexion'}
               aria-label={user ? 'Mon compte' : 'Connexion'}
-              className={`press inline-flex h-10 w-10 items-center justify-center rounded-full border ${
+              className={`press inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                 user
                   ? 'border-[#4B4163] bg-[#EEEAF4] text-[#4B4163]'
                   : 'border-[#DCD6E3] bg-white text-[#1E1A24]'

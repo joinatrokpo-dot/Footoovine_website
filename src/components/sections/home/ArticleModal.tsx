@@ -132,7 +132,8 @@ export function ArticleModal({
                 <button
                   type="button"
                   onClick={() => onToggleFavorite(article.id)}
-                  aria-label="Ajouter aux favoris"
+                  aria-label={isFavorite ? 'Retirer des coups de cœur' : 'Ajouter aux coups de cœur'}
+                  aria-pressed={isFavorite}
                   className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#DCD6E3] bg-white hover:border-[#4B4163] cursor-pointer"
                 >
                   <Heart
@@ -176,10 +177,11 @@ export function ArticleModal({
                     <p className="text-xs font-semibold text-[#4B4163]">{reportFeedback}</p>
                   ) : (
                     <>
-                      <label className="block text-xs font-bold text-[#1E1A24]">
+                      <label htmlFor="modal-report-reason" className="block text-xs font-bold text-[#1E1A24]">
                         Motif du signalement
                       </label>
                       <textarea
+                        id="modal-report-reason"
                         rows={2}
                         required
                         value={reportReason}
@@ -190,7 +192,7 @@ export function ArticleModal({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="mt-2 h-9 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer disabled:opacity-50"
+                        className="mt-2 h-11 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer disabled:opacity-50"
                       >
                         {submitting ? 'Envoi…' : 'Envoyer le signalement'}
                       </button>
