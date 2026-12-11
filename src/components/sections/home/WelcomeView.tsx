@@ -66,7 +66,7 @@ export function WelcomeView({
           <Link
             href="/bienvenue"
             aria-label="Revoir les pépites du mois"
-            className="press absolute top-2.5 right-2.5 flex h-8 items-center gap-1 rounded-full border border-white/30 bg-[#1E1A24]/40 pr-2.5 pl-2 text-[11px] font-semibold text-white backdrop-blur-md"
+            className="press absolute top-2.5 right-2.5 flex min-h-11 items-center gap-1 rounded-full border border-white/30 bg-[#1E1A24]/40 pr-3 pl-2.5 text-[11px] font-semibold text-white backdrop-blur-md"
           >
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" />
@@ -77,7 +77,7 @@ export function WelcomeView({
       )}
 
       {cats.length > 0 && (
-        <div className="-mx-5 mt-[18px] overflow-hidden px-5">
+        <div className="-mx-4 mt-[18px] overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="fv-marquee flex w-max gap-2">
             {[...cats, ...cats].map((c, i) => (
               <Link

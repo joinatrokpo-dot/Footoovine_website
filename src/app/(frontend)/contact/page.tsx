@@ -113,7 +113,7 @@ export default function ContactPage() {
             </div>
             <Link
               href="/compte/acheteur"
-              className="inline-flex h-10 items-center rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163]"
+              className="inline-flex h-11 items-center rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163]"
             >
               Mes commandes
             </Link>

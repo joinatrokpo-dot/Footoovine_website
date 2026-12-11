@@ -182,7 +182,7 @@ export function AdminSpace({
                       key={item.key}
                       type="button"
                       onClick={() => setSection(item.key)}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
+                      className={`flex min-h-11 items-center justify-between rounded-2xl px-4 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
                         active
                           ? 'bg-[#4B4163] text-white'
                           : 'text-[#EEEAF4] hover:bg-[#3A3150]'
@@ -203,7 +203,7 @@ export function AdminSpace({
           <div className="mt-6 border-t border-white/15 pt-4">
             <Link
               href="/cms"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DCD6E3] hover:text-white"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#DCD6E3] hover:text-white"
             >
               <span>Secours technique (/cms)</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -298,7 +298,7 @@ export function AdminSpace({
                             setFeedbackById((prev) => ({ ...prev, [sub.id]: e.target.value }))
                           }
                           placeholder="Précision / motif…"
-                          className="h-10 w-52 rounded-2xl border border-[#DCD6E3] px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
+                          className="h-11 min-w-44 flex-1 rounded-2xl border border-[#DCD6E3] px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40 sm:w-52 sm:flex-none"
                         />
                         <button
                           type="button"
@@ -315,7 +315,7 @@ export function AdminSpace({
                               'Demande de complément envoyée au vendeur.',
                             )
                           }
-                          className="inline-flex h-10 items-center gap-1 rounded-full border border-[#DCD6E3] bg-white px-3.5 text-xs font-bold text-[#4B4163] hover:border-[#4B4163] cursor-pointer disabled:opacity-60"
+                          className="inline-flex h-11 items-center gap-1 rounded-full border border-[#DCD6E3] bg-white px-3.5 text-xs font-bold text-[#4B4163] hover:border-[#4B4163] cursor-pointer disabled:opacity-60"
                         >
                           <MessageSquarePlus className="h-3.5 w-3.5" />
                           <span>Complément</span>
@@ -337,7 +337,7 @@ export function AdminSpace({
                                 : 'Article accepté (1re validation).',
                             )
                           }
-                          className="inline-flex h-10 items-center gap-1 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
+                          className="inline-flex h-11 items-center gap-1 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                         >
                           <Check className="h-3.5 w-3.5" />
                           <span>
@@ -360,7 +360,7 @@ export function AdminSpace({
                               'Article refusé.',
                             )
                           }
-                          className="inline-flex h-10 items-center gap-1 rounded-full border border-[#F2C4D2] bg-[#F7E6EC] px-3.5 text-xs font-bold text-[#9A4864] hover:border-[#9A4864] cursor-pointer disabled:opacity-60"
+                          className="inline-flex h-11 items-center gap-1 rounded-full border border-[#F2C4D2] bg-[#F7E6EC] px-3.5 text-xs font-bold text-[#9A4864] hover:border-[#9A4864] cursor-pointer disabled:opacity-60"
                         >
                           <X className="h-3.5 w-3.5" />
                           <span>Refuser</span>
@@ -395,7 +395,7 @@ export function AdminSpace({
                       key={key}
                       type="button"
                       onClick={() => setOrderFilter(key)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
+                      className={`min-h-11 rounded-full px-3.5 py-2 text-xs font-bold cursor-pointer ${
                         orderFilter === key
                           ? 'bg-[#1E1A24] text-white'
                           : 'bg-[#EEEAF4] text-[#4B4163]'
@@ -455,7 +455,7 @@ export function AdminSpace({
                                 )
                                 setConfirmingCancelOrderId(null)
                               }}
-                              className="h-8 rounded-full bg-[#4B4163] px-3.5 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
+                              className="h-11 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                             >
                               Confirmer
                             </button>
@@ -463,7 +463,7 @@ export function AdminSpace({
                               type="button"
                               disabled={busy}
                               onClick={() => setConfirmingCancelOrderId(null)}
-                              className="h-8 rounded-full border border-[#DCD6E3] bg-white px-3 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24] cursor-pointer"
+                              className="h-11 rounded-full border border-[#DCD6E3] bg-white px-4 text-xs font-semibold text-[#6B6573] hover:text-[#1E1A24] cursor-pointer"
                             >
                               Annuler
                             </button>
@@ -473,7 +473,7 @@ export function AdminSpace({
                             type="button"
                             disabled={busy}
                             onClick={() => setConfirmingCancelOrderId(order.id)}
-                            className="h-10 shrink-0 rounded-full border border-[#F2C4D2] bg-[#F7E6EC] px-4 text-xs font-bold text-[#9A4864] hover:border-[#9A4864] cursor-pointer disabled:opacity-60"
+                            className="min-h-11 shrink-0 rounded-full border border-[#F2C4D2] bg-[#F7E6EC] px-4 py-2 text-xs font-bold text-[#9A4864] hover:border-[#9A4864] cursor-pointer disabled:opacity-60"
                           >
                             Article indisponible : annuler et rembourser
                           </button>
@@ -535,7 +535,7 @@ export function AdminSpace({
                                 setClaimNoteById((prev) => ({ ...prev, [c.id]: e.target.value }))
                               }
                               placeholder="Note de résolution (optionnel)…"
-                              className="h-10 min-w-52 flex-1 rounded-2xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24]"
+                              className="h-11 w-full min-w-0 rounded-2xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] sm:min-w-52 sm:flex-1"
                             />
                             <button
                               type="button"
@@ -546,7 +546,7 @@ export function AdminSpace({
                                   'Réclamation clôturée : reversement déclenché.',
                                 )
                               }
-                              className="h-10 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
+                              className="h-11 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                             >
                               Reverser au vendeur
                             </button>
@@ -559,7 +559,7 @@ export function AdminSpace({
                                   'Réclamation clôturée : acheteur remboursé.',
                                 )
                               }
-                              className="h-10 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer disabled:opacity-60"
+                              className="h-11 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer disabled:opacity-60"
                             >
                               Rembourser l’acheteur
                             </button>
@@ -605,7 +605,7 @@ export function AdminSpace({
                                   'Signalement marqué comme traité.',
                                 )
                               }
-                              className="h-9 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
+                              className="h-11 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
                             >
                               Marquer comme traité
                             </button>
@@ -701,7 +701,7 @@ export function AdminSpace({
                           max={100}
                           value={commissionRate}
                           onChange={(e) => setCommissionRate(Number(e.target.value) || 0)}
-                          className="h-10 w-20 rounded-xl border border-[#DCD6E3] px-2 text-center text-sm font-bold text-[#1E1A24] tabular-nums"
+                          className="h-11 w-20 rounded-xl border border-[#DCD6E3] px-2 text-center text-sm font-bold text-[#1E1A24] tabular-nums"
                         />
                       </div>
                       <p className="mt-2 text-xs text-[#6B6573] tabular-nums">
@@ -767,7 +767,7 @@ export function AdminSpace({
                             setNewCategoryHasSize(c.hasSize)
                           }}
                           title="Cliquer pour modifier cette catégorie"
-                          className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                          className={`min-h-11 rounded-full px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
                             editingCategoryId === c.id
                               ? 'bg-[#1E1A24] text-white'
                               : 'bg-[#EEEAF4] text-[#4B4163] hover:bg-[#EEEAF4]'

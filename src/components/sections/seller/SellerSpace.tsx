@@ -615,7 +615,7 @@ export function SellerSpace({
                             <div className="flex flex-wrap items-center gap-2">
                               <label
                                 htmlFor={`final-listing-photo-${item.id}`}
-                                className="press inline-flex h-9 cursor-pointer items-center rounded-full border border-[#DCD6E3] px-3 text-xs font-medium text-[#4B4163]"
+                                className="press inline-flex h-11 cursor-pointer items-center rounded-full border border-[#DCD6E3] px-3.5 text-xs font-medium text-[#4B4163]"
                               >
                                 Changer
                               </label>
@@ -623,7 +623,7 @@ export function SellerSpace({
                                 type="button"
                                 onClick={() => setEditListingPhoto(null)}
                                 aria-label="Retirer la photo d’annonce"
-                                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs text-[#6B6573] hover:text-[#B91C1C]"
+                                className="inline-flex h-11 cursor-pointer items-center gap-1 rounded-full px-3 text-xs text-[#6B6573] hover:text-[#B91C1C]"
                               >
                                 <X aria-hidden="true" className="h-3.5 w-3.5" />
                                 Retirer
@@ -633,7 +633,7 @@ export function SellerSpace({
                         ) : (
                           <label
                             htmlFor={`final-listing-photo-${item.id}`}
-                            className="press mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#4B4163] px-3.5 text-xs font-medium text-[#4B4163]"
+                            className="press mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#4B4163] px-3.5 text-xs font-medium text-[#4B4163]"
                           >
                             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
                             <span>Choisir une photo d’annonce</span>

@@ -154,7 +154,7 @@ export function CatalogSection({
               }}
               placeholder="Rechercher un article…"
               aria-label="Rechercher un article"
-              className="h-12 w-full rounded-full bg-white pr-4 pl-11 text-sm text-[#1E1A24] placeholder:text-[#6B6573] focus:outline-none"
+              className="h-12 w-full rounded-full bg-white pr-4 pl-11 text-sm text-[#1E1A24] placeholder:text-[#6B6573] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
             />
           </form>
 
@@ -186,7 +186,7 @@ export function CatalogSection({
               aria-label="Trier les articles"
               value={applied.sort}
               onChange={(e) => handleSortChange(e.target.value as SortOption)}
-              className="h-12 appearance-none rounded-full bg-white pr-9 pl-10 text-sm font-medium text-[#1E1A24] focus:border-[#4B4163] focus:outline-none cursor-pointer"
+              className="h-12 appearance-none rounded-full bg-white pr-9 pl-10 text-sm font-medium text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163] cursor-pointer"
             >
               <option value="recents">Plus récents</option>
               <option value="prix_asc">Prix croissant</option>
@@ -201,7 +201,7 @@ export function CatalogSection({
         <button
           type="button"
           onClick={() => handleCategoryQuickClick('Toutes')}
-          className={`shrink-0 rounded-[14px] px-4 py-2.5 text-sm font-medium transition cursor-pointer ${
+          className={`inline-flex min-h-11 shrink-0 items-center rounded-[14px] px-4 text-sm font-medium transition cursor-pointer ${
             applied.category === 'Toutes' && !applied.favoritesOnly
               ? 'bg-[#1E1A24] text-white'
               : 'bg-white text-[#1E1A24]'
@@ -214,7 +214,7 @@ export function CatalogSection({
             key={cat.name}
             type="button"
             onClick={() => handleCategoryQuickClick(cat.name)}
-            className={`shrink-0 rounded-[14px] px-4 py-2.5 text-sm font-medium transition cursor-pointer ${
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-[14px] px-4 text-sm font-medium transition cursor-pointer ${
               applied.category === cat.name
                 ? 'bg-[#1E1A24] text-white'
                 : 'bg-white text-[#1E1A24]'
@@ -227,7 +227,7 @@ export function CatalogSection({
           <button
             type="button"
             onClick={() => navigateWith({ ...applied, favoritesOnly: false })}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F7E6EC] px-4 py-2 text-xs font-bold text-[#9A4864] ring-1 ring-[#F2C4D2] cursor-pointer"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#F7E6EC] px-4 text-xs font-bold text-[#9A4864] ring-1 ring-[#F2C4D2] cursor-pointer"
           >
             <span>Favoris uniquement</span>
             <X className="h-3.5 w-3.5" />
@@ -244,7 +244,7 @@ export function CatalogSection({
               type="button"
               onClick={() => setFilterPanelOpen(false)}
               aria-label="Fermer le panneau de filtres"
-              className="rounded-full p-1.5 text-[#6B6573] hover:bg-[#EEEAF4] hover:text-[#4B4163] cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[#6B6573] hover:bg-[#EEEAF4] hover:text-[#4B4163] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -271,7 +271,7 @@ export function CatalogSection({
                     size: nextCat?.hasSize ? prev.size : 'Toutes',
                   }))
                 }}
-                className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
+                className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
               >
                 <option value="Toutes">Toutes</option>
                 {categories.map((cat) => (
@@ -291,10 +291,10 @@ export function CatalogSection({
                     type="button"
                     aria-pressed={draft.audience === who}
                     onClick={() => setDraft((prev) => ({ ...prev, audience: who }))}
-                    className={`min-h-11 flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-11 flex-1 rounded-full border px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
                       draft.audience === who
-                        ? 'bg-[#1E1A24] text-white'
-                        : 'bg-white text-[#1E1A24]'
+                        ? 'border-[#1E1A24] bg-[#1E1A24] text-white'
+                        : 'border-[#DCD6E3] bg-white text-[#1E1A24]'
                     }`}
                   >
                     {who}
@@ -312,10 +312,10 @@ export function CatalogSection({
                     type="button"
                     aria-pressed={draft.condition === cond}
                     onClick={() => setDraft((prev) => ({ ...prev, condition: cond }))}
-                    className={`min-h-11 flex-1 rounded-full px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-11 flex-1 rounded-full border px-2.5 py-2.5 text-xs font-bold transition cursor-pointer ${
                       draft.condition === cond
-                        ? 'bg-[#1E1A24] text-white'
-                        : 'bg-white text-[#1E1A24]'
+                        ? 'border-[#1E1A24] bg-[#1E1A24] text-white'
+                        : 'border-[#DCD6E3] bg-white text-[#1E1A24]'
                     }`}
                   >
                     {cond}
@@ -333,7 +333,7 @@ export function CatalogSection({
                   id="filter-size"
                   value={draft.size}
                   onChange={(e) => setDraft((prev) => ({ ...prev, size: e.target.value }))}
-                  className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
+                  className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                 >
                   {sizeOptions.map((sz) => (
                     <option key={sz} value={sz}>
@@ -356,7 +356,7 @@ export function CatalogSection({
                 value={draft.minPrice}
                 onChange={(e) => setDraft((prev) => ({ ...prev, minPrice: e.target.value }))}
                 placeholder="Ex. 2000"
-                className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] tabular-nums focus:border-[#4B4163] focus:outline-none"
+                className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] tabular-nums focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
               />
             </div>
 
@@ -372,7 +372,7 @@ export function CatalogSection({
                 value={draft.maxPrice}
                 onChange={(e) => setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))}
                 placeholder="Ex. 10000"
-                className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] tabular-nums focus:border-[#4B4163] focus:outline-none"
+                className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] tabular-nums focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
               />
             </div>
           </div>

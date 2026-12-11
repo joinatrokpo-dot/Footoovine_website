@@ -286,7 +286,7 @@ export function OrderTrackingPanel({
                           id={`motif-${order.id}`}
                           value={claimReason}
                           onChange={(e) => setClaimReason(e.target.value)}
-                          className="mt-1 h-10 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
+                          className="mt-1 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                         >
                           {CLAIM_MOTIFS.map((motif) => (
                             <option key={motif} value={motif}>
@@ -310,7 +310,7 @@ export function OrderTrackingPanel({
                           value={claimDescription}
                           onChange={(e) => setClaimDescription(e.target.value)}
                           placeholder="Décris précisément le problème constaté…"
-                          className="mt-1 w-full rounded-2xl border border-[#DCD6E3] bg-white p-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
+                          className="mt-1 w-full rounded-2xl border border-[#DCD6E3] bg-white p-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                         />
                       </div>
 

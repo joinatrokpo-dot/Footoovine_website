@@ -46,7 +46,7 @@ export function CartDrawer({ open, items, onClose, onRemoveItem }: CartDrawerPro
             type="button"
             onClick={onClose}
             aria-label="Fermer le panier"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>

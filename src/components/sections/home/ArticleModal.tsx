@@ -60,7 +60,7 @@ export function ArticleModal({
           type="button"
           onClick={onClose}
           aria-label="Fermer la fiche article"
-          className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
+          className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#EEEAF4] text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
@@ -187,7 +187,7 @@ export function ArticleModal({
                         value={reportReason}
                         onChange={(e) => setReportReason(e.target.value)}
                         placeholder="Précise la raison du signalement…"
-                        className="mt-2 w-full rounded-2xl border border-[#DCD6E3] bg-white p-2.5 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
+                        className="mt-2 w-full rounded-2xl border border-[#DCD6E3] bg-white p-2.5 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                       />
                       <button
                         type="submit"

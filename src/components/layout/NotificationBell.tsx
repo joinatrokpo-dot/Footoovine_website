@@ -85,7 +85,7 @@ export function NotificationBell({ knob = false }: { knob?: boolean }) {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#4B4163] hover:text-[#4B4163] cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#4B4163] hover:text-[#4B4163] cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>Tout marquer lu</span>
@@ -104,7 +104,7 @@ export function NotificationBell({ knob = false }: { knob?: boolean }) {
                   setOpen(false)
                   router.push('/connexion')
                 }}
-                className="mt-3 inline-flex h-10 items-center justify-center rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer"
+                className="mt-3 inline-flex h-11 items-center justify-center rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer"
               >
                 Me connecter
               </button>

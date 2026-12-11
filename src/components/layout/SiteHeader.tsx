@@ -119,7 +119,7 @@ export function SiteHeader() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher une pièce…"
               aria-label="Rechercher un article"
-              className="h-10 w-52 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-3.5 pl-9 text-xs text-[#1E1A24] placeholder:text-[#6B6573] transition focus:w-64 focus:border-[#4B4163] focus:bg-white focus:outline-none"
+              className="h-10 w-52 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-3.5 pl-9 text-xs text-[#1E1A24] placeholder:text-[#6B6573] transition focus:w-64 focus:border-[#4B4163] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
             />
           </form>
 
@@ -262,7 +262,7 @@ export function SiteHeader() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Rechercher un article…"
                 aria-label="Rechercher un article"
-                className="h-11 flex-1 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-4 pl-10 text-sm text-[#1E1A24] placeholder:text-[#6B6573] focus:border-[#4B4163] focus:bg-white focus:outline-none"
+                className="h-11 flex-1 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-4 pl-10 text-sm text-[#1E1A24] placeholder:text-[#6B6573] focus:border-[#4B4163] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
               />
               <button
                 type="submit"
