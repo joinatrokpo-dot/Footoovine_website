@@ -24,6 +24,7 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
 
   const effectiveStatus: IdentityStatus = status ?? 'à fournir'
 
@@ -77,21 +78,20 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!selectedFile || submitting) return
+    if (!selectedFile || submittingRef.current) return
 
+    submittingRef.current = true
     setError(null)
     setSubmitting(true)
     try {
       const shrunk = await shrinkPhoto(selectedFile)
       if (shrunk.size > MAX_ARTICLE_PHOTO_BYTES) {
-        setSubmitting(false)
         setError('La photo doit faire moins de 10 Mo.')
         return
       }
       const formData = new FormData()
       formData.set('document', shrunk)
       const res = await submitIdentity(formData)
-      setSubmitting(false)
       if (!res.ok) {
         setError(res.error)
         return
@@ -100,8 +100,10 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
       showToast('Pièce d’identité envoyée.')
       router.refresh()
     } catch {
-      setSubmitting(false)
       setError('Impossible d’envoyer la pièce d’identité pour le moment.')
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
   }
 
@@ -142,6 +144,8 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
           type="file"
           accept="image/*"
           capture="environment"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${inputId}-error` : undefined}
           className="sr-only"
           onChange={handleFileChange}
         />
@@ -160,7 +164,7 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
             </div>
 
             {error && (
-              <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
+              <p id={`${inputId}-error`} role="alert" className="text-[13px] font-medium text-[#B91C1C]">
                 {error}
               </p>
             )}
@@ -198,7 +202,7 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
         ) : (
           <>
             {error && (
-              <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
+              <p id={`${inputId}-error`} role="alert" className="text-[13px] font-medium text-[#B91C1C]">
                 {error}
               </p>
             )}

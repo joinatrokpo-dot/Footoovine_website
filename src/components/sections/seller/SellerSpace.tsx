@@ -4,7 +4,7 @@ import { Check, ChevronRight, FileText, Lock, Plus, Sparkles, Truck, Upload, X }
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   IdentityVerificationBanner,
@@ -65,6 +65,7 @@ export function SellerSpace({
   const [editListingPhoto, setEditListingPhoto] = useState<File | null>(null)
   const [editError, setEditError] = useState<string | null>(null)
   const [editBusy, setEditBusy] = useState(false)
+  const editBusyRef = useRef(false)
 
   const editListingPreview = useMemo(
     () => (editListingPhoto ? URL.createObjectURL(editListingPhoto) : null),
@@ -77,12 +78,14 @@ export function SellerSpace({
 
   // Delivery button
   const [sendingOrderId, setSendingOrderId] = useState<string | null>(null)
+  const sendingOrderRef = useRef(false)
 
   // Payout Mobile Money (CDC §9)
   const [mobileMoney, setMobileMoney] = useState(initialMobileMoney ?? '')
   const [currentPassword, setCurrentPassword] = useState('')
   const [payoutFeedback, setPayoutFeedback] = useState<{ ok: boolean; text: string } | null>(null)
   const [payoutBusy, setPayoutBusy] = useState(false)
+  const payoutBusyRef = useRef(false)
 
   const soldCount = submissions.filter((s) => s.sold).length
   const onlineCount = submissions.filter((s) => s.status === 'Publié' && !s.sold).length
@@ -151,7 +154,7 @@ export function SellerSpace({
 
   const handleSubmitFinal = async (e: React.FormEvent, id: string) => {
     e.preventDefault()
-    if (editBusy) return
+    if (editBusyRef.current) return
 
     const photoErr = validateArticlePhotos(editPhotos)
     if (photoErr) {
@@ -166,63 +169,79 @@ export function SellerSpace({
       }
     }
 
+    editBusyRef.current = true
     setEditError(null)
     setEditBusy(true)
-    const formData = new FormData()
-    formData.set('title', editTitle.trim())
-    formData.set('priceFcfa', String(Math.max(1, Number(editPrice) || 0)))
-    formData.set('size', editSize.trim())
-    formData.set('description', editDescription.trim())
-    for (const file of await Promise.all(editPhotos.map((f) => shrinkPhoto(f))))
-      formData.append('photos', file)
-    if (editListingPhoto) {
-      formData.set('listingPhoto', await shrinkPhoto(editListingPhoto))
-    }
+    try {
+      const formData = new FormData()
+      formData.set('title', editTitle.trim())
+      formData.set('priceFcfa', String(Math.max(1, Number(editPrice) || 0)))
+      formData.set('size', editSize.trim())
+      formData.set('description', editDescription.trim())
+      for (const file of await Promise.all(editPhotos.map((f) => shrinkPhoto(f))))
+        formData.append('photos', file)
+      if (editListingPhoto) {
+        formData.set('listingPhoto', await shrinkPhoto(editListingPhoto))
+      }
 
-    const res = await submitFinalListing(id, formData)
-    setEditBusy(false)
-
-    if (!res.ok) {
-      setEditError(res.error)
-      return
+      const res = await submitFinalListing(id, formData)
+      if (!res.ok) {
+        setEditError(res.error)
+        return
+      }
+      setEditingId(null)
+      setEditPhotos([])
+      setEditListingPhoto(null)
+      showToast('Annonce finale envoyée pour publication.')
+      router.refresh()
+    } catch {
+      setEditError('Impossible d’envoyer l’annonce finale pour le moment.')
+    } finally {
+      editBusyRef.current = false
+      setEditBusy(false)
     }
-    setEditingId(null)
-    setEditPhotos([])
-    setEditListingPhoto(null)
-    showToast('Annonce finale envoyée pour publication.')
-    router.refresh()
   }
 
   const handleMarkSent = async (orderId: string) => {
-    if (sendingOrderId) return
+    if (sendingOrderRef.current) return
+    sendingOrderRef.current = true
     setSendingOrderId(orderId)
-    const res = await markDeliverySent(orderId)
-    setSendingOrderId(null)
-    if (!res.ok) {
-      showToast(res.error)
-      return
+    try {
+      const res = await markDeliverySent(orderId)
+      if (!res.ok) {
+        showToast(res.error)
+        return
+      }
+      showToast('Remise au coursier confirmée. L’acheteur sera notifié dans 6 h.')
+      router.refresh()
+    } finally {
+      sendingOrderRef.current = false
+      setSendingOrderId(null)
     }
-    showToast('Remise au coursier confirmée. L’acheteur sera notifié dans 6 h.')
-    router.refresh()
   }
 
   const handleUpdatePayout = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (payoutBusy) return
+    if (payoutBusyRef.current) return
+    payoutBusyRef.current = true
     setPayoutFeedback(null)
     setPayoutBusy(true)
-    const res = await updatePayoutDetails({
-      mobileMoneyNumber: mobileMoney,
-      currentPassword,
-    })
-    setPayoutBusy(false)
-    if (!res.ok) {
-      setPayoutFeedback({ ok: false, text: res.error })
-      return
+    try {
+      const res = await updatePayoutDetails({
+        mobileMoneyNumber: mobileMoney,
+        currentPassword,
+      })
+      if (!res.ok) {
+        setPayoutFeedback({ ok: false, text: res.error })
+        return
+      }
+      setCurrentPassword('')
+      setPayoutFeedback({ ok: true, text: 'Numéro Mobile Money mis à jour.' })
+      router.refresh()
+    } finally {
+      payoutBusyRef.current = false
+      setPayoutBusy(false)
     }
-    setCurrentPassword('')
-    setPayoutFeedback({ ok: true, text: 'Numéro Mobile Money mis à jour.' })
-    router.refresh()
   }
 
   const card = 'rounded-[24px] bg-white p-5'
@@ -641,7 +660,7 @@ export function SellerSpace({
                         )}
                       </div>
                       {editError && (
-                        <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
+                        <p id={`final-error-${item.id}`} role="alert" className="text-[13px] font-medium text-[#B91C1C]">
                           {editError}
                         </p>
                       )}
@@ -718,6 +737,14 @@ export function SellerSpace({
               required
               value={mobileMoney}
               onChange={(e) => setMobileMoney(e.target.value)}
+              aria-invalid={Boolean(
+                payoutFeedback && !payoutFeedback.ok && payoutFeedback.text.toLowerCase().includes('numéro'),
+              )}
+              aria-describedby={
+                payoutFeedback && !payoutFeedback.ok && payoutFeedback.text.toLowerCase().includes('numéro')
+                  ? 'payout-feedback'
+                  : undefined
+              }
               placeholder="+229 97 00 00 00"
               className={field}
             />
@@ -736,6 +763,14 @@ export function SellerSpace({
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
+              aria-invalid={Boolean(
+                payoutFeedback && !payoutFeedback.ok && payoutFeedback.text.toLowerCase().includes('mot de passe'),
+              )}
+              aria-describedby={
+                payoutFeedback && !payoutFeedback.ok && payoutFeedback.text.toLowerCase().includes('mot de passe')
+                  ? 'payout-feedback'
+                  : undefined
+              }
               className={field}
             />
             <p className="mt-1 text-xs text-[#6B6573]">Demandé pour protéger ton argent.</p>
@@ -749,7 +784,8 @@ export function SellerSpace({
           </button>
           {payoutFeedback && (
             <p
-              role="status"
+              id="payout-feedback"
+              role={payoutFeedback.ok ? 'status' : 'alert'}
               className={`text-[13px] font-medium ${payoutFeedback.ok ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}
             >
               {payoutFeedback.text}

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   MAX_ARTICLE_PHOTOS,
@@ -48,6 +48,13 @@ export function SellerSubmissionForm({
   const [photos, setPhotos] = useState<File[]>([])
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
+
+  const lowerErr = submitError?.toLowerCase() ?? ''
+  const titleInvalid = Boolean(submitError && lowerErr.includes('titre'))
+  const priceInvalid = Boolean(submitError && lowerErr.includes('prix'))
+  const sizeInvalid = Boolean(submitError && lowerErr.includes('taille'))
+  const photosInvalid = Boolean(submitError && lowerErr.includes('photo'))
 
   const numericPrice = Math.max(0, Number(price) || 0)
   const split = calculateCommissionSplit(numericPrice, commissionRate)
@@ -78,7 +85,7 @@ export function SellerSubmissionForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (submitting) return
+    if (submittingRef.current) return
 
     const photoError = validateArticlePhotos(photos, { required: true })
     if (photoError) {
@@ -86,38 +93,45 @@ export function SellerSubmissionForm({
       return
     }
 
+    submittingRef.current = true
     setSubmitError(null)
-    const formData = new FormData()
-    formData.set('title', title.trim())
-    formData.set('category', category)
-    formData.set('priceFcfa', String(numericPrice))
-    formData.set('condition', condition)
-    formData.set('audience', audience)
-    if (size.trim()) formData.set('size', size.trim())
-    formData.set('description', description.trim())
-    for (const file of await Promise.all(photos.map((f) => shrinkPhoto(f)))) formData.append('photos', file)
-
     setSubmitting(true)
-    const res = await submitArticle(formData)
-    setSubmitting(false)
+    try {
+      const formData = new FormData()
+      formData.set('title', title.trim())
+      formData.set('category', category)
+      formData.set('priceFcfa', String(numericPrice))
+      formData.set('condition', condition)
+      formData.set('audience', audience)
+      if (size.trim()) formData.set('size', size.trim())
+      formData.set('description', description.trim())
+      for (const file of await Promise.all(photos.map((f) => shrinkPhoto(f)))) formData.append('photos', file)
 
-    if (!res.ok) {
-      setSubmitError(res.error)
-      return
-    }
+      const res = await submitArticle(formData)
 
-    setTitle('')
-    setPrice('5000')
-    setSize('')
-    setDescription('')
-    setAudience('')
-    setPhotos([])
-    showToast('Article soumis à Footoovine pour validation.')
-    onSuccess?.()
-    if (redirectToOnSuccess) {
-      router.push(redirectToOnSuccess)
+      if (!res.ok) {
+        setSubmitError(res.error)
+        return
+      }
+
+      setTitle('')
+      setPrice('5000')
+      setSize('')
+      setDescription('')
+      setAudience('')
+      setPhotos([])
+      showToast('Article soumis à Footoovine pour validation.')
+      onSuccess?.()
+      if (redirectToOnSuccess) {
+        router.push(redirectToOnSuccess)
+      }
+      router.refresh()
+    } catch {
+      setSubmitError('Impossible d’envoyer l’article pour le moment.')
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
-    router.refresh()
   }
 
   const pill = (on: boolean) =>
@@ -156,7 +170,7 @@ export function SellerSubmissionForm({
               Ajouter
             </label>
           )}
-          <input id="sell-photos" name="photos" type="file" accept="image/*" multiple className="sr-only" onChange={handlePhotoSelection} />
+          <input id="sell-photos" name="photos" type="file" accept="image/*" multiple aria-invalid={photosInvalid} aria-describedby={photosInvalid ? 'sell-submit-error' : undefined} className="sr-only" onChange={handlePhotoSelection} />
         </div>
         <p className="mt-2 text-xs leading-4 text-[#6B6573]">
           {photos.length} / {MAX_ARTICLE_PHOTOS} photos · 10 Mo max chacune
@@ -165,7 +179,7 @@ export function SellerSubmissionForm({
 
       <div>
         <label htmlFor="sell-title" className="block text-[13px] leading-[18px] font-medium">Nom de l’article</label>
-        <input id="sell-title" name="title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Jupe plissée marron" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+        <input id="sell-title" name="title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={titleInvalid} aria-describedby={titleInvalid ? 'sell-submit-error' : undefined} placeholder="Ex. Jupe plissée marron" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
       </div>
 
       <fieldset>
@@ -212,12 +226,12 @@ export function SellerSubmissionForm({
       <div className="flex gap-3">
         <div className="flex-1">
           <label htmlFor="sell-price" className="block text-[13px] leading-[18px] font-medium">Prix (FCFA)</label>
-          <input id="sell-price" name="priceFcfa" type="number" inputMode="numeric" min={100} step={100} required value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+          <input id="sell-price" name="priceFcfa" type="number" inputMode="numeric" min={100} step={100} required value={price} onChange={(e) => setPrice(e.target.value)} aria-invalid={priceInvalid} aria-describedby={priceInvalid ? 'sell-submit-error' : undefined} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
         </div>
         {selectedCategory?.hasSize !== false && (
           <div className="w-[120px]">
             <label htmlFor="sell-size" className="block text-[13px] leading-[18px] font-medium">Taille</label>
-            <input id="sell-size" name="size" type="text" value={size} onChange={(e) => setSize(e.target.value)} placeholder="M, 39…" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+            <input id="sell-size" name="size" type="text" value={size} onChange={(e) => setSize(e.target.value)} aria-invalid={sizeInvalid} aria-describedby={sizeInvalid ? 'sell-submit-error' : undefined} placeholder="M, 39…" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
           </div>
         )}
       </div>
@@ -247,7 +261,7 @@ export function SellerSubmissionForm({
       </div>
 
       {submitError && (
-        <div role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]">
+        <div id="sell-submit-error" role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]">
           {submitError}
         </div>
       )}

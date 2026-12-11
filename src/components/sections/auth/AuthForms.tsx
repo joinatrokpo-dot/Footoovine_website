@@ -3,7 +3,7 @@
 import { Lock, Mail, Phone, User } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Turnstile } from '@/components/ui/Turnstile'
 import { useFootoovine } from '@/context/FootoovineContext'
@@ -28,24 +28,30 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
 
   const target = safeNext(nextPath)
   const contextMessage = getAuthContextMessage(nextPath)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (submitting) return
+    if (submittingRef.current) return
+    submittingRef.current = true
     setError(null)
     setSubmitting(true)
-    const res = await login({ email, password })
-    setSubmitting(false)
-    if (!res.ok) {
-      setError(res.error)
-      return
+    try {
+      const res = await login({ email, password })
+      if (!res.ok) {
+        setError(res.error)
+        return
+      }
+      showToast('Heureuse de te revoir !')
+      router.push(target)
+      router.refresh()
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
-    showToast('Heureuse de te revoir !')
-    router.push(target)
-    router.refresh()
   }
 
   return (
@@ -87,6 +93,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'login-error' : undefined}
                   placeholder="toi@exemple.com"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
@@ -106,6 +114,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'login-error' : undefined}
                   placeholder="••••••••"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
@@ -121,6 +131,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
             {error && (
               <div
+                id="login-error"
                 role="alert"
                 className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]"
               >
@@ -168,34 +179,44 @@ export function RegisterForm({
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
 
   const target = safeNext(nextPath)
   const contextMessage = getAuthContextMessage(nextPath)
+  const lowerErr = error?.toLowerCase() ?? ''
+  const emailInvalid = Boolean(error && (lowerErr.includes('mail') || lowerErr.includes('compte')))
+  const phoneInvalid = Boolean(error && (lowerErr.includes('téléphone') || lowerErr.includes('numéro')))
+  const passwordInvalid = Boolean(error && lowerErr.includes('mot de passe'))
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (submitting) return
+    if (submittingRef.current) return
+    submittingRef.current = true
     const formData = new FormData(e.currentTarget)
     const turnstileToken = String(formData.get('cf-turnstile-response') ?? '')
     setError(null)
     setSubmitting(true)
-    const res = await register({
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-      turnstileToken: turnstileToken || undefined,
-    })
-    setSubmitting(false)
-    if (!res.ok) {
-      setError(res.error)
-      window.turnstile?.reset()
-      return
+    try {
+      const res = await register({
+        firstName,
+        lastName,
+        email,
+        phone,
+        password,
+        turnstileToken: turnstileToken || undefined,
+      })
+      if (!res.ok) {
+        setError(res.error)
+        window.turnstile?.reset()
+        return
+      }
+      showToast('Bienvenue sur Footoovine !')
+      router.push(target)
+      router.refresh()
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
-    showToast('Bienvenue sur Footoovine !')
-    router.push(target)
-    router.refresh()
   }
 
   return (
@@ -272,6 +293,8 @@ export function RegisterForm({
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={emailInvalid}
+                  aria-describedby={emailInvalid ? 'reg-error' : undefined}
                   placeholder="awa@exemple.com"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
@@ -290,6 +313,8 @@ export function RegisterForm({
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  aria-invalid={phoneInvalid}
+                  aria-describedby={phoneInvalid ? 'reg-error' : undefined}
                   placeholder="+229 97 00 00 00"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
@@ -310,6 +335,8 @@ export function RegisterForm({
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={passwordInvalid}
+                  aria-describedby={passwordInvalid ? 'reg-error' : undefined}
                   placeholder="••••••••"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
@@ -318,6 +345,7 @@ export function RegisterForm({
 
             {error && (
               <div
+                id="reg-error"
                 role="alert"
                 className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]"
               >

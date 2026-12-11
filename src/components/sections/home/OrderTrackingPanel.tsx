@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, Clock, PackageCheck, ShoppingBag, Upload, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { shrinkPhoto } from '@/components/sections/seller/photoValidation'
 import { Turnstile } from '@/components/ui/Turnstile'
@@ -50,42 +50,52 @@ export function OrderTrackingPanel({
   const [claimDescription, setClaimDescription] = useState('')
   const [claimFiles, setClaimFiles] = useState<File[]>([])
   const [actionError, setActionError] = useState<string | null>(null)
+  const [claimError, setClaimError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const busyRef = useRef(false)
 
   const handleAnswer = async (orderId: string, choice: 'ok' | 'issue' | 'not_received') => {
-    if (busyId) return
+    if (busyRef.current) return
+    busyRef.current = true
     setActionError(null)
     setBusyId(orderId)
-    const res = await respondToDelivery(orderId, choice)
-    setBusyId(null)
+    try {
+      const res = await respondToDelivery(orderId, choice)
 
-    if (!res.ok) {
-      setActionError(res.error)
-      return
+      if (!res.ok) {
+        setActionError(res.error)
+        return
+      }
+
+      if (choice === 'issue' && 'next' in res && res.next === 'claim_form') {
+        setClaimOrderId(orderId)
+        setClaimReason(CLAIM_MOTIFS[0])
+        setClaimDescription('')
+        setClaimFiles([])
+        setClaimError(null)
+        return
+      }
+
+      showToast(
+        choice === 'ok'
+          ? 'Merci ! Reversement vendeur déclenché.'
+          : 'Alerte de non-réception enregistrée. Reversement suspendu.',
+      )
+      router.refresh()
+    } finally {
+      busyRef.current = false
+      setBusyId(null)
     }
-
-    if (choice === 'issue' && 'next' in res && res.next === 'claim_form') {
-      setClaimOrderId(orderId)
-      setClaimReason(CLAIM_MOTIFS[0])
-      setClaimDescription('')
-      setClaimFiles([])
-      return
-    }
-
-    showToast(
-      choice === 'ok'
-        ? 'Merci ! Reversement vendeur déclenché.'
-        : 'Alerte de non-réception enregistrée. Reversement suspendu.',
-    )
-    router.refresh()
   }
 
   const handleClaimSubmit = async (e: React.FormEvent<HTMLFormElement>, orderId: string) => {
     e.preventDefault()
-    if (!claimDescription.trim() || busyId) return
+    if (!claimDescription.trim() || busyRef.current) return
+    busyRef.current = true
     const formData = new FormData(e.currentTarget)
     const turnstileToken = String(formData.get('cf-turnstile-response') ?? '')
     setActionError(null)
+    setClaimError(null)
     setBusyId(orderId)
     try {
       const photoIds = await Promise.all(claimFiles.map(uploadClaimPhoto))
@@ -96,9 +106,8 @@ export function OrderTrackingPanel({
         photoIds,
         turnstileToken: turnstileToken || undefined,
       })
-      setBusyId(null)
       if (!res.ok) {
-        setActionError(res.error)
+        setClaimError(res.error)
         window.turnstile?.reset()
         return
       }
@@ -107,8 +116,10 @@ export function OrderTrackingPanel({
       showToast('Réclamation envoyée à l’équipe Footoovine.')
       router.refresh()
     } catch (err) {
+      setClaimError(err instanceof Error ? err.message : 'Erreur lors de l’envoi de la réclamation.')
+    } finally {
+      busyRef.current = false
       setBusyId(null)
-      setActionError(err instanceof Error ? err.message : 'Erreur lors de l’envoi de la réclamation.')
     }
   }
 
@@ -309,6 +320,8 @@ export function OrderTrackingPanel({
                           required
                           value={claimDescription}
                           onChange={(e) => setClaimDescription(e.target.value)}
+                          aria-invalid={Boolean(claimError)}
+                          aria-describedby={claimError ? `claim-error-${order.id}` : undefined}
                           placeholder="Décris précisément le problème constaté…"
                           className="mt-1 w-full rounded-2xl border border-[#DCD6E3] bg-white p-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                         />
@@ -359,6 +372,16 @@ export function OrderTrackingPanel({
                       </div>
 
                       <Turnstile siteKey={turnstileSiteKey} />
+
+                      {claimError && (
+                        <p
+                          id={`claim-error-${order.id}`}
+                          role="alert"
+                          className="rounded-2xl bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C]"
+                        >
+                          {claimError}
+                        </p>
+                      )}
 
                       <div className="flex flex-wrap items-center gap-2">
                         <button

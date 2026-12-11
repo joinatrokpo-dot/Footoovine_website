@@ -15,7 +15,7 @@ import {
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
 import { AdminOverview } from '@/components/sections/admin/AdminOverview'
@@ -131,6 +131,7 @@ export function AdminSpace({
   const [newCategoryHasSize, setNewCategoryHasSize] = useState(false)
   const [busy, setBusy] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const busyRef = useRef(false)
 
   const filteredOrders = useMemo(() => {
     if (orderFilter === 'a_remettre') return orders.filter((o) => o.statusLabel === 'Payée')
@@ -147,17 +148,22 @@ export function AdminSpace({
   const exampleSplit = calculateCommissionSplit(5000, commissionRate)
 
   const runAction = async (fn: () => Promise<{ ok: boolean; error?: string }>, okToast: string) => {
-    if (busy) return
+    if (busyRef.current) return
+    busyRef.current = true
     setErrorMsg(null)
     setBusy(true)
-    const res = await fn()
-    setBusy(false)
-    if (!res.ok) {
-      setErrorMsg(res.error || 'Action impossible.')
-      return
+    try {
+      const res = await fn()
+      if (!res.ok) {
+        setErrorMsg(res.error || 'Action impossible.')
+        return
+      }
+      showToast(okToast)
+      router.refresh()
+    } finally {
+      busyRef.current = false
+      setBusy(false)
     }
-    showToast(okToast)
-    router.refresh()
   }
 
   return (
@@ -743,7 +749,7 @@ export function AdminSpace({
                     }
                     className="mt-5 h-11 rounded-full bg-[#4B4163] px-6 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                   >
-                    Enregistrer les réglages
+                    {busy ? 'Enregistrement…' : 'Enregistrer les réglages'}
                   </button>
                 </section>
               )}
@@ -839,9 +845,9 @@ export function AdminSpace({
                     <button
                       type="submit"
                       disabled={busy}
-                      className="h-11 rounded-full border border-[#4B4163] bg-white px-5 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer"
+                      className="h-11 rounded-full border border-[#4B4163] bg-white px-5 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer disabled:opacity-60"
                     >
-                      {editingCategoryId ? 'Enregistrer' : 'Ajouter'}
+                      {busy ? 'Envoi…' : editingCategoryId ? 'Enregistrer' : 'Ajouter'}
                     </button>
                     {editingCategoryId && (
                       <button

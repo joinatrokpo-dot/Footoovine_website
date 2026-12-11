@@ -3,7 +3,7 @@
 import { CheckCircle2, Flag, Heart, ShoppingCart, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { reportSeller } from '@/lib/actions/reportSeller'
@@ -27,8 +27,9 @@ export function ArticleModal({
   const { user } = useFootoovine()
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState('')
-  const [reportFeedback, setReportFeedback] = useState<string | null>(null)
+  const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; text: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
 
   if (!article) return null
 
@@ -36,15 +37,24 @@ export function ArticleModal({
 
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!reportReason.trim() || submitting) return
+    if (!reportReason.trim() || submittingRef.current) return
+    submittingRef.current = true
+    setReportFeedback(null)
     setSubmitting(true)
-    const res = await reportSeller({ articleId: article.id, reason: reportReason.trim() })
-    setSubmitting(false)
-    if (res.ok) {
-      setReportFeedback('Signalement transmis à l’équipe Footoovine pour vérification.')
-      setReportReason('')
-    } else {
-      setReportFeedback(res.error)
+    try {
+      const res = await reportSeller({ articleId: article.id, reason: reportReason.trim() })
+      if (res.ok) {
+        setReportFeedback({
+          ok: true,
+          text: 'Signalement transmis à l’équipe Footoovine pour vérification.',
+        })
+        setReportReason('')
+      } else {
+        setReportFeedback({ ok: false, text: res.error })
+      }
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
   }
 
@@ -173,8 +183,10 @@ export function ArticleModal({
                   onSubmit={handleSubmitReport}
                   className="rounded-2xl border border-[#F2C4D2] bg-[#F7E6EC] p-3.5"
                 >
-                  {reportFeedback ? (
-                    <p className="text-xs font-semibold text-[#4B4163]">{reportFeedback}</p>
+                  {reportFeedback?.ok ? (
+                    <p role="status" className="text-xs font-semibold text-[#15803D]">
+                      {reportFeedback.text}
+                    </p>
                   ) : (
                     <>
                       <label htmlFor="modal-report-reason" className="block text-xs font-bold text-[#1E1A24]">
@@ -186,9 +198,20 @@ export function ArticleModal({
                         required
                         value={reportReason}
                         onChange={(e) => setReportReason(e.target.value)}
+                        aria-invalid={Boolean(reportFeedback && !reportFeedback.ok)}
+                        aria-describedby={reportFeedback && !reportFeedback.ok ? 'modal-report-error' : undefined}
                         placeholder="Précise la raison du signalement…"
                         className="mt-2 w-full rounded-2xl border border-[#DCD6E3] bg-white p-2.5 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                       />
+                      {reportFeedback && !reportFeedback.ok && (
+                        <p
+                          id="modal-report-error"
+                          role="alert"
+                          className="mt-2 rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C]"
+                        >
+                          {reportFeedback.text}
+                        </p>
+                      )}
                       <button
                         type="submit"
                         disabled={submitting}

@@ -4,7 +4,7 @@ import { Flag } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { reportSeller } from '@/lib/actions/reportSeller'
@@ -54,26 +54,33 @@ export function ArticleDetailView({
   const [details, setDetails] = useState('')
   const [reportStatus, setReportStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
 
   const handleReport = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!reason.trim() || submitting) return
+    if (!reason.trim() || submittingRef.current) return
+    submittingRef.current = true
+    setReportStatus(null)
     setSubmitting(true)
-    const res = await reportSeller({
-      articleId: article.id,
-      reason: reason.trim(),
-      details: details.trim() || undefined,
-    })
-    setSubmitting(false)
-    if (res.ok) {
-      setReportStatus({
-        ok: true,
-        text: 'Merci, ton signalement a été transmis à l’équipe Footoovine.',
+    try {
+      const res = await reportSeller({
+        articleId: article.id,
+        reason: reason.trim(),
+        details: details.trim() || undefined,
       })
-      setReason('')
-      setDetails('')
-    } else {
-      setReportStatus({ ok: false, text: res.error })
+      if (res.ok) {
+        setReportStatus({
+          ok: true,
+          text: 'Merci, ton signalement a été transmis à l’équipe Footoovine.',
+        })
+        setReason('')
+        setDetails('')
+      } else {
+        setReportStatus({ ok: false, text: res.error })
+      }
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
   }
 
@@ -200,12 +207,8 @@ export function ArticleDetailView({
 
             {reportOpen && (
               <div className="mt-3 rounded-2xl border border-[#F2C4D2] bg-[#F7E6EC] p-4">
-                {reportStatus ? (
-                  <p
-                    className={`text-xs font-semibold ${
-                      reportStatus.ok ? 'text-[#15803D]' : 'text-[#B91C1C]'
-                    }`}
-                  >
+                {reportStatus?.ok ? (
+                  <p role="status" className="text-xs font-semibold text-[#15803D]">
                     {reportStatus.text}
                   </p>
                 ) : (
@@ -223,6 +226,8 @@ export function ArticleDetailView({
                         required
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
+                        aria-invalid={Boolean(reportStatus && !reportStatus.ok)}
+                        aria-describedby={reportStatus && !reportStatus.ok ? 'article-report-error' : undefined}
                         placeholder="Ex. Photos non conformes ou prix suspect"
                         className="mt-1 h-11 w-full rounded-xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                       />
@@ -243,6 +248,15 @@ export function ArticleDetailView({
                         className="mt-1 w-full rounded-xl border border-[#DCD6E3] bg-white p-2.5 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                       />
                     </div>
+                    {reportStatus && !reportStatus.ok && (
+                      <p
+                        id="article-report-error"
+                        role="alert"
+                        className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C]"
+                      >
+                        {reportStatus.text}
+                      </p>
+                    )}
                     <button
                       type="submit"
                       disabled={submitting}

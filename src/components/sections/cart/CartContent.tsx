@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { placeOrder } from '@/lib/actions/checkout'
@@ -33,6 +33,12 @@ export function CartContent({
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
+
+  const lowerErr = error?.toLowerCase() ?? ''
+  const nameInvalid = Boolean(error && lowerErr.includes('nom'))
+  const phoneInvalid = Boolean(error && (lowerErr.includes('téléphone') || lowerErr.includes('numéro')))
+  const addressInvalid = Boolean(error && lowerErr.includes('adresse'))
 
   const articlesSubtotal = items.reduce((sum, item) => sum + item.priceFcfa, 0)
   const sellerCount = new Set(items.map((i) => i.sellerLabel || i.id)).size
@@ -41,10 +47,12 @@ export function CartContent({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (items.length === 0 || submitting) return
+    if (items.length === 0 || submittingRef.current) return
+    submittingRef.current = true
     setError(null)
 
     if (!user) {
+      submittingRef.current = false
       setCartOpen(false)
       onCloseDrawer?.()
       showToast('Connecte-toi pour valider ta commande.')
@@ -53,44 +61,50 @@ export function CartContent({
     }
 
     setSubmitting(true)
-    const res = await placeOrder({
-      articleIds: items.map((i) => i.id),
-      delivery: {
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        address: address.trim(),
-        notes: notes.trim() || undefined,
-      },
-    })
-    setSubmitting(false)
+    try {
+      const res = await placeOrder({
+        articleIds: items.map((i) => i.id),
+        delivery: {
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          address: address.trim(),
+          notes: notes.trim() || undefined,
+        },
+      })
 
-    if (!res.ok) {
-      setError(res.error)
-      if (res.error.startsWith('Article plus disponible')) {
-        const prefix = 'Article plus disponible : '
-        if (res.error.startsWith(prefix)) {
-          const unavailableTitle = res.error.slice(prefix.length)
-          for (const item of items) {
-            if (item.title === unavailableTitle) onRemoveItem(item.id)
+      if (!res.ok) {
+        setError(res.error)
+        if (res.error.startsWith('Article plus disponible')) {
+          const prefix = 'Article plus disponible : '
+          if (res.error.startsWith(prefix)) {
+            const unavailableTitle = res.error.slice(prefix.length)
+            for (const item of items) {
+              if (item.title === unavailableTitle) onRemoveItem(item.id)
+            }
+          } else if (items.length === 1) {
+            onRemoveItem(items[0].id)
           }
-        } else if (items.length === 1) {
-          onRemoveItem(items[0].id)
+          router.refresh()
         }
-        router.refresh()
+        return
       }
-      return
-    }
 
-    clearCart()
-    setCartOpen(false)
-    onCloseDrawer?.()
-    showToast('Commande enregistrée et transmise à Footoovine.')
-    router.push('/compte/acheteur')
-    router.refresh()
+      clearCart()
+      setCartOpen(false)
+      onCloseDrawer?.()
+      showToast('Commande enregistrée et transmise à Footoovine.')
+      router.push('/compte/acheteur')
+      router.refresh()
+    } catch {
+      setError('Impossible de finaliser la commande pour le moment.')
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
+    }
   }
 
   const errorBox = error && (
-    <div role="alert" className="rounded-[18px] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]">
+    <div id={`${formId}-error`} role="alert" className="rounded-[18px] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]">
       {error}
     </div>
   )
@@ -156,15 +170,15 @@ export function CartContent({
         <p className="text-[15px] font-semibold">Livraison</p>
         <div>
           <label htmlFor={`${formId}-fullname`} className="block text-[13px] leading-[18px] font-medium">Nom et prénom</label>
-          <input id={`${formId}-fullname`} type="text" required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ex. Adjoua Mensah" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+          <input id={`${formId}-fullname`} type="text" required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} aria-invalid={nameInvalid} aria-describedby={nameInvalid ? `${formId}-error` : undefined} placeholder="Ex. Adjoua Mensah" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <div>
           <label htmlFor={`${formId}-phone`} className="block text-[13px] leading-[18px] font-medium">Téléphone</label>
-          <input id={`${formId}-phone`} type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Ex. +229 97 00 00 00" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+          <input id={`${formId}-phone`} type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={phoneInvalid} aria-describedby={phoneInvalid ? `${formId}-error` : undefined} placeholder="Ex. +229 97 00 00 00" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <div>
           <label htmlFor={`${formId}-address`} className="block text-[13px] leading-[18px] font-medium">Adresse ou lieu de livraison</label>
-          <input id={`${formId}-address`} type="text" required value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Quartier, rue, repère" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+          <input id={`${formId}-address`} type="text" required value={address} onChange={(e) => setAddress(e.target.value)} aria-invalid={addressInvalid} aria-describedby={addressInvalid ? `${formId}-error` : undefined} placeholder="Quartier, rue, repère" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <div>
           <label htmlFor={`${formId}-notes`} className="block text-[13px] leading-[18px] font-medium">
@@ -200,7 +214,7 @@ export function CartContent({
             disabled={submitting}
             className="press flex h-14 cursor-pointer items-center rounded-full bg-[#4B4163] px-[30px] text-base font-semibold text-white disabled:opacity-60"
           >
-            {submitting ? 'Envoi…' : user ? 'Commander' : 'Se connecter'}
+            {submitting ? 'Paiement…' : user ? 'Commander' : 'Se connecter'}
           </button>
         </div>
       </div>

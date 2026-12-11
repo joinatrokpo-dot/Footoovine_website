@@ -3,7 +3,7 @@
 import { Lock, Mail } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { requestPasswordReset, resetPassword } from '@/lib/actions/auth'
@@ -31,16 +31,22 @@ export function ForgotPasswordForm({ initialEmail = '' }: { initialEmail?: strin
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (busy) return
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     setError(null)
-    const res = await requestPasswordReset({ email })
-    setBusy(false)
-    if (!res.ok) return setError(res.error)
-    setSent(true)
+    try {
+      const res = await requestPasswordReset({ email })
+      if (!res.ok) return setError(res.error)
+      setSent(true)
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
   }
 
   return (
@@ -71,12 +77,15 @@ export function ForgotPasswordForm({ initialEmail = '' }: { initialEmail?: strin
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'forgot-error' : undefined}
                 className={input}
               />
             </div>
           </div>
           {error && (
             <p
+              id="forgot-error"
               role="alert"
               className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]"
             >
@@ -106,18 +115,24 @@ export function NewPasswordForm({ token }: { token: string }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (busy) return
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     setError(null)
-    const res = await resetPassword({ token, password })
-    setBusy(false)
-    if (!res.ok) return setError(res.error)
-    showToast('Mot de passe enregistré, tu es connectée.')
-    router.push('/compte/acheteur')
-    router.refresh()
+    try {
+      const res = await resetPassword({ token, password })
+      if (!res.ok) return setError(res.error)
+      showToast('Mot de passe enregistré, tu es connectée.')
+      router.push('/compte/acheteur')
+      router.refresh()
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
   }
 
   return (
@@ -143,12 +158,15 @@ export function NewPasswordForm({ token }: { token: string }) {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'new-password-error' : undefined}
               className={input}
             />
           </div>
         </div>
         {error && (
           <p
+            id="new-password-error"
             role="alert"
             className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]"
           >
