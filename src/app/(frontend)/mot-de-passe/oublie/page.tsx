@@ -1,4 +1,11 @@
+import type { Metadata } from 'next'
+
 import { ForgotPasswordForm } from '@/components/sections/auth/PasswordForms'
+
+export const metadata: Metadata = {
+  title: 'Mot de passe oublié — Footoovine',
+  description: 'Reçois un lien par e-mail pour réinitialiser ton mot de passe Footoovine.',
+}
 
 export default async function MotDePasseOubliePage({
   searchParams,

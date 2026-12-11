@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { SellerSpace } from '@/components/sections/seller/SellerSpace'
@@ -7,6 +8,11 @@ import { getSession } from '@/lib/payload'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Ma vente — Footoovine',
+  description: 'Suivi d’expédition et de reversement de ta vente Footoovine.',
+}
 
 export default async function SellerOrderDetailPage({
   params,

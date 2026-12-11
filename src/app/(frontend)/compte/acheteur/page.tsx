@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { AccountMenu } from '@/components/sections/account/AccountMenu'
@@ -6,6 +7,11 @@ import { getMyClaimsAs, getMyOrdersAs } from '@/lib/data/buyer'
 import { getSession } from '@/lib/payload'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Mes achats — Footoovine',
+  description: 'Suis tes commandes, livraisons et retours acheteur sur Footoovine.',
+}
 
 export default async function BuyerAccountPage() {
   const { payload, user } = await getSession()

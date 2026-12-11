@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
@@ -8,6 +9,11 @@ import { getSession } from '@/lib/payload'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Proposer un article — Footoovine',
+  description: 'Mets en vente une pièce de ton dressing en quelques minutes sur Footoovine.',
+}
 
 export default async function ProposerArticlePage() {
   const { payload, user } = await getSession()

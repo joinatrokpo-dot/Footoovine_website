@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { ArrowLeft, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -7,6 +8,11 @@ import { getSession } from '@/lib/payload'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Politique de vente — Footoovine',
+  description: 'Règles de vente, validation et reversement pour les vendeuses Footoovine.',
+}
 
 export default async function PolitiqueDeVentePage() {
   const { payload, user } = await getSession()
@@ -18,7 +24,7 @@ export default async function PolitiqueDeVentePage() {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/compte/vendeur"
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B4163] transition hover:text-[#4B4163]"
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#4B4163] transition hover:text-[#4B4163]"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Retour à mon espace vendeur</span>
