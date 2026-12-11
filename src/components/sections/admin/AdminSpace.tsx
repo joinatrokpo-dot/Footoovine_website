@@ -255,7 +255,7 @@ export function AdminSpace({
               </p>
 
               {submissions.length === 0 ? (
-                <p className="mt-4 text-sm text-[#6B6573]">Aucun article en attente.</p>
+                <p className="mt-4 text-sm text-[#6B6573]">Rien à traiter, tout est à jour.</p>
               ) : (
                 <div className="mt-5 space-y-4">
                   {submissions.map((sub) => (
@@ -414,7 +414,7 @@ export function AdminSpace({
               </div>
 
               {filteredOrders.length === 0 ? (
-                <p className="mt-4 text-sm text-[#6B6573]">Aucune commande dans cette vue.</p>
+                <p className="mt-4 text-sm text-[#6B6573]">Rien à traiter, tout est à jour.</p>
               ) : (
                 <div className="mt-4 space-y-3">
                   {filteredOrders.map((order) => (
@@ -498,7 +498,7 @@ export function AdminSpace({
                 <section className="rounded-[24px] border border-[#DCD6E3] bg-white p-6">
                   <h2 className="ftv-titre-2 text-[#1E1A24]">Réclamations & non-réceptions ouvertes</h2>
                   {claims.length === 0 ? (
-                    <p className="mt-3 text-sm text-[#6B6573]">Aucune réclamation en attente.</p>
+                    <p className="mt-3 text-sm text-[#6B6573]">Rien à traiter, tout est à jour.</p>
                   ) : (
                     <div className="mt-4 space-y-4">
                       {claims.map((c) => (
@@ -581,7 +581,7 @@ export function AdminSpace({
                 <section className="rounded-[24px] border border-[#DCD6E3] bg-white p-6">
                   <h2 className="ftv-titre-2 text-[#1E1A24]">Signalements d’annonces / vendeurs</h2>
                   {reports.length === 0 ? (
-                    <p className="mt-3 text-sm text-[#6B6573]">Aucun signalement reçu.</p>
+                    <p className="mt-3 text-sm text-[#6B6573]">Rien à traiter, tout est à jour.</p>
                   ) : (
                     <div className="mt-4 space-y-3">
                       {reports.map((rep) => (

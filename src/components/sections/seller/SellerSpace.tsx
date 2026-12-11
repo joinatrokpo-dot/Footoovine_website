@@ -368,14 +368,26 @@ export function SellerSpace({
         </div>
       </section>
 
-      {sales.length > 0 && (
-        <section aria-labelledby="mes-ventes" className={card}>
-          <h2 id="mes-ventes" className="text-[17px] font-semibold text-[#1E1A24]">
-            Mes ventes
-          </h2>
-          <p className="mt-1 text-[13px] leading-[18px] text-[#6B6573]">
-            Remets le colis au livreur, puis touche « Livraison envoyée ».
-          </p>
+      <section aria-labelledby="mes-ventes" className={card}>
+        <h2 id="mes-ventes" className="text-[17px] font-semibold text-[#1E1A24]">
+          Mes ventes
+        </h2>
+        <p className="mt-1 text-[13px] leading-[18px] text-[#6B6573]">
+          Remets le colis au livreur, puis touche « Livraison envoyée ».
+        </p>
+        {sales.length === 0 ? (
+          <div className="mt-3 rounded-[18px] bg-[#F4F1F6] px-4 py-5 text-center">
+            <p className="text-sm text-[#6B6573]">
+              Tu n’as encore rien proposé. Donne une seconde vie à tes pièces !
+            </p>
+            <Link
+              href="/compte/vendeur/proposer"
+              className="press mt-3 inline-flex h-11 items-center justify-center rounded-full bg-[#4B4163] px-6 text-xs font-bold text-white hover:text-white"
+            >
+              Proposer un article
+            </Link>
+          </div>
+        ) : (
           <ul className="mt-3 space-y-2.5">
             {sales.map((sale) => {
               const share = calculateCommissionSplit(sale.priceFcfa, commissionRate).sellerShareFcfa
@@ -429,8 +441,8 @@ export function SellerSpace({
               )
             })}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
       <section id="mes-articles" aria-labelledby="mes-articles-titre" className={card}>
         <h2 id="mes-articles-titre" className="text-[17px] font-semibold text-[#1E1A24]">
@@ -440,9 +452,17 @@ export function SellerSpace({
           En attente → Accepté (tu envoies l’annonce finale) → Publié.
         </p>
         {submissions.length === 0 ? (
-          <p className="mt-3 rounded-[18px] bg-[#F4F1F6] px-4 py-5 text-center text-sm text-[#6B6573]">
-            Rien pour l’instant. Ta première pièce t’attend dans ton dressing.
-          </p>
+          <div className="mt-3 rounded-[18px] bg-[#F4F1F6] px-4 py-5 text-center">
+            <p className="text-sm text-[#6B6573]">
+              Tu n’as encore rien proposé. Donne une seconde vie à tes pièces !
+            </p>
+            <Link
+              href="/compte/vendeur/proposer"
+              className="press mt-3 inline-flex h-11 items-center justify-center rounded-full bg-[#4B4163] px-6 text-xs font-bold text-white hover:text-white"
+            >
+              Proposer un article
+            </Link>
+          </div>
         ) : (
           <ul className="mt-3 space-y-2.5">
             {submissions.map((item) => {

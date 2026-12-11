@@ -41,11 +41,11 @@ export function FavoritesView({ articles }: { articles: CatalogArticle[] }) {
             </svg>
           </div>
           <p className="mt-4 font-[family-name:var(--font-display)] text-xl leading-7 font-extrabold tracking-[-.01em] [font-stretch:112%]">
-            Rien pour l’instant
+            Tu n’as pas encore de coup de cœur.
           </p>
           <p className="mt-1.5 text-sm leading-5 text-[#6B6573]">Touche le cœur d’un article pour le retrouver ici.</p>
-          <Link href="/" className="press mt-[18px] inline-block rounded-full bg-[#4B4163] px-[22px] py-3.5 text-[15px] font-semibold text-white hover:text-white">
-            Voir le catalogue
+          <Link href="/catalogue" className="press mt-[18px] inline-flex min-h-12 items-center justify-center rounded-full bg-[#4B4163] px-[22px] text-[15px] font-semibold text-white hover:text-white">
+            Découvrir le catalogue
           </Link>
         </div>
       ) : (

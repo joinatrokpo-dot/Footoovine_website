@@ -165,7 +165,7 @@ export function OrderTrackingPanel({
 
         {orders.length === 0 ? (
           <div className="mt-5 rounded-[24px] border border-[#DCD6E3] bg-[#EEEAF4]/60 p-8 text-center">
-            <p className="text-sm font-bold text-[#1E1A24]">Tu n’as pas encore passé de commande.</p>
+            <p className="text-sm font-bold text-[#1E1A24]">Tu n’as encore rien commandé.</p>
             <p className="mt-1 text-xs text-[#6B6573]">
               Découvre les pièces vérifiées par Footoovine et ajoute tes coups de cœur au panier.
             </p>
@@ -173,7 +173,7 @@ export function OrderTrackingPanel({
               href="/catalogue"
               className="mt-4 inline-flex h-11 items-center rounded-full bg-[#4B4163] px-6 text-xs font-bold text-white hover:bg-[#4B4163]"
             >
-              Voir le catalogue
+              Découvrir le catalogue
             </Link>
           </div>
         ) : (

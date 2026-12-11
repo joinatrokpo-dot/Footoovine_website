@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowUpDown, Search, SlidersHorizontal, X } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useTransition } from 'react'
 
@@ -29,6 +30,18 @@ interface CatalogSectionProps {
 }
 
 const STANDARD_SIZES = ['Toutes', 'XS', 'S', 'M', 'M (38)', 'L', 'XL', '36', '38', '39', '40', '42', 'Unique']
+
+const DEFAULT_CATALOG_FILTER_STATE: CatalogFilterState = {
+  query: '',
+  category: 'Toutes',
+  condition: 'Tout',
+  audience: 'Tout',
+  size: 'Toutes',
+  minPrice: '',
+  maxPrice: '',
+  sort: 'recents',
+  favoritesOnly: false,
+}
 
 export function CatalogSection({
   articles,
@@ -102,21 +115,10 @@ export function CatalogSection({
   }
 
   const handleResetClick = () => {
-    const reset: CatalogFilterState = {
-      query: '',
-      category: 'Toutes',
-      condition: 'Tout',
-      audience: 'Tout',
-      size: 'Toutes',
-      minPrice: '',
-      maxPrice: '',
-      sort: 'recents',
-      favoritesOnly: false,
-    }
     setSearchQuery('')
-    setDraft(reset)
+    setDraft(DEFAULT_CATALOG_FILTER_STATE)
     setFilterPanelOpen(false)
-    navigateWith(reset)
+    navigateWith(DEFAULT_CATALOG_FILTER_STATE)
   }
 
   const activeFilterCount =
@@ -398,20 +400,24 @@ export function CatalogSection({
 
       {/* Grille des fiches articles — photos format 4:5 (Charte p. 8-9) */}
       {visibleArticles.length === 0 ? (
-        <div className="mt-6 rounded-[22px] bg-white p-6 text-center">
+        <div className="mt-6 rounded-[22px] bg-white p-8 text-center">
           <p className="text-base font-bold text-[#1E1A24]">
-            Aucun article ne correspond à ces critères.
+            Aucun article ne correspond… pour l’instant.
           </p>
           <p className="mt-1 text-sm text-[#6B6573]">
-            Modifie ta recherche ou réinitialise les filtres pour tout afficher.
+            Modifie ta recherche ou efface les filtres pour tout afficher.
           </p>
-          <button
-            type="button"
-            onClick={handleResetClick}
-            className="mt-5 h-12 rounded-full bg-[#4B4163] px-7 text-sm font-bold text-white hover:bg-[#4B4163] cursor-pointer"
+          <Link
+            href="/catalogue"
+            onClick={() => {
+              setSearchQuery('')
+              setDraft(DEFAULT_CATALOG_FILTER_STATE)
+              setFilterPanelOpen(false)
+            }}
+            className="press mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#4B4163] px-7 text-sm font-bold text-white hover:bg-[#4B4163]"
           >
-            Voir tous les articles
-          </button>
+            Effacer les filtres
+          </Link>
         </div>
       ) : (
         <div

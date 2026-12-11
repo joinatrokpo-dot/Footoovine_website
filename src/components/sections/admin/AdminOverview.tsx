@@ -237,7 +237,7 @@ export function AdminOverview({
 
           {identities.length === 0 ? (
             <p className="mt-4 text-sm text-[#6B6573]">
-              Aucune pièce d’identité en attente de vérification.
+              Rien à traiter, tout est à jour.
             </p>
           ) : (
             <div className="mt-4 space-y-3">

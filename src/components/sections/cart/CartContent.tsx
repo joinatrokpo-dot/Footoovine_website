@@ -114,12 +114,19 @@ export function CartContent({
     return (
       <div className="space-y-3">
         {errorBox}
-        <div className="rounded-[22px] bg-white p-6 text-center">
+        <div className="rounded-[22px] bg-white p-8 text-center">
           <p className="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-.01em] [font-stretch:112%]">
-            Ton panier est vide
+            Ton panier est vide.
           </p>
-          <Link href="/" onClick={() => onCloseDrawer?.()} className="mt-2 inline-block py-[13px] text-sm underline">
-            Retour au catalogue
+          <p className="mt-1.5 text-sm text-[#6B6573]">
+            Chine des pièces vérifiées et ajoute tes coups de cœur.
+          </p>
+          <Link
+            href="/catalogue"
+            onClick={() => onCloseDrawer?.()}
+            className="press mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#4B4163] px-7 text-sm font-bold text-white hover:text-white"
+          >
+            Découvrir le catalogue
           </Link>
         </div>
       </div>

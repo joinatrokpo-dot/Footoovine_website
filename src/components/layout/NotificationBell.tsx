@@ -111,7 +111,7 @@ export function NotificationBell({ knob = false }: { knob?: boolean }) {
             </div>
           ) : notifications.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#6B6573]">
-              Aucune notification pour le moment.
+              Aucune notification pour l’instant.
             </div>
           ) : (
             <ul className="max-h-80 divide-y divide-[#F4F1F6] overflow-y-auto">
