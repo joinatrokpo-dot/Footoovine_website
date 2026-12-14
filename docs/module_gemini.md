@@ -100,6 +100,56 @@ Chaque bloc n'apparaît que si l'admin a la permission indiquée (la page reçoi
 - Liste dans « Questions pour Claude » ce que tu n'as pas pu corriger seul.
 - Le dossier vide `src/app/(frontend)/[locale]/` semble inutile : **demande à la propriétaire** avant de le supprimer.
 
+### Nouvelles tâches (11 à 16) — à faire après la 10
+
+Avant de commencer : les tâches 6 à 10 sont encore **non commitées** dans l'arbre de travail. Vérifie-les (`pnpm lint`, `pnpm typecheck`, `pnpm build`), puis fais **un commit par tâche** avant de passer à la 11. Mêmes règles de sécurité que plus haut.
+
+### Tâche 11 — Boutons « en cours » et formulaires sans double envoi
+
+- Sur **tous** les formulaires qui appellent une Server Action (connexion, inscription, mot de passe, proposer un article, annonce finale, pièce d'identité, panier / `placeOrder`, réclamation, signalement, Mobile Money, admin), le bouton d'envoi est **désactivé pendant l'envoi** et affiche un texte d'attente (« Envoi… », « Paiement… »). Utilise `useTransition` / `useActionState` / `useFormStatus` selon ce que le formulaire utilise déjà.
+- Erreurs : le message renvoyé par l'action s'affiche près du bouton dans une zone `role="alert"` ; une erreur propre à un champ est reliée au champ (`aria-describedby`, `aria-invalid`).
+- Test à la main : un double-clic rapide sur « Payer » ne doit créer qu'**une** commande.
+
+### Tâche 12 — Écrans de chargement
+
+- Ajoute des `loading.tsx` (voir le guide « loading » dans `node_modules/next/dist/docs/`) pour `/catalogue`, `/article/[id]`, `/compte/**`, `/favoris` et `/admin`.
+- Des squelettes aux formes de la page (grille de cartes grises pour le catalogue, bloc photo + texte pour la fiche), couleurs de `Design.md`, animation douce désactivée avec `prefers-reduced-motion`.
+- Pas de texte technique, pas de spinner plein écran.
+
+### Tâche 13 — États vides soignés
+
+Chaque liste vide affiche une phrase chaleureuse et **un bouton d'action**, jamais une zone blanche :
+
+| Où | Texte | Bouton |
+|---|---|---|
+| Catalogue sans résultat | « Aucun article ne correspond… pour l'instant. » | « Effacer les filtres » (→ `/catalogue`) |
+| Coups de cœur | « Tu n'as pas encore de coup de cœur. » | « Découvrir le catalogue » |
+| Panier | « Ton panier est vide. » | « Découvrir le catalogue » |
+| Mes commandes | « Tu n'as encore rien commandé. » | « Découvrir le catalogue » |
+| Mes articles / Mes ventes | « Tu n'as encore rien proposé. Donne une seconde vie à tes pièces ! » | « Proposer un article » |
+| Cloche | « Aucune notification pour l'instant. » | — |
+| Admin (chaque onglet) | « Rien à traiter, tout est à jour. » | — |
+
+### Tâche 14 — Catalogue : filtres visibles et faciles à retirer
+
+- Au-dessus des résultats : le **nombre d'articles** (« 12 articles ») et les filtres actifs en **pastilles** (« Robes × », « Taille M × », « 5 000 – 20 000 FCFA × »). Un clic sur × retire ce seul filtre de l'URL. Un lien « Tout effacer » quand il y en a au moins un.
+- Sur téléphone : le panneau de filtres s'ouvre dans un tiroir (bouton « Filtres (2) » avec le nombre de filtres actifs), fermable avec Échap et le bouton retour ; le focus revient sur le bouton à la fermeture.
+- Tout reste piloté par l'URL (lien partageable) : aucun nouvel état côté serveur.
+
+### Tâche 15 — Fiche article : partager et articles similaires
+
+- Bouton **« Partager »** : `navigator.share({ title, url })` quand il existe (téléphone), sinon deux choix : « Envoyer sur WhatsApp » (`https://wa.me/?text=` + titre + lien, encodé) et « Copier le lien » (toast « Lien copié »).
+- En bas de la fiche : **« Dans le même esprit »**, 4 articles de la même catégorie, sans l'article affiché, lus avec `getCatalogArticles({ category, sort: 'recents' })` dans la page (Server Component). Rien si aucun autre article.
+- Réutilise la carte article du catalogue, ne crée pas une nouvelle carte.
+
+### Tâche 16 — Petits retours visuels (micro-interactions)
+
+- Ajout au panier : toast « Ajouté au panier » + la pastille du panier dans le header qui « pulse » une fois.
+- Coup de cœur : le cœur se remplit avec un petit rebond ; `aria-pressed` reflète l'état.
+- Survol / appui des cartes et boutons : léger, cohérent avec `Design.md` (pas de nouvelle bibliothèque d'animation, CSS uniquement).
+- Tout est coupé avec `prefers-reduced-motion: reduce`.
+- Captures avant / après comme pour la tâche 5, chemin noté dans « Questions pour Claude ».
+
 ### Hors de ton périmètre (Claude, à son retour)
 
 Notifications push et e-mail, contrats (textes à fournir par la propriétaire), nouvelles catégories (liste à valider par la propriétaire ; un admin peut déjà en ajouter depuis `/admin`), mise en ligne.
