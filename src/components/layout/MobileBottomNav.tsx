@@ -27,7 +27,7 @@ function Icon({ children }: { children: ReactNode }) {
 // Notched white mobile bar with glowing plum/rose active circle (inspired by screenshot 7).
 export function MobileBottomNav() {
   const pathname = usePathname()
-  const { user, cartItems } = useFootoovine()
+  const { user, cartItems, cartPulseKey } = useFootoovine()
 
   const items = [
     {
@@ -131,8 +131,11 @@ export function MobileBottomNav() {
               <Icon>{it.icon}</Icon>
               {it.badge ? (
                 <span
+                  key={it.href === '/panier' ? `bottom-cart-badge-${cartPulseKey}` : undefined}
                   aria-hidden="true"
                   className={`absolute flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
+                    it.href === '/panier' && cartPulseKey > 0 ? 'ftv-cart-pulse' : ''
+                  } ${
                     it.active
                       ? '-top-0.5 -right-0.5 border-2 border-white bg-[#F2C4D2] text-[#1E1A24]'
                       : 'top-1 right-1 bg-[#C2647F] text-white'

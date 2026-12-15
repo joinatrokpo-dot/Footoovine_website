@@ -13,7 +13,7 @@ import { logout } from '@/lib/actions/auth'
 export function SiteHeader() {
   const pathname = usePathname()
   const router = useRouter()
-  const { user, cartItems, favorites, setCartOpen, showToast } = useFootoovine()
+  const { user, cartItems, cartPulseKey, favorites, setCartOpen, showToast } = useFootoovine()
 
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -155,7 +155,12 @@ export function SiteHeader() {
           >
             <ShoppingBag aria-hidden="true" className="h-4 w-4" />
             <span className="hidden lg:inline">Panier</span>
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D98FA6] px-1.5 text-[11px] font-bold text-[#1E1A24] tabular-nums">
+            <span
+              key={`desktop-cart-badge-${cartPulseKey}`}
+              className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D98FA6] px-1.5 text-[11px] font-bold text-[#1E1A24] tabular-nums ${
+                cartPulseKey > 0 ? 'ftv-cart-pulse' : ''
+              }`}
+            >
               {cartItems.length}
             </span>
           </button>
@@ -228,7 +233,12 @@ export function SiteHeader() {
             >
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />
               {cartItems.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C2647F] px-1 text-[10px] font-bold text-white tabular-nums">
+                <span
+                  key={`mobile-cart-badge-${cartPulseKey}`}
+                  className={`absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C2647F] px-1 text-[10px] font-bold text-white tabular-nums ${
+                    cartPulseKey > 0 ? 'ftv-cart-pulse' : ''
+                  }`}
+                >
                   {cartItems.length}
                 </span>
               )}

@@ -36,6 +36,7 @@ export function ArticleDetailView({
 
   const [shareOpen, setShareOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
+  const [heartPop, setHeartPop] = useState(false)
   const shareContainerRef = useRef<HTMLDivElement>(null)
   const shareButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -210,12 +211,15 @@ export function ArticleDetailView({
 
             <button
               type="button"
-              onClick={() => toggleFavorite(article.id)}
+              onClick={() => {
+                setHeartPop(!isFav)
+                toggleFavorite(article.id)
+              }}
               aria-label={isFav ? 'Retirer des coups de cœur' : 'Ajouter aux coups de cœur'}
               aria-pressed={isFav}
               className="press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/92"
             >
-              <HeartIcon filled={isFav} size={19} />
+              <HeartIcon filled={isFav} size={19} pop={heartPop} onAnimationEnd={() => setHeartPop(false)} />
             </button>
           </div>
         </div>

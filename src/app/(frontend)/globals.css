@@ -168,15 +168,120 @@
   animation-play-state: paused;
 }
 .press {
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
-.press:active {
+@media (hover: hover) {
+  .press:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+.press:not(:disabled):active {
   transform: scale(0.96);
 }
+
+button:not(:disabled) {
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Article card hover & press micro-interactions */
+.ftv-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ftv-card-img {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .ftv-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-carte);
+  }
+  .ftv-card:hover .ftv-card-img {
+    transform: scale(1.03);
+  }
+}
+.ftv-card:active {
+  transform: scale(0.985);
+}
+
+/* Cart badge single pulse on successful add */
+@keyframes ftv-cart-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(217 143 166 / 0.65);
+  }
+  45% {
+    transform: scale(1.28);
+    box-shadow: 0 0 0 6px rgb(217 143 166 / 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(217 143 166 / 0);
+  }
+}
+.ftv-cart-pulse {
+  animation: ftv-cart-pulse 460ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Favorite heart fill & pop */
+.ftv-heart-svg {
+  transition:
+    fill 200ms ease,
+    stroke 200ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ftv-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.32);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ftv-heart-pop {
+  animation: ftv-heart-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fv-stagger > *,
-  .fv-marquee {
+  .fv-marquee,
+  .ftv-cart-pulse,
+  .ftv-heart-pop {
     animation: none !important;
+  }
+  .press,
+  .press:not(:disabled):hover,
+  .press:not(:disabled):active,
+  button:not(:disabled),
+  button:not(:disabled):active,
+  .ftv-card,
+  .ftv-card:hover,
+  .ftv-card:active,
+  .ftv-card-img,
+  .ftv-card:hover .ftv-card-img,
+  .ftv-heart-svg,
+  .explore-bar,
+  .explore-bar:active {
+    transition: none !important;
+    transform: none !important;
   }
 }
 

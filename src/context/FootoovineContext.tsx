@@ -38,6 +38,7 @@ interface FootoovineContextValue {
   favorites: string[]
   toggleFavorite: (articleId: string) => void
   cartItems: CatalogArticle[]
+  cartPulseKey: number
   cartOpen: boolean
   setCartOpen: (open: boolean) => void
   addToCart: (article: CatalogArticle) => boolean
@@ -130,6 +131,7 @@ export function FootoovineProvider({
   const [cartItems, setCartItems] = useStoredJsonArray<CatalogArticle>(CART_STORAGE_KEY)
   const [selectedArticle, setSelectedArticle] = useState<CatalogArticle | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
+  const [cartPulseKey, setCartPulseKey] = useState(0)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
   const notifications = useMemo(
@@ -175,6 +177,7 @@ export function FootoovineProvider({
       if (alreadyPresent) {
         showToast('Déjà dans ton panier.')
       } else {
+        setCartPulseKey((k) => k + 1)
         showToast(`« ${article.title} » ajouté au panier.`)
       }
       return true
@@ -215,6 +218,7 @@ export function FootoovineProvider({
         favorites,
         toggleFavorite,
         cartItems,
+        cartPulseKey,
         cartOpen,
         setCartOpen,
         addToCart,

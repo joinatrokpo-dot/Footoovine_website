@@ -2,12 +2,22 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useFootoovine } from '@/context/FootoovineContext'
 import { formatFcfa, type CatalogArticle } from '@/lib/prototype-data'
 
-export function HeartIcon({ filled, size = 18 }: { filled: boolean; size?: number }) {
+export function HeartIcon({
+  filled,
+  size = 18,
+  pop = false,
+  onAnimationEnd,
+}: {
+  filled: boolean
+  size?: number
+  pop?: boolean
+  onAnimationEnd?: () => void
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -18,6 +28,8 @@ export function HeartIcon({ filled, size = 18 }: { filled: boolean; size?: numbe
       stroke={filled ? '#9A4864' : '#1E1A24'}
       strokeWidth="1.8"
       strokeLinejoin="round"
+      onAnimationEnd={onAnimationEnd}
+      className={`ftv-heart-svg${pop ? ' ftv-heart-pop' : ''}`}
     >
       <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
     </svg>
@@ -36,9 +48,10 @@ export function ArticleCard({
 }) {
   const { favorites, toggleFavorite } = useFootoovine()
   const fav = favorites.includes(article.id)
+  const [heartPop, setHeartPop] = useState(false)
 
   return (
-    <div className="rounded-[22px] bg-white px-1.5 pt-1.5 pb-3">
+    <div className="ftv-card rounded-[22px] bg-white px-1.5 pt-1.5 pb-3">
       <div className="relative">
         <Link href={`/article/${article.id}`} prefetch className="relative block h-[150px] overflow-hidden rounded-[18px] bg-[#EEEAF4]">
           <Image
@@ -47,17 +60,20 @@ export function ArticleCard({
             fill
             loading={eager ? 'eager' : 'lazy'}
             sizes="200px"
-            className="object-cover"
+            className="ftv-card-img object-cover"
           />
         </Link>
         <button
           type="button"
-          onClick={() => toggleFavorite(article.id)}
+          onClick={() => {
+            setHeartPop(!fav)
+            toggleFavorite(article.id)
+          }}
           aria-label={fav ? 'Retirer des coups de cœur' : 'Ajouter aux coups de cœur'}
           aria-pressed={fav}
           className="press absolute top-1.5 right-1.5 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white"
         >
-          <HeartIcon filled={fav} />
+          <HeartIcon filled={fav} pop={heartPop} onAnimationEnd={() => setHeartPop(false)} />
         </button>
       </div>
       <Link href={`/article/${article.id}`} prefetch className="block">

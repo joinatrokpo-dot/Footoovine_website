@@ -1,10 +1,11 @@
 'use client'
 
-import { CheckCircle2, Flag, Heart, ShoppingCart, X } from 'lucide-react'
+import { CheckCircle2, Flag, ShoppingCart, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 
+import { HeartIcon } from '@/components/sections/home/ArticleCard'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { reportSeller } from '@/lib/actions/reportSeller'
 import { formatFcfa, type CatalogArticle } from '@/lib/prototype-data'
@@ -29,6 +30,7 @@ export function ArticleModal({
   const [reportReason, setReportReason] = useState('')
   const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; text: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [heartPop, setHeartPop] = useState(false)
   const submittingRef = useRef(false)
 
   if (!article) return null
@@ -141,15 +143,19 @@ export function ArticleModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onToggleFavorite(article.id)}
+                  onClick={() => {
+                    setHeartPop(!isFavorite)
+                    onToggleFavorite(article.id)
+                  }}
                   aria-label={isFavorite ? 'Retirer des coups de cœur' : 'Ajouter aux coups de cœur'}
                   aria-pressed={isFavorite}
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#DCD6E3] bg-white hover:border-[#4B4163] cursor-pointer"
+                  className="press inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#DCD6E3] bg-white hover:border-[#4B4163] cursor-pointer"
                 >
-                  <Heart
-                    className={`h-5 w-5 ${
-                      isFavorite ? 'fill-[#C2647F] text-[#C2647F]' : 'text-[#6B6573]'
-                    }`}
+                  <HeartIcon
+                    filled={isFavorite}
+                    size={20}
+                    pop={heartPop}
+                    onAnimationEnd={() => setHeartPop(false)}
                   />
                 </button>
               </div>
