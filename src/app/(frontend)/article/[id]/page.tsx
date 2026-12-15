@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { ArticleDetailView } from '@/components/sections/article/ArticleDetailView'
-import { getArticleWith } from '@/lib/data/catalog'
+import { getArticleWith, getCatalogArticles } from '@/lib/data/catalog'
 import { getMySubmissionsAs } from '@/lib/data/seller'
 import { getPayloadClient, getSession } from '@/lib/payload'
 import { formatFcfa } from '@/lib/prototype-data'
@@ -57,8 +57,20 @@ export default async function ArticlePage({
   const article = await getArticleWith(payload, id)
   if (!article) notFound()
 
-  const mySubmissions = user ? await getMySubmissionsAs(payload, user) : []
+  const [mySubmissions, sameCategory] = await Promise.all([
+    user ? getMySubmissionsAs(payload, user) : Promise.resolve([]),
+    article.category
+      ? getCatalogArticles({ category: article.category, sort: 'recents' })
+      : Promise.resolve([]),
+  ])
   const isOwnArticle = mySubmissions.some((s) => s.id === article.id)
+  const similarArticles = sameCategory.filter((a) => a.id !== article.id).slice(0, 4)
 
-  return <ArticleDetailView article={article} isOwnArticle={isOwnArticle} />
+  return (
+    <ArticleDetailView
+      article={article}
+      isOwnArticle={isOwnArticle}
+      similarArticles={similarArticles}
+    />
+  )
 }
