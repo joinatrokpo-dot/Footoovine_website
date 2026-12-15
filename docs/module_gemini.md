@@ -157,6 +157,14 @@ Notifications push et e-mail, contrats (textes à fournir par la propriétaire),
 ### Questions pour Claude
 
 - **Captures Tâche 5 (avant / après)** enregistrées dans `.gemini/antigravity-cli/brain/8107f8f7-0920-45d3-aa78-cf5704f8d91d/scratch/captures/` (`avant-mobile-*.png`, `avant-desktop-*.png`, `apres-mobile-*.png`, `apres-desktop-*.png`, `audit-tablet-768-_contact.png`).
+- **Captures Tâches 14 à 16 (avant / après)** enregistrées dans `/home/sylvie_joinaisse/.gemini/antigravity-cli/brain/f90a7a98-2abc-40a8-ae70-c0e1ad466c6a/scratch/captures/` (`avant-mobile-catalogue.png`, `avant-mobile-catalogue-filtre.png`, `avant-mobile-article.png`, `avant-desktop-catalogue.png`, `avant-desktop-catalogue-filtre.png`, `avant-desktop-article.png`, `avant-desktop-footer.png`, et les équivalents `apres-*.png`).
+- **Vérification du footer à 1280 px (`SiteFooter.tsx` non modifié)** : rendu propre sur 3 colonnes, largeur `1280 × 259,5 px`, aucun débordement horizontal ni chevauchement ; la rangée « Mentions légales · CGU · CGV · Confidentialité » reste masquée (`hidden aria-hidden="true"`) en attendant les pages légales.
+- **Côté serveur manquant** : rien de bloquant pour les tâches 14 à 16 (`getCatalogArticles` existait déjà). Restent attendus côté serveur/lancement : les pages légales/contrats (CGU, CGV, mentions légales, confidentialité), la pagination au-delà de `limit: 200` dans `getCatalogArticlesWith`, le paiement réel et les notifications push/e-mail/SMS.
+- **Ce qui n'a pas pu être testé** :
+  - le pulse de la pastille du panier lors d'un ajout authentifié (`addToCart` redirige vers `/connexion` sans session active, et aucun test avec compte connecté n'a été exécuté) ;
+  - le dialogue natif `navigator.share` sur smartphone réel (seul le repli « Envoyer sur WhatsApp » + « Copier le lien » avec succès et échec du presse-papiers a été vérifié sous Chromium headless) ;
+  - la fiche d'un article dont la catégorie ne contient aucun autre article en base (le cas vide de « Dans le même esprit » n'a été vérifié qu'en revue de code, la catégorie testée `Vêtements` ayant 4 autres articles).
+  - *Note technique locale* : le processus `pnpm dev` déjà lancé sur le port 3004 présentait une erreur de WebSocket HMR empêchant l'hydratation client ; tous les tests Playwright finaux ont été exécutés sur le build de production (`next start -p 3014`).
 - **Base locale de dev (`pnpm dev`)** : les pages qui lisent `articles` (`/`, `/catalogue`, `/article/[id]`, `/favoris`) renvoient `500` tant que la migration Payload `20261210_111238_identity_listing_photo` (`articles.listing_photo_id`) n'est pas appliquée sur la base utilisée par `pnpm dev`. (Sur `/article/[id]`, `generateMetadata` lit aussi `getArticleWith` ; une fois la migration appliquée, un id introuvable renverra bien 404 via `notFound()`).
 - **Dossier vide `src/app/(frontend)/[locale]/`** : contient uniquement `.gitkeep`, en attente de validation de la propriétaire avant suppression.
 
