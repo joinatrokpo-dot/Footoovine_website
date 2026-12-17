@@ -47,6 +47,7 @@ pnpm seed                # catégories, articles de démo, compte admin ; photos
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | voir §1 |
 | `CRON_SECRET` | `openssl rand -hex 32` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS` | Gmail : `smtp.gmail.com`, port `465`, `footoovine@gmail.com` et un mot de passe d'application (compte Google › Sécurité › Validation en deux étapes › Mots de passe des applications) ; vide = pas d'e-mails envoyés |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `pnpm exec web-push generate-vapid-keys` (une seule fois, à garder) ; vide = pas de notifications push, seulement la cloche |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile (gratuit) ; vide = anti-spam coupé |
 | `ROBOTS_ALLOW_INDEXING` | `false` pendant les tests, `true` au lancement |
 

@@ -4,6 +4,7 @@ import { Bell, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
+import { PushToggle } from '@/components/ui/PushToggle'
 import { useFootoovine } from '@/context/FootoovineContext'
 
 // knob: the 44 px round white button of the lavender prototype's home header (count shown as a dot).
@@ -92,6 +93,8 @@ export function NotificationBell({ knob = false }: { knob?: boolean }) {
               </button>
             )}
           </div>
+
+          <PushToggle onlyWhenOff />
 
           {!user ? (
             <div className="p-5 text-center">

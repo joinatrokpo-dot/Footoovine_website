@@ -5,6 +5,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -15,6 +16,7 @@ import type { AdminPermission } from '@/access/isAdmin'
 import { markNotificationRead } from '@/lib/actions/notifications'
 import type { BellNotification } from '@/lib/data/notifications'
 import type { CatalogArticle } from '@/lib/prototype-data'
+import { claimPush } from '@/lib/pushClient'
 
 export interface SessionUserSummary {
   id: string
@@ -46,6 +48,7 @@ interface FootoovineContextValue {
   clearCart: () => void
   selectedArticle: CatalogArticle | null
   setSelectedArticle: (article: CatalogArticle | null) => void
+  vapidPublicKey: string
   toastMessage: string | null
   showToast: (msg: string) => void
 }
@@ -117,12 +120,14 @@ export function FootoovineProvider({
   initialCommissionRate,
   initialDeliveryFeeFcfa,
   initialNotifications,
+  vapidPublicKey,
 }: {
   children: ReactNode
   initialUser: SessionUserSummary | null
   initialCommissionRate: number
   initialDeliveryFeeFcfa: number
   initialNotifications: BellNotification[]
+  vapidPublicKey: string
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -133,6 +138,11 @@ export function FootoovineProvider({
   const [cartOpen, setCartOpen] = useState(false)
   const [cartPulseKey, setCartPulseKey] = useState(0)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+
+  const userId = initialUser?.id
+  useEffect(() => {
+    if (userId) claimPush(userId).catch((err) => console.error('Notifications de cet appareil', err))
+  }, [userId])
 
   const notifications = useMemo(
     () => initialNotifications.map((n) => (readIds.includes(n.id) ? { ...n, read: true } : n)),
@@ -226,6 +236,7 @@ export function FootoovineProvider({
         clearCart,
         selectedArticle,
         setSelectedArticle,
+        vapidPublicKey,
         toastMessage,
         showToast,
       }}

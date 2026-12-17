@@ -13,6 +13,7 @@ import * as migration_20261208_233955_condition_seconde_vie from './20261208_233
 import * as migration_20261209_103607_media_object_key from './20261209_103607_media_object_key';
 import * as migration_20261210_105116_logins from './20261210_105116_logins';
 import * as migration_20261210_111238_identity_listing_photo from './20261210_111238_identity_listing_photo';
+import * as migration_20261215_223010_push_subscriptions from './20261215_223010_push_subscriptions';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261210_111238_identity_listing_photo.up,
     down: migration_20261210_111238_identity_listing_photo.down,
-    name: '20261210_111238_identity_listing_photo'
+    name: '20261210_111238_identity_listing_photo',
+  },
+  {
+    up: migration_20261215_223010_push_subscriptions.up,
+    down: migration_20261215_223010_push_subscriptions.down,
+    name: '20261215_223010_push_subscriptions'
   },
 ];

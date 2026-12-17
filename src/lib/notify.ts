@@ -1,13 +1,15 @@
 import type { PayloadRequest } from 'payload'
 
 import type { AdminPermission } from '@/access/isAdmin'
+import { schedulePush } from '@/lib/push'
 import type { Notification } from '@/payload-types'
 
 type Notice = { kind: Notification['kind']; message: string; link?: string; order?: number }
 
 // Runs inside the caller's request so notifications commit or roll back with the change that caused them.
 export async function notifyUser(req: PayloadRequest, recipient: number, notice: Notice) {
-  await req.payload.create({ collection: 'notifications', data: { recipient, ...notice }, req })
+  const { id } = await req.payload.create({ collection: 'notifications', data: { recipient, ...notice }, req })
+  schedulePush(req.payload, id)
 }
 
 export async function notifyAdmins(req: PayloadRequest, permission: AdminPermission, notice: Notice) {

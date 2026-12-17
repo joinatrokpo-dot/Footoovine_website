@@ -3,8 +3,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
+import { PushToggle } from '@/components/ui/PushToggle'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { logout } from '@/lib/actions/auth'
+import { releasePush } from '@/lib/pushClient'
 
 // "Mon compte" hub: the lavender prototype has no site header, so selling, admin and logout live here.
 export function AccountMenu() {
@@ -20,6 +22,7 @@ export function AccountMenu() {
   ]
 
   const handleLogout = async () => {
+    await releasePush()
     await logout()
     showToast('À bientôt sur Footoovine.')
     router.push('/')
@@ -45,6 +48,7 @@ export function AccountMenu() {
           </li>
         ))}
       </ul>
+      <PushToggle />
       <button
         type="button"
         onClick={handleLogout}

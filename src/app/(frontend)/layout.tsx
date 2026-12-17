@@ -7,6 +7,7 @@ import { FrontendChrome } from '@/components/layout/FrontendChrome'
 import type { SessionUserSummary } from '@/context/FootoovineContext'
 import { getNotifications } from '@/lib/data/notifications'
 import { getSession } from '@/lib/payload'
+import { vapidPublicKey } from '@/lib/push'
 import { getSettings } from '@/lib/settings'
 import { siteUrl } from '@/lib/site'
 
@@ -60,6 +61,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           initialCommissionRate={commissionRate}
           initialDeliveryFeeFcfa={deliveryFeeFcfa}
           initialNotifications={notifications}
+          vapidPublicKey={vapidPublicKey()}
         >
           {children}
         </FrontendChrome>

@@ -32,7 +32,8 @@
     "payload": "3.94.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -40,6 +41,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/web-push": "^3.6.4",
     "dotenv": "^18.0.10",
     "eslint": "^9.16.0",
     "eslint-config-next": "^16.1.0",

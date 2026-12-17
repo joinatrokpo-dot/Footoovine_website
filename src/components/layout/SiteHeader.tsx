@@ -9,6 +9,7 @@ import { BrandLogo } from '@/components/layout/BrandLogo'
 import { NotificationBell } from '@/components/layout/NotificationBell'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { logout } from '@/lib/actions/auth'
+import { releasePush } from '@/lib/pushClient'
 
 export function SiteHeader() {
   const pathname = usePathname()
@@ -34,6 +35,7 @@ export function SiteHeader() {
   }
 
   const handleLogout = async () => {
+    await releasePush()
     await logout()
     showToast('À bientôt sur Footoovine.')
     router.push('/')
