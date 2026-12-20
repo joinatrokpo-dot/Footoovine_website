@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { userIsAdmin, type AdminPermission } from '@/access/isAdmin'
-import { archivo, poppins, rubik, shrikhand } from '@/app/fonts'
+import { archivo, poppins, rubik } from '@/app/fonts'
 import { FrontendChrome } from '@/components/layout/FrontendChrome'
 import type { SessionUserSummary } from '@/context/FootoovineContext'
 import { getNotifications } from '@/lib/data/notifications'
@@ -21,9 +21,6 @@ export const metadata: Metadata = {
   title: 'Footoovine — Un vide-grenier virtuel, local et convivial',
   description:
     'Donne une seconde vie aux articles que tu n’utilises plus. Achète et vends vêtements, chaussures et accessoires vérifiés par Footoovine.',
-  icons: {
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-  },
 }
 
 export const viewport: Viewport = {
@@ -54,7 +51,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     : null
 
   return (
-    <html lang="fr" className={`${archivo.variable} ${poppins.variable} ${rubik.variable} ${shrikhand.variable}`}>
+    <html lang="fr" className={`${archivo.variable} ${poppins.variable} ${rubik.variable}`}>
       <body className="min-h-dvh bg-[#EEEAF4] text-[#1E1A24] antialiased">
         <FrontendChrome
           initialUser={initialUser}

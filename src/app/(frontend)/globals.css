@@ -82,7 +82,6 @@
   /* Typographie */
   --font-sans: var(--font-rubik), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-logo: var(--font-shrikhand), serif;
 
   /* Arrondis charte (préfixés ftv pour éviter tout conflit avec l'échelle Tailwind par défaut) */
   --radius-ftv-sm: 10px;

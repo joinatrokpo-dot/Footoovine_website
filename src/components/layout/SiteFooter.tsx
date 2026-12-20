@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 
+import { BrandLogo } from '@/components/layout/BrandLogo'
 import {
   FacebookLogo,
   InstagramLogo,
@@ -84,9 +85,7 @@ export function SiteFooter() {
           <div className="grid gap-3 md:grid-cols-12 md:gap-5">
             <div className="space-y-2 md:col-span-4">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-[family-name:var(--font-logo)] text-2xl text-white">
-                  Footoovine
-                </span>
+                <BrandLogo signature className="w-[200px]" />
                 <span className="rounded-full bg-[#4B4163] px-3 py-1 text-[11px] font-bold tracking-wide text-[#F2C4D2]">
                   Shop. Sell. Slay.
                 </span>

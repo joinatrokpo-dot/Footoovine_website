@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { BrandLogo } from '@/components/layout/BrandLogo'
 import { IntroLink } from '@/components/sections/intro/IntroLinks'
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function NotreHistoirePage() {
     <div className="min-h-dvh overflow-hidden bg-[#FAF8F6]">
       <div className="fv-stagger flex min-h-dvh flex-col px-6 pt-14 pb-8">
         <div className="flex items-center justify-between">
-          <span className="font-[family-name:var(--font-logo)] text-[30px] leading-[34px]">Footoovine</span>
+          <BrandLogo className="w-[190px]" />
           <IntroLink href="/" className="py-3.5 text-sm font-medium text-[#6B6573]">
             Passer
           </IntroLink>

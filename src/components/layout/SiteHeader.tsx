@@ -60,7 +60,7 @@ export function SiteHeader() {
             href="/"
             className="inline-flex min-h-11 shrink-0 items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163] focus-visible:ring-offset-2"
           >
-            <BrandLogo />
+            <BrandLogo className="w-[140px] lg:w-[168px]" />
           </Link>
 
           <nav
@@ -202,12 +202,12 @@ export function SiteHeader() {
         <div className="flex h-16 items-center justify-between gap-2">
           <Link
             href="/"
-            className="inline-flex min-h-11 shrink-0 items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
+            className="inline-flex min-h-11 min-w-0 items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
           >
-            <BrandLogo />
+            <BrandLogo className="w-[150px]" />
           </Link>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => setMobileSearchOpen((v) => !v)}

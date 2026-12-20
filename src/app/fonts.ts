@@ -1,6 +1,6 @@
-import { Archivo, Poppins, Rubik, Shrikhand } from 'next/font/google'
+import { Archivo, Poppins, Rubik } from 'next/font/google'
 
-// Lavender prototype type: Archivo (wide, headings), Rubik (body), Shrikhand (wordmark).
+// Lavender prototype type: Archivo (wide, headings), Rubik (body).
 export const archivo = Archivo({
   subsets: ['latin'],
   axes: ['wdth'],
@@ -12,13 +12,6 @@ export const rubik = Rubik({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-rubik',
-  display: 'swap',
-})
-
-export const shrikhand = Shrikhand({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-shrikhand',
   display: 'swap',
 })
 
