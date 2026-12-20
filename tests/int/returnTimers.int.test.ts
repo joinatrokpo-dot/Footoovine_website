@@ -16,9 +16,9 @@ const delivery = { fullName: 'Awa Dossou', phone: '+229 97 00 00 00', address: '
 
 // An order sent by its seller on Dec 7 at 10:00.
 async function sentOrder() {
-  const { member, adminWith } = await makeUsers(payload)
+  const { member, payable, adminWith } = await makeUsers(payload)
   const admin = await adminWith('art@test.bj', ['articles'])
-  const vendeur = await member('v@test.bj')
+  const vendeur = await payable('v@test.bj')
   const acheteur = await member('a@test.bj')
   const article = await publishArticle(payload, await createArticle(payload, vendeur), vendeur, admin)
   const res = await placeOrderAs(payload, acheteur, { articleIds: [String(article.id)], delivery })

@@ -22,6 +22,7 @@ import { submitFinalListing } from '@/lib/actions/seller'
 import {
   calculateCommissionSplit,
   formatFcfa,
+  payoutLabel,
   type OrderRecord,
   type SellerSubmission,
 } from '@/lib/prototype-data'
@@ -31,6 +32,7 @@ interface SellerSpaceProps {
   sales: OrderRecord[]
   earnings: {
     pendingFcfa: number
+    missingNumberFcfa: number
     paidFcfa: number
     payouts: { amountFcfa: number; date: string }[]
   }
@@ -344,7 +346,7 @@ export function SellerSpace({
         />
         <div className="relative">
           <h2 id="mes-revenus" className="text-[13px] text-[#DCD6E3]">
-            Reçu sur ton Mobile Money
+            Ventes confirmées
           </h2>
           <p className="mt-1 text-[32px] leading-9 font-semibold tabular-nums">
             {formatFcfa(earnings.paidFcfa)}
@@ -353,6 +355,14 @@ export function SellerSpace({
             En attente de l’acheteuse : {formatFcfa(earnings.pendingFcfa)} · tu gardes{' '}
             {100 - commissionRate} %
           </p>
+          {earnings.missingNumberFcfa > 0 && (
+            <a
+              href="#coordonnees-reversement"
+              className="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-white underline"
+            >
+              {formatFcfa(earnings.missingNumberFcfa)} à recevoir : ajoute ton numéro Mobile Money
+            </a>
+          )}
           <dl className="mt-4 grid grid-cols-3 gap-2">
             {[
               ['En ligne', onlineCount],
@@ -418,7 +428,7 @@ export function SellerSpace({
                             : 'bg-[#FFF7E6] text-[#B45309]'
                       }`}
                     >
-                      {sale.payoutStatus}
+                      {sale.missingNumber ? 'Numéro Mobile Money manquant' : payoutLabel(sale.payoutStatus)}
                     </span>
                   </div>
                   {sale.statusLabel === 'Payée' && (
@@ -718,12 +728,14 @@ export function SellerSpace({
           Reversements
         </h2>
         <p className="mt-1 text-[13px] leading-[18px] text-[#6B6573]">
-          Ton argent part sur ton Mobile Money dès que l’acheteuse confirme, ou 48 h après la
-          livraison.
+          Dès que l’acheteuse confirme, ou 48 h après la première notification, Footoovine t’envoie
+          ton argent sur ton Mobile Money.
         </p>
 
         {earnings.payouts.length > 0 && (
-          <ul className="mt-3 divide-y divide-[#F4F1F6] rounded-[18px] bg-[#F4F1F6] px-3.5">
+          <>
+          <h3 className="mt-4 text-[13px] font-medium text-[#1E1A24]">Ventes confirmées</h3>
+          <ul className="mt-2 divide-y divide-[#F4F1F6] rounded-[18px] bg-[#F4F1F6] px-3.5">
             {earnings.payouts.map((payout, idx) => (
               <li
                 key={`${payout.date}-${idx}`}
@@ -736,12 +748,13 @@ export function SellerSpace({
                     year: 'numeric',
                   })}
                 </span>
-                <span className="font-semibold text-[#15803D] tabular-nums">
+                <span className="font-semibold text-[#1E1A24] tabular-nums">
                   {formatFcfa(payout.amountFcfa)}
                 </span>
               </li>
             ))}
           </ul>
+          </>
         )}
 
         <form onSubmit={handleUpdatePayout} className="mt-4 space-y-3">

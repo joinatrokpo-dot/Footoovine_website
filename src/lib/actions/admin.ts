@@ -10,6 +10,7 @@ import {
 } from '@/lib/admin'
 import { cancelUnavailableOrderAs } from '@/lib/orders/cancel'
 import { getSession } from '@/lib/payload'
+import { markPayoutPaidAs } from '@/lib/payouts'
 
 // Each action re-checks the admin's permission on the server (in @/lib/admin and the collections' access).
 
@@ -33,6 +34,11 @@ export async function cancelUnavailableOrder(orderId: string) {
   if (!Number.isInteger(id) || id <= 0)
     return { ok: false as const, error: 'Commande introuvable.' }
   return cancelUnavailableOrderAs(payload, user, id)
+}
+
+export async function markPayoutPaid(id: string, reference?: string) {
+  const { payload, user } = await getSession()
+  return markPayoutPaidAs(payload, user, id, reference)
 }
 
 export async function upsertCategory(input: { id?: string; name: string; hasSize: boolean }) {

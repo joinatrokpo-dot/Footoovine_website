@@ -10,7 +10,7 @@ import { Turnstile } from '@/components/ui/Turnstile'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { respondToDelivery, submitClaim } from '@/lib/actions/buyerReturn'
 import type { MyClaim } from '@/lib/data/buyer'
-import { CLAIM_MOTIFS, formatFcfa, type OrderRecord } from '@/lib/prototype-data'
+import { CLAIM_MOTIFS, formatFcfa, payoutLabel, type OrderRecord } from '@/lib/prototype-data'
 
 interface OrderTrackingPanelProps {
   orders: OrderRecord[]
@@ -78,7 +78,7 @@ export function OrderTrackingPanel({
 
       showToast(
         choice === 'ok'
-          ? 'Merci ! Reversement vendeur déclenché.'
+          ? 'Merci ! Ta réponse est enregistrée.'
           : 'Alerte de non-réception enregistrée. Reversement suspendu.',
       )
       router.refresh()
@@ -132,7 +132,7 @@ export function OrderTrackingPanel({
           <p className="mt-1 text-sm text-[#6B6573]">
             6 h après l’envoi du colis, tu reçois une notification pour confirmer la réception
             (rappels toutes les 4 h pendant 48 h). Passé ce délai de 48 h après la première
-            notification, le reversement au vendeur est automatique.
+            notification, la vente est confirmée automatiquement.
           </p>
         </div>
 
@@ -179,8 +179,10 @@ export function OrderTrackingPanel({
         ) : (
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
             {orders.map((order) => {
+              const sent = order.statusLabel === 'Remise au livreur' || order.statusLabel === 'Livrée'
               const awaitingReturn =
-                order.statusLabel === 'Remise au livreur' &&
+                sent &&
+                order.payoutStatus === 'En attente du retour' &&
                 order.deliverySentHoursAgo >= 6 &&
                 !order.buyerReturnChoice
               const isHighlighted = highlightedOrderId === order.id
@@ -221,7 +223,7 @@ export function OrderTrackingPanel({
                             : 'bg-[#FFF7E6] text-[#B45309]'
                       }`}
                     >
-                      {order.payoutStatus}
+                      {payoutLabel(order.payoutStatus)}
                     </span>
                   </div>
 
@@ -242,8 +244,8 @@ export function OrderTrackingPanel({
                         {Math.max(1, 54 - order.deliverySentHoursAgo)} h)
                       </p>
                       <p className="mt-1 text-[11px] text-[#4B4163]">
-                        Sans réponse sous 48 h après la première notification, le reversement au
-                        vendeur devient automatique.
+                        Sans réponse sous 48 h après la première notification, la vente est
+                        confirmée automatiquement.
                       </p>
                       <div className="mt-3 flex flex-col gap-2">
                         <button
@@ -407,7 +409,7 @@ export function OrderTrackingPanel({
                   {order.buyerReturnChoice === 'ok' && (
                     <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#ECFDF3] px-4 py-3 text-xs font-semibold text-[#15803D]">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
-                      <span>Réception confirmée · Reversement vendeur déclenché.</span>
+                      <span>Réception confirmée, merci !</span>
                     </div>
                   )}
 

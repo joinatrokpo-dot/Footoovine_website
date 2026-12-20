@@ -2,6 +2,7 @@ import type { PostgresAdapter } from '@payloadcms/db-postgres'
 import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 
 type Drizzle = PostgresAdapter['sessions'][string]['db']
+export type Transaction = { req: PayloadRequest; db: Drizzle }
 
 // Runs `fn` in one Postgres transaction: `req` for Payload calls, `db` for raw conditional SQL.
 export async function withTransaction<T>(

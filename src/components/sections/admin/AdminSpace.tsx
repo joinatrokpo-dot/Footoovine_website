@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
+import { PayoutsDue } from '@/components/sections/admin/PayoutsDue'
 import { AdminOverview } from '@/components/sections/admin/AdminOverview'
 import type { OwnerTrends } from '@/components/sections/admin/OwnerTrends'
 import { useFootoovine } from '@/context/FootoovineContext'
@@ -29,11 +30,12 @@ import {
   updateSettings,
   upsertCategory,
 } from '@/lib/actions/admin'
-import type { OrderFilter, PendingSubmission } from '@/lib/data/admin'
+import type { OrderFilter, PayoutDue, PendingSubmission } from '@/lib/data/admin'
 import type { PendingIdentity } from '@/lib/identity'
 import {
   calculateCommissionSplit,
   formatFcfa,
+  payoutLabel,
   type OrderRecord,
 } from '@/lib/prototype-data'
 
@@ -76,12 +78,13 @@ interface AdminSpaceProps {
   claims: OpenClaim[]
   reports: SellerReport[]
   finance: AdminFinance | null
+  payoutsDue: PayoutDue[]
   trends?: OwnerTrends | null
   categories: { id?: string; name: string; hasSize: boolean }[]
   commissionRate: number
 }
 
-type SectionKey = 'overview' | 'articles' | 'commandes' | 'reclamations' | 'reglages'
+type SectionKey = 'overview' | 'articles' | 'commandes' | 'reclamations' | 'a_payer' | 'reglages'
 
 export function AdminSpace({
   permissions,
@@ -91,6 +94,7 @@ export function AdminSpace({
   claims,
   reports,
   finance,
+  payoutsDue,
   trends = null,
   categories,
   commissionRate: initialCommissionRate,
@@ -110,6 +114,7 @@ export function AdminSpace({
       count: claims.length + openReportsCount,
       visible: has('reclamations') || has('articles'),
     },
+    { key: 'a_payer', label: 'À payer', count: payoutsDue.filter((p) => !p.test).length, visible: has('reversements') },
     {
       key: 'reglages',
       label: 'Commission & catégories',
@@ -157,6 +162,8 @@ export function AdminSpace({
       }
       showToast(okToast)
       router.refresh()
+    } catch {
+      setErrorMsg('Action non confirmée. Recharge la page avant de réessayer.')
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -203,15 +210,18 @@ export function AdminSpace({
             </nav>
           </div>
 
-          <div className="mt-6 border-t border-white/15 pt-4">
-            <Link
-              href="/cms"
-              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#DCD6E3] hover:text-white"
-            >
-              <span>Secours technique (/cms)</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          {/* /cms is reserved to the main admin (Users access.admin). */}
+          {has('comptes') && (
+            <div className="mt-6 border-t border-white/15 pt-4">
+              <Link
+                href="/cms"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#DCD6E3] hover:text-white"
+              >
+                <span>Secours technique (/cms)</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
         </aside>
 
         {/* Contenu principal */}
@@ -431,7 +441,7 @@ export function AdminSpace({
                             {order.statusLabel}
                           </span>
                           <span className="rounded-full bg-[#FFF7E6] px-2.5 py-0.5 text-[11px] font-bold text-[#B45309]">
-                            {order.payoutStatus}
+                            {payoutLabel(order.payoutStatus)}
                           </span>
                         </div>
                         <p className="mt-1 text-xs text-[#6B6573] tabular-nums">
@@ -546,12 +556,12 @@ export function AdminSpace({
                               onClick={() =>
                                 runAction(
                                   () => resolveClaim(c.id, 'reversement', claimNoteById[c.id]),
-                                  'Réclamation clôturée : reversement déclenché.',
+                                  'Réclamation clôturée : vendeuse à payer.',
                                 )
                               }
                               className="h-11 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                             >
-                              Reverser au vendeur
+                              Payer la vendeuse
                             </button>
                             <button
                               type="button"
@@ -624,6 +634,10 @@ export function AdminSpace({
                 </section>
               )}
             </div>
+          )}
+
+          {section === 'a_payer' && has('reversements') && (
+            <PayoutsDue payouts={payoutsDue} busy={busy} onRunAction={runAction} />
           )}
 
           {/* Section Commission, catégories & finances */}

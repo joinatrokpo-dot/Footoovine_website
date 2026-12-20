@@ -6,10 +6,11 @@ import { toSubmission } from '@/lib/data/seller'
 import { toOrderRecord } from '@/lib/orders/record'
 import { getPendingIdentitiesAs } from '@/lib/identity'
 import { getPayloadClient, requireAdmin } from '@/lib/payload'
+import { isTestPayment } from '@/lib/payment/simulated'
 import type { OrderRecord, SellerSubmission } from '@/lib/prototype-data'
 import { monthlySeries, seriesStart } from '@/lib/rules/monthlySeries'
 import { getSettings as readSettings } from '@/lib/settings'
-import type { Article, Media, Order, User } from '@/payload-types'
+import type { Article, Media, Order, Payout, User } from '@/payload-types'
 
 export { getCategories } from '@/lib/data/catalog'
 export { getPendingIdentitiesAs } from '@/lib/identity'
@@ -128,6 +129,7 @@ export async function getAdminFinanceAs(payload: Payload, user: User | null) {
     payload.find({ collection: 'payouts', depth: 0, limit: 0, pagination: false }),
   ])
   const sum = (list: Order[], f: (o: Order) => number) => list.reduce((s, o) => s + f(o), 0)
+  const owed = (list: Payout[]) => list.reduce((s, p) => s + p.amountFcfa, 0)
   const kept = orders.filter((o) => o.paymentStatus !== 'remboursé')
   return {
     salesFcfa: sum(kept, (o) => o.priceFcfa),
@@ -139,9 +141,41 @@ export async function getAdminFinanceAs(payload: Payload, user: User | null) {
     toPayFcfa: sum(
       orders.filter((o) => o.paymentStatus === 'retenu'),
       (o) => o.sellerShareFcfa,
-    ),
-    paidFcfa: payouts.reduce((s, p) => s + p.amountFcfa, 0),
+    ) + owed(payouts.filter((p) => !p.paidAt)),
+    paidFcfa: owed(payouts.filter((p) => p.paidAt)),
   }
+}
+
+export type PayoutDue = {
+  id: string
+  orderNumber: string
+  sellerLabel: string
+  mobileMoney: string
+  amountFcfa: number
+  confirmedAt: string
+  // Simulated checkout: no money was collected, nothing to send.
+  test: boolean
+}
+
+// Sellers whose sale is confirmed and whose money the team still has to send, oldest first.
+export async function getPayoutsDueAs(payload: Payload, user: User | null): Promise<PayoutDue[]> {
+  assert(user, 'reversements')
+  const { docs } = await payload.find({
+    collection: 'payouts',
+    where: { paidAt: { exists: false } },
+    sort: 'createdAt',
+    depth: 1,
+    limit: 0,
+  })
+  return docs.map((p) => ({
+    id: String(p.id),
+    orderNumber: (typeof p.order === 'object' && p.order.number) || '',
+    sellerLabel: label(p.seller),
+    mobileMoney: (typeof p.seller === 'object' && p.seller.payoutMobileMoney) || '',
+    amountFcfa: p.amountFcfa,
+    confirmedAt: p.createdAt,
+    test: typeof p.order !== 'object' || isTestPayment(p.order.paymentReference),
+  }))
 }
 
 // The main admin's charts: the last 12 months, month by month (Cotonou time).

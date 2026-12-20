@@ -90,6 +90,8 @@ const payoutsOf = async (orderId: number) =>
 test('livraison envoyée → « tout est bon » → reversement unique de la part vendeur', async ({ page, browser }) => {
   const orderId = await buy(page, 'Veste en cuir marron')
   const seller = await sendAndWait6Hours(browser, 'Vendeuse Parakou-03', orderId)
+  // As if a real provider had collected the money: test payments can't be ticked off.
+  await (await db()).update({ collection: 'orders', id: orderId, data: { paymentReference: 'REEL-E2E' } })
 
   // 12 000 FCFA − 30 % de commission = 8 400 FCFA pour la vendeuse, en attente du retour.
   await seller.reload()
@@ -98,15 +100,31 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
   await page.reload()
   const card = orderCard(page, 'Veste en cuir marron')
   await card.getByRole('button', { name: 'Oui, j’ai reçu mon colis, tout est bon.' }).click()
-  await expect(card.getByText('Reversement déclenché')).toBeVisible()
+  await expect(card.getByText('Vente confirmée', { exact: true })).toBeVisible()
 
   const payouts = await payoutsOf(orderId)
   expect(payouts).toHaveLength(1)
   expect(payouts[0].amountFcfa).toBe(8400)
 
+  // The team sees whom to pay and ticks it off once the money is sent.
+  const admin = await login(browser, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, '/admin')
+  await admin.getByRole('button', { name: /À payer/ }).click()
+  const due = admin.getByRole('listitem').filter({ hasText: 'Vendeuse Parakou-03' })
+  await expect(due.getByText('+229 97 00 00 00')).toBeVisible()
+  await expect(due.getByText(/8\s*400 FCFA/)).toBeVisible()
+  await due.getByLabel(/Référence du transfert/).fill('MTN-E2E')
+  await due.getByRole('button', { name: 'Argent envoyé' }).click()
+  await due.getByRole('button', { name: 'Annuler' }).click()
+  expect((await payoutsOf(orderId))[0].paidAt).toBeFalsy()
+  await due.getByRole('button', { name: 'Argent envoyé' }).click()
+  await expect(due.getByText(/Tu as bien envoyé 8\s*400 FCFA à Vendeuse Parakou-03/)).toBeVisible()
+  await due.getByRole('button', { name: 'Oui, c’est envoyé' }).click()
+  await expect(due).toHaveCount(0)
+  expect((await payoutsOf(orderId))[0]).toMatchObject({ reference: 'MTN-E2E' })
+
   await seller.reload()
   await expect(seller.getByText(/En attente de l’acheteuse : 0 FCFA/)).toBeVisible()
-  await expect(seller.getByText('Reversement déclenché')).toBeVisible()
+  await expect(seller.getByText('Vente confirmée', { exact: true })).toBeVisible()
 })
 
 test('colis non reçu → reversement suspendu → l’admin rembourse l’acheteur', async ({ page, browser }) => {

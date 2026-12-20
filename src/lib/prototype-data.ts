@@ -62,6 +62,8 @@ export interface OrderRecord {
   buyerReturnChoice?: 'ok' | 'issue' | 'not_received'
   claimReason?: string
   claimDescription?: string
+  // Sale confirmed, but the seller gave no Mobile Money number (seller's own space only).
+  missingNumber?: boolean
   payoutStatus: 'En attente du retour' | 'Reversement déclenché' | 'Suspendu (réclamation)' | 'Suspendu (non-réception)'
 }
 
@@ -253,5 +255,9 @@ export const INITIAL_ORDERS: OrderRecord[] = [
 export function formatFcfa(amount: number): string {
   return `${new Intl.NumberFormat('fr-FR').format(Math.round(amount))} FCFA`
 }
+
+// What people read for a payout status: the money is sent by hand, so a confirmed sale is not "déclenché".
+export const payoutLabel = (status: OrderRecord['payoutStatus']) =>
+  status === 'Reversement déclenché' ? 'Vente confirmée' : status
 
 export { calculateCommissionSplit } from './rules/commission'

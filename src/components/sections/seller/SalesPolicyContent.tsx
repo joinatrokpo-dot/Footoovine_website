@@ -78,10 +78,11 @@ export function SalesPolicyContent({ commissionRate }: { commissionRate: number 
           <p className="mt-2 text-xs leading-relaxed text-[#6B6573]">
             Dès qu’une commande est payée, tu remets le colis au livreur et cliques sur « Livraison
             envoyée ». L’acheteur reçoit une demande de confirmation 6 h plus tard et dispose d’un
-            délai de <strong className="text-[#1E1A24]">48 h</strong> pour répondre. Le reversement
-            sur ton numéro Mobile Money est déclenché dès qu’il confirme que tout est conforme, ou{' '}
+            délai de <strong className="text-[#1E1A24]">48 h</strong> pour répondre. La vente
+            est confirmée dès qu’il répond que tout est conforme, ou{' '}
             <strong className="text-[#1E1A24]">automatiquement passé le délai de 48 h</strong> sans
-            réclamation ni alerte de non-réception.
+            réclamation ni alerte de non-réception. Footoovine t’envoie alors ta part sur ton numéro
+            Mobile Money.
           </p>
         </div>
       </div>

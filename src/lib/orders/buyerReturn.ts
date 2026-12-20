@@ -4,7 +4,7 @@ import type { Payload } from 'payload'
 import { userHasPermission } from '@/access/isAdmin'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { refund } from '@/lib/payment/simulated'
-import { releasePayout } from '@/lib/payouts'
+import { awaitingMobileMoney, releasePayout } from '@/lib/payouts'
 import { CLAIM_MOTIFS } from '@/lib/prototype-data'
 import type { BuyerReturnChoice } from '@/lib/rules/payoutDecision'
 import { withTransaction } from '@/lib/transaction'
@@ -29,7 +29,8 @@ async function buyersOrder(payload: Payload, user: User | null, orderId: unknown
 async function recordAnswer(db: Db, orderId: number, choice: BuyerReturnChoice, payoutStatus: Order['payoutStatus']) {
   const res = await db.execute(sql`
     UPDATE orders SET buyer_return_choice = ${choice}, payout_status = ${payoutStatus}, updated_at = now()
-    WHERE id = ${orderId} AND status = 'Remise au livreur' AND buyer_return_choice IS NULL
+    WHERE id = ${orderId} AND status IN ('Remise au livreur', 'Livrée') AND delivery_sent_at IS NOT NULL
+      AND buyer_return_choice IS NULL
       AND payout_status = 'En attente du retour'
     RETURNING id`)
   return res.rows.length === 1
@@ -56,7 +57,11 @@ export async function respondToDeliveryAs(
   if (!order) return NOT_FOUND
 
   if (choice === 'issue') {
-    const open = order.status === 'Remise au livreur' && !order.buyerReturnChoice && order.payoutStatus === 'En attente du retour'
+    const open =
+      (order.status === 'Remise au livreur' || order.status === 'Livrée') &&
+      order.deliverySentAt &&
+      !order.buyerReturnChoice &&
+      order.payoutStatus === 'En attente du retour'
     return open ? { ok: true, next: 'claim_form' } : refusal(payload, order.id)
   }
 
@@ -148,6 +153,13 @@ export async function resolveClaimAs(
   const order = await payload.findByID({ collection: 'orders', id: idOf(claim.order) as number, depth: 0 })
   if (order.paymentStatus !== 'retenu') return { ok: false, error: 'Le paiement de cette commande est déjà réglé.' }
 
+  if (decision === 'reverser' && (await awaitingMobileMoney(payload, order))) {
+    return {
+      ok: false,
+      error: 'La vendeuse n’a pas encore donné son numéro Mobile Money. Elle est prévenue : réessaie quand il sera enregistré.',
+    }
+  }
+
   const status = decision === 'reverser' ? 'résolue_reversement' : 'résolue_remboursement'
   const total = order.priceFcfa + order.deliveryFeeFcfa
   // Conditional updates: if two team members settle the same claim at once, only one goes through.
@@ -156,7 +168,12 @@ export async function resolveClaimAs(
       UPDATE claims SET status = ${status}, admin_note = ${adminNote ?? null}, updated_at = now()
       WHERE id = ${claim.id} AND status = 'ouverte' RETURNING id`)
     if (claimRes.rows.length !== 1) return false
-    if (decision === 'reverser') return true
+    if (decision === 'reverser') {
+      // Same transaction: if the payout fails, the claim stays open and the team can try again.
+      const payout = await releasePayout(payload, order.id, 'admin', new Date(), { req, db })
+      if (payout !== 'released') throw new Error('Paiement déjà réglé')
+      return true
+    }
 
     const orderRes = await db.execute(sql`
       UPDATE orders SET status = 'Annulée', payment_status = 'remboursé', updated_at = now()
@@ -170,6 +187,5 @@ export async function resolveClaimAs(
     return true
   })
   if (!settled) return { ok: false, error: 'Réclamation déjà traitée.' }
-  if (decision === 'reverser') await releasePayout(payload, order.id, 'admin')
   return { ok: true }
 }

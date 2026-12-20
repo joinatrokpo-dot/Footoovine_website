@@ -14,6 +14,7 @@ import * as migration_20261209_103607_media_object_key from './20261209_103607_m
 import * as migration_20261210_105116_logins from './20261210_105116_logins';
 import * as migration_20261210_111238_identity_listing_photo from './20261210_111238_identity_listing_photo';
 import * as migration_20261215_223010_push_subscriptions from './20261215_223010_push_subscriptions';
+import * as migration_20261220_170128_payouts_paid_by_hand from './20261220_170128_payouts_paid_by_hand';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261215_223010_push_subscriptions.up,
     down: migration_20261215_223010_push_subscriptions.down,
-    name: '20261215_223010_push_subscriptions'
+    name: '20261215_223010_push_subscriptions',
+  },
+  {
+    up: migration_20261220_170128_payouts_paid_by_hand.up,
+    down: migration_20261220_170128_payouts_paid_by_hand.down,
+    name: '20261220_170128_payouts_paid_by_hand'
   },
 ];

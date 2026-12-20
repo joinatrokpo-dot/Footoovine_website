@@ -1,8 +1,10 @@
+import { sql } from '@payloadcms/db-postgres'
 import { createLocalReq, type Payload, type TaskConfig } from 'payload'
 
 import { notifyUser } from '@/lib/notify'
 import { releasePayout } from '@/lib/payouts'
 import { returnTimeline } from '@/lib/rules/returnTimeline'
+import { withTransaction } from '@/lib/transaction'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
 const date = (v?: string | null) => (v ? new Date(v) : null)
@@ -17,7 +19,7 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
     collection: 'orders',
     where: {
       and: [
-        { status: { equals: 'Remise au livreur' } },
+        { status: { in: ['Remise au livreur', 'Livrée'] } },
         { deliverySentAt: { exists: true } },
         { payoutStatus: { equals: 'En attente du retour' } },
       ],
@@ -36,18 +38,28 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
     const firstNoticeAt = date(order.firstNoticeAt)
     const t = returnTimeline(firstNoticeAt, new Date(order.deliverySentAt!), now, date(order.lastReminderAt))
     const buyer = idOf(order.buyer) as number
-    const link = `/compte/acheteur/commandes/${order.id}`
+    // Only the date column is written, and only if the buyer, the team or a refund did not act in the meantime.
+    const notifyAndDate = (
+      column: 'first_notice_at' | 'last_reminder_at',
+      notice: { kind: 'retour_colis' | 'rappel_retour'; message: string },
+    ) =>
+      withTransaction(payload, async (tx, db) => {
+        const res = await db.execute(sql`
+          UPDATE orders SET ${sql.identifier(column)} = ${now.toISOString()}, updated_at = now()
+          WHERE id = ${order.id} AND payout_status = 'En attente du retour' AND payment_status = 'retenu'
+            AND buyer_return_choice IS NULL RETURNING id`)
+        if (res.rows.length !== 1) return false
+        await notifyUser(tx, buyer, { ...notice, link: `/compte/acheteur/commandes/${order.id}`, order: order.id })
+        return true
+      })
 
     if (!firstNoticeAt) {
       if (now < t.firstNoticeDueAt) continue
-      await notifyUser(req, buyer, {
+      const sent = await notifyAndDate('first_notice_at', {
         kind: 'retour_colis',
         message: `Avez-vous reçu votre colis (commande ${order.number}) ? Vous avez 48 h pour répondre.`,
-        link,
-        order: order.id,
       })
-      await payload.update({ collection: 'orders', id: order.id, data: { firstNoticeAt: now.toISOString() }, req })
-      stats.notices++
+      if (sent) stats.notices++
       continue
     }
     if (t.deadlinePassed) {
@@ -55,14 +67,11 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
       continue
     }
     if (t.nextReminderAt && now >= t.nextReminderAt) {
-      await notifyUser(req, buyer, {
+      const sent = await notifyAndDate('last_reminder_at', {
         kind: 'rappel_retour',
         message: `Rappel : confirmez la réception de votre commande ${order.number}.`,
-        link,
-        order: order.id,
       })
-      await payload.update({ collection: 'orders', id: order.id, data: { lastReminderAt: now.toISOString() }, req })
-      stats.reminders++
+      if (sent) stats.reminders++
     }
   }
   return stats

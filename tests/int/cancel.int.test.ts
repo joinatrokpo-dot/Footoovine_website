@@ -16,10 +16,10 @@ const delivery = { fullName: 'Awa Dossou', phone: '+229 97 00 00 00', address: '
 
 // A paid 5 000 FCFA order.
 async function paidOrder() {
-  const { member, adminWith } = await makeUsers(payload)
+  const { member, payable, adminWith } = await makeUsers(payload)
   const admin = await adminWith('art@test.bj', ['articles'])
   const gestion = await adminWith('cmd@test.bj', ['commandes'])
-  const vendeur = await member('v@test.bj')
+  const vendeur = await payable('v@test.bj')
   const acheteur = await member('a@test.bj')
   const article = await publishArticle(payload, await createArticle(payload, vendeur), vendeur, admin)
   const res = await placeOrderAs(payload, acheteur, { articleIds: [String(article.id)], delivery })
@@ -71,5 +71,24 @@ describe('Article indisponible : annulation et remboursement', () => {
     await respondToDeliveryAs(payload, acheteur, orderId, 'ok')
     expect((await cancelUnavailableOrderAs(payload, gestion, orderId)).ok).toBe(false)
     expect((await payload.findByID({ collection: 'orders', id: orderId })).paymentStatus).toBe('reversé')
+  })
+
+  it('annulée à l’instant où la vendeuse signale l’envoi → reste annulée et remboursée', async () => {
+    const { gestion, vendeur, orderId } = await paidOrder()
+    const racing = new Proxy(payload, {
+      get(target, key) {
+        const value = Reflect.get(target, key)
+        if (key !== 'findByID') return typeof value === 'function' ? value.bind(target) : value
+        return async (args: Parameters<Payload['findByID']>[0]) => {
+          const doc = await target.findByID(args)
+          await cancelUnavailableOrderAs(payload, gestion, orderId)
+          return doc
+        }
+      },
+    })
+    expect((await markDeliverySentAs(racing, vendeur, orderId)).ok).toBe(false)
+    const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0 })
+    expect(order).toMatchObject({ status: 'Annulée', paymentStatus: 'remboursé' })
+    expect(order.deliverySentAt).toBeFalsy()
   })
 })

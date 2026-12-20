@@ -325,6 +325,8 @@ export interface Payout {
   seller: number | User;
   amountFcfa: number;
   reference?: string | null;
+  paidAt?: string | null;
+  paidBy?: (number | null) | User;
   trigger: 'acheteur' | 'automatique' | 'admin';
   updatedAt: string;
   createdAt: string;
@@ -768,6 +770,8 @@ export interface PayoutsSelect<T extends boolean = true> {
   seller?: T;
   amountFcfa?: T;
   reference?: T;
+  paidAt?: T;
+  paidBy?: T;
   trigger?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -1,6 +1,8 @@
-import { createLocalReq, type Payload } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
+import type { Payload } from 'payload'
 
 import { notifyUser } from '@/lib/notify'
+import { withTransaction } from '@/lib/transaction'
 import type { User } from '@/payload-types'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
@@ -18,17 +20,19 @@ export async function markDeliverySentAs(
   if (!order || idOf(order.seller) !== user.id) return { ok: false, error: 'Commande introuvable.' }
   if (order.deliverySentAt || order.status !== 'Payée') return { ok: false, error: 'La livraison est déjà signalée.' }
 
-  // shortcut: check-then-update is not atomic; two clicks in the same instant both pass. Harmless today (same data).
-  await payload.update({
-    collection: 'orders',
-    id: order.id,
-    data: { deliverySentAt: now.toISOString(), status: 'Remise au livreur' },
+  // Conditional update of these columns only: a cancellation made at the same instant is never overwritten.
+  const sent = await withTransaction(payload, async (req, db) => {
+    const res = await db.execute(sql`
+      UPDATE orders SET status = 'Remise au livreur', delivery_sent_at = ${now.toISOString()}, updated_at = now()
+      WHERE id = ${order.id} AND status = 'Payée' AND payment_status = 'retenu' AND delivery_sent_at IS NULL RETURNING id`)
+    if (res.rows.length !== 1) return false
+    await notifyUser(req, idOf(order.buyer) as number, {
+      kind: 'commande',
+      message: `Votre commande ${order.number} a été remise au livreur.`,
+      link: `/compte/acheteur/commandes/${order.id}`,
+      order: order.id,
+    })
+    return true
   })
-  await notifyUser(await createLocalReq({}, payload), idOf(order.buyer) as number, {
-    kind: 'commande',
-    message: `Votre commande ${order.number} a été remise au livreur.`,
-    link: `/compte/acheteur/commandes/${order.id}`,
-    order: order.id,
-  })
-  return { ok: true }
+  return sent ? { ok: true } : { ok: false, error: 'Cette commande a déjà été envoyée ou annulée.' }
 }

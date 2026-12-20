@@ -7,6 +7,7 @@ import {
   getAdminOrdersAs,
   getOpenClaimsAs,
   getOwnerTrendsAs,
+  getPayoutsDueAs,
   getPendingIdentitiesAs,
   getPendingSubmissionsAs,
   getSellerReportsAs,
@@ -26,7 +27,7 @@ export default async function AdminPage() {
   const user = await requireAdmin()
   const payload = await getPayloadClient()
 
-  const [submissions, identities, orders, claims, reports, finance, trends, categories, settings] =
+  const [submissions, identities, orders, claims, reports, finance, payoutsDue, trends, categories, settings] =
     await Promise.all([
       userHasPermission(user, 'articles')
         ? getPendingSubmissionsAs(payload, user)
@@ -42,6 +43,7 @@ export default async function AdminPage() {
       userHasPermission(user, 'reversements')
         ? getAdminFinanceAs(payload, user)
         : Promise.resolve(null),
+      userHasPermission(user, 'reversements') ? getPayoutsDueAs(payload, user) : Promise.resolve([]),
       userHasPermission(user, 'comptes') ? getOwnerTrendsAs(payload, user) : Promise.resolve(null),
       getCategoriesWith(payload),
       getSettings(payload),
@@ -56,6 +58,7 @@ export default async function AdminPage() {
       claims={claims}
       reports={reports}
       finance={finance}
+      payoutsDue={payoutsDue}
       trends={trends}
       categories={categories}
       commissionRate={settings.commissionRate}

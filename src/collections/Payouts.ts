@@ -8,7 +8,7 @@ const read: Access = ({ req: { user } }): boolean | Where => {
 }
 
 // One payout per order, enforced by the unique index on `order`: a seller is never paid twice.
-// Append-only: created by releasePayout, never edited or deleted.
+// The team sends the money by hand: releasePayout creates the row (money owed), markPayoutPaidAs fills paidAt once.
 export const Payouts: CollectionConfig = {
   slug: 'payouts',
   labels: { singular: 'Reversement', plural: 'Reversements' },
@@ -19,7 +19,9 @@ export const Payouts: CollectionConfig = {
     { name: 'order', label: 'Commande', type: 'relationship', relationTo: 'orders', required: true, unique: true },
     { name: 'seller', label: 'Vendeur', type: 'relationship', relationTo: 'users', required: true, index: true },
     { name: 'amountFcfa', label: 'Montant (FCFA)', type: 'number', required: true },
-    { name: 'reference', label: 'Référence', type: 'text' },
+    { name: 'reference', label: 'Référence du transfert', type: 'text' },
+    { name: 'paidAt', label: 'Argent envoyé le', type: 'date', index: true },
+    { name: 'paidBy', label: 'Envoyé par', type: 'relationship', relationTo: 'users' },
     {
       name: 'trigger',
       label: 'Déclenché par',

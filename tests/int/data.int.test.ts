@@ -218,6 +218,7 @@ describe('Fonctions serveur pour le front', () => {
     const res2 = await placeOrderAs(payload, acheteur, { articleIds: [String(b.id)], delivery })
     if (!res.ok || !res2.ok) throw new Error('commande')
     const orderId = Number(res.orders[0].id)
+    await payload.update({ collection: 'users', id: vendeur.id, data: { payoutMobileMoney: '+229 97 00 00 00' } })
     await markDeliverySentAs(payload, vendeur, orderId)
     await respondToDeliveryAs(payload, acheteur, orderId, 'ok')
 
@@ -239,8 +240,8 @@ describe('Fonctions serveur pour le front', () => {
       salesFcfa: 11000,
       commissionsFcfa: 3300,
       refundsFcfa: 0,
-      toPayFcfa: 4200,
-      paidFcfa: 3500,
+      toPayFcfa: 7700, // nothing sent by the team yet
+      paidFcfa: 0,
     })
     expect(await getAdminOrdersAs(payload, finance, 'a_remettre')).toHaveLength(1)
   })
