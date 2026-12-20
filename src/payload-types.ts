@@ -913,9 +913,6 @@ export interface Setting {
    * Part prélevée sur le prix de l’article (hors livraison). Le vendeur reçoit le reste.
    */
   commissionRate: number;
-  /**
-   * Payés par l’acheteur, en plus du prix de l’article.
-   */
   deliveryFeeFcfa: number;
   updatedAt?: string | null;
   createdAt?: string | null;

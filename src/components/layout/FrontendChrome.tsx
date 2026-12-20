@@ -82,14 +82,12 @@ export function FrontendChrome({
   children,
   initialUser,
   initialCommissionRate,
-  initialDeliveryFeeFcfa,
   initialNotifications,
   vapidPublicKey,
 }: {
   children: ReactNode
   initialUser: SessionUserSummary | null
   initialCommissionRate: number
-  initialDeliveryFeeFcfa: number
   initialNotifications: BellNotification[]
   vapidPublicKey: string
 }) {
@@ -97,7 +95,6 @@ export function FrontendChrome({
     <FootoovineProvider
       initialUser={initialUser}
       initialCommissionRate={initialCommissionRate}
-      initialDeliveryFeeFcfa={initialDeliveryFeeFcfa}
       initialNotifications={initialNotifications}
       vapidPublicKey={vapidPublicKey}
     >

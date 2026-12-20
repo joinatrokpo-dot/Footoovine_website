@@ -40,7 +40,7 @@ export async function upsertCategory(input: { id?: string; name: string; hasSize
   return upsertCategoryAs(payload, user, input)
 }
 
-export async function updateSettings(input: { commissionRate?: number; deliveryFeeFcfa?: number }) {
+export async function updateSettings(input: { commissionRate?: number }) {
   const { payload, user } = await getSession()
   return updateSettingsAs(payload, user, input)
 }

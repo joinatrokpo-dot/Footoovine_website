@@ -30,7 +30,7 @@ describe('Passage de commande', () => {
     await resetCollections(payload, ['media', 'users'])
   })
   afterEach(async () => {
-    await payload.updateGlobal({ slug: 'settings', data: { commissionRate: 30, deliveryFeeFcfa: 1000 } })
+    await payload.updateGlobal({ slug: 'settings', data: { commissionRate: 30 } })
   })
   afterAll(async () => payload?.destroy())
 
@@ -42,7 +42,7 @@ describe('Passage de commande', () => {
     const order = await orderOf(res.orders[0].id)
     expect(order).toMatchObject({
       priceFcfa: 5000,
-      deliveryFeeFcfa: 1000,
+      deliveryFeeFcfa: 0,
       commissionRate: 30,
       commissionFcfa: 1500,
       sellerShareFcfa: 3500,
@@ -52,7 +52,7 @@ describe('Passage de commande', () => {
     })
     expect(order.number).toMatch(/^CMD-\d{4}-\d{3,}$/)
     expect(order.paymentReference).toBeTruthy()
-    expect(res.orders[0]).toMatchObject({ priceFcfa: 5000, deliveryFeeFcfa: 1000, articleTitle: 'Chemise' })
+    expect(res.orders[0]).toMatchObject({ priceFcfa: 5000, deliveryFeeFcfa: 0, articleTitle: 'Chemise' })
     expect((await payload.findByID({ collection: 'articles', id: article.id })).sold).toBe(true)
   })
 
@@ -101,7 +101,7 @@ describe('Passage de commande', () => {
     expect(orders).toHaveLength(2)
     expect(new Set(orders.map((o) => o.checkoutId)).size).toBe(1)
     expect(orders.map((o) => o.priceFcfa).sort()).toEqual([6500, 7000])
-    expect(orders.every((o) => o.deliveryFeeFcfa === 1000)).toBe(true)
+    expect(orders.every((o) => o.deliveryFeeFcfa === 0)).toBe(true)
   })
 
   it("le vendeur voit sa commande sans le téléphone ni l'adresse de l'acheteur", async () => {

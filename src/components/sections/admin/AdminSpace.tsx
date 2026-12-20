@@ -79,7 +79,6 @@ interface AdminSpaceProps {
   trends?: OwnerTrends | null
   categories: { id?: string; name: string; hasSize: boolean }[]
   commissionRate: number
-  deliveryFeeFcfa: number
 }
 
 type SectionKey = 'overview' | 'articles' | 'commandes' | 'reclamations' | 'reglages'
@@ -95,7 +94,6 @@ export function AdminSpace({
   trends = null,
   categories,
   commissionRate: initialCommissionRate,
-  deliveryFeeFcfa: initialDeliveryFeeFcfa,
 }: AdminSpaceProps) {
   const router = useRouter()
   const { showToast } = useFootoovine()
@@ -125,7 +123,6 @@ export function AdminSpace({
   const [feedbackById, setFeedbackById] = useState<Record<string, string>>({})
   const [claimNoteById, setClaimNoteById] = useState<Record<string, string>>({})
   const [commissionRate, setCommissionRate] = useState(initialCommissionRate)
-  const [deliveryFeeFcfa, setDeliveryFeeFcfa] = useState(initialDeliveryFeeFcfa)
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null)
   const [newCategoryName, setNewCategoryName] = useState('')
   const [newCategoryHasSize, setNewCategoryHasSize] = useState(false)
@@ -440,7 +437,7 @@ export function AdminSpace({
                         <p className="mt-1 text-xs text-[#6B6573] tabular-nums">
                           {order.buyerName} ← {order.sellerLabel} · Article{' '}
                           <strong className="text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong>{' '}
-                          + livraison {formatFcfa(order.deliveryFeeFcfa)}
+                          {order.deliveryFeeFcfa > 0 && `+ livraison ${formatFcfa(order.deliveryFeeFcfa)}`}
                         </p>
                       </div>
 
@@ -678,7 +675,7 @@ export function AdminSpace({
                   <div className="flex items-center gap-2">
                     <Percent className="h-5 w-5 text-[#4B4163]" />
                     <h2 className="ftv-titre-2 text-[#1E1A24]">
-                      Commission & frais de livraison
+                      Commission
                     </h2>
                   </div>
 
@@ -721,21 +718,6 @@ export function AdminSpace({
                         </strong>
                       </p>
                     </div>
-
-                    <div>
-                      <label htmlFor="admin-fee" className="block text-xs font-bold text-[#1E1A24]">
-                        Frais de livraison (FCFA)
-                      </label>
-                      <input
-                        id="admin-fee"
-                        type="number"
-                        min={0}
-                        step={100}
-                        value={deliveryFeeFcfa}
-                        onChange={(e) => setDeliveryFeeFcfa(Number(e.target.value) || 0)}
-                        className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] px-3.5 text-sm font-bold text-[#1E1A24] tabular-nums"
-                      />
-                    </div>
                   </div>
 
                   <button
@@ -743,7 +725,7 @@ export function AdminSpace({
                     disabled={busy}
                     onClick={() =>
                       runAction(
-                        () => updateSettings({ commissionRate, deliveryFeeFcfa }),
+                        () => updateSettings({ commissionRate }),
                         'Réglages enregistrés.',
                       )
                     }

@@ -11,7 +11,7 @@ type Result = { ok: true } | { ok: false; error: string }
 
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
 
-// The article cannot be delivered: cancel the order and refund the buyer in full (price + delivery fee).
+// The article cannot be delivered: cancel the order and refund the buyer in full (price, plus the delivery fee older orders paid on the site).
 export async function cancelUnavailableOrderAs(payload: Payload, user: User | null, orderId: number): Promise<Result> {
   if (!userHasPermission(user, 'commandes')) return { ok: false, error: 'Action réservée à l’équipe.' }
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, disableErrors: true })

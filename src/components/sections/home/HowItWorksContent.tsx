@@ -5,10 +5,9 @@ import { calculateCommissionSplit, formatFcfa } from '@/lib/prototype-data'
 
 interface HowItWorksContentProps {
   commissionRate: number
-  deliveryFeeFcfa: number
 }
 
-export function HowItWorksContent({ commissionRate, deliveryFeeFcfa }: HowItWorksContentProps) {
+export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
   const split = calculateCommissionSplit(5000, commissionRate)
 
   const buyerSteps = [
@@ -20,7 +19,7 @@ export function HowItWorksContent({ commissionRate, deliveryFeeFcfa }: HowItWork
     {
       Icon: ShoppingBag,
       title: '2. Commande en quelques clics',
-      desc: `Ajoute au panier, indique ton adresse de livraison (frais : ${formatFcfa(deliveryFeeFcfa)} par vendeur) et valide ta commande.`,
+      desc: 'Ajoute au panier, indique ton adresse et valide ta commande. La livraison se paie une seule fois, au livreur.',
     },
     {
       Icon: Truck,

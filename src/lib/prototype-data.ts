@@ -255,5 +255,3 @@ export function formatFcfa(amount: number): string {
 }
 
 export { calculateCommissionSplit } from './rules/commission'
-
-export const DELIVERY_FEE_FCFA = 1000

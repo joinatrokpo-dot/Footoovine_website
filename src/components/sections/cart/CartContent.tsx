@@ -23,7 +23,7 @@ export function CartContent({
   formId = 'checkout-form',
 }: CartContentProps) {
   const router = useRouter()
-  const { user, deliveryFeeFcfa, clearCart, setCartOpen, showToast } = useFootoovine()
+  const { user, clearCart, setCartOpen, showToast } = useFootoovine()
 
   const [fullName, setFullName] = useState(
     () => [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim(),
@@ -41,9 +41,6 @@ export function CartContent({
   const addressInvalid = Boolean(error && lowerErr.includes('adresse'))
 
   const articlesSubtotal = items.reduce((sum, item) => sum + item.priceFcfa, 0)
-  const sellerCount = new Set(items.map((i) => i.sellerLabel || i.id)).size
-  const deliveryFee = items.length > 0 ? sellerCount * deliveryFeeFcfa : 0
-  const totalAmount = articlesSubtotal + deliveryFee
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -194,7 +191,8 @@ export function CartContent({
           <textarea id={`${formId}-notes`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Créneau, personne qui réceptionne…" className="mt-1.5 w-full resize-none rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 py-3 text-[15px] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <p className="text-xs leading-[17px] text-[#6B6573]">
-          Un proche peut réceptionner le colis. Paiement simulé pour l’instant : aucun débit réel.
+          La livraison se paie une seule fois, au livreur : son prix dépend de ton adresse et l’équipe te l’annonce
+          avant l’envoi. Un proche peut réceptionner le colis. Paiement simulé pour l’instant : aucun débit réel.
         </p>
       </fieldset>
 
@@ -206,14 +204,14 @@ export function CartContent({
           <span>{formatFcfa(articlesSubtotal)}</span>
         </div>
         <div className="mt-1.5 flex justify-between text-sm text-[#6B6573]">
-          <span>Livraison{sellerCount > 1 ? ` (${sellerCount} vendeuses)` : ''}</span>
-          <span>{formatFcfa(deliveryFee)}</span>
+          <span>Livraison</span>
+          <span>À payer au livreur</span>
         </div>
         <div className="mt-3.5 flex items-center justify-between gap-4">
           <div>
             <p className="text-[13px] text-[#6B6573]">Total</p>
             <p className="font-[family-name:var(--font-display)] text-2xl leading-8 font-extrabold tracking-[-.01em] [font-stretch:112%]">
-              {formatFcfa(totalAmount)}
+              {formatFcfa(articlesSubtotal)}
             </p>
           </div>
           <button

@@ -34,10 +34,9 @@ test('parcours d’achat complet : inscription → filtre Neuf → fiche → pan
   await page.getByRole('button', { name: 'Acheter' }).click()
   await expect(page).toHaveURL(/\/panier/)
 
-  // 6. Vérifier le récapitulatif (5 500 + 1 000 = 6 500 FCFA) et renseigner la livraison
+  // 6. Vérifier le récapitulatif (5 500 FCFA, livraison à payer au livreur) et renseigner la livraison
   await expect(page.getByText(/5\s*500 FCFA/).first()).toBeVisible()
-  await expect(page.getByText(/1\s*000 FCFA/).first()).toBeVisible()
-  await expect(page.getByText(/6\s*500 FCFA/).first()).toBeVisible()
+  await expect(page.getByText('À payer au livreur', { exact: true })).toBeVisible()
 
   await page.getByLabel('Nom et prénom').fill('Awa Dossou')
   await page.getByLabel('Téléphone').fill('+229 97 11 22 33')

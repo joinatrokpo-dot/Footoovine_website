@@ -94,11 +94,10 @@ export async function upsertCategoryAs(
 export async function updateSettingsAs(
   payload: Payload,
   user: User | null,
-  input: { commissionRate?: unknown; deliveryFeeFcfa?: unknown },
+  input: { commissionRate?: unknown },
 ): Promise<Result> {
-  const data: { commissionRate?: number; deliveryFeeFcfa?: number } = {}
+  const data: { commissionRate?: number } = {}
   if (input.commissionRate !== undefined) data.commissionRate = Number(input.commissionRate)
-  if (input.deliveryFeeFcfa !== undefined) data.deliveryFeeFcfa = Number(input.deliveryFeeFcfa)
   return attempt(user, (u) =>
     payload.updateGlobal({ slug: 'settings', data, user: u, overrideAccess: false }),
   )

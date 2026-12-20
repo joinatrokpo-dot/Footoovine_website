@@ -59,7 +59,6 @@ export default async function AdminPage() {
       trends={trends}
       categories={categories}
       commissionRate={settings.commissionRate}
-      deliveryFeeFcfa={settings.deliveryFeeFcfa}
     />
   )
 }

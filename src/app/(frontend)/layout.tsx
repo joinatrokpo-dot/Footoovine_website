@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const { payload, user } = await getSession()
-  const [{ commissionRate, deliveryFeeFcfa }, notifications] = await Promise.all([
+  const [{ commissionRate }, notifications] = await Promise.all([
     getSettings(payload),
     getNotifications(),
   ])
@@ -56,7 +56,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <FrontendChrome
           initialUser={initialUser}
           initialCommissionRate={commissionRate}
-          initialDeliveryFeeFcfa={deliveryFeeFcfa}
           initialNotifications={notifications}
           vapidPublicKey={vapidPublicKey()}
         >

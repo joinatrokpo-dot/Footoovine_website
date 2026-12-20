@@ -108,7 +108,7 @@ export function ArticleModal({
               <h2 className="mt-4 text-2xl font-extrabold text-[#1E1A24]">{article.title}</h2>
               <p className="mt-2 ftv-prix text-2xl">{formatFcfa(article.priceFcfa)}</p>
               <p className="mt-1 text-xs text-[#6B6573]">
-                Frais de livraison calculés séparément au moment de la commande.
+                Livraison à payer au livreur, à la réception.
               </p>
 
               <p className="mt-5 text-sm leading-relaxed text-[#1E1A24]">{article.description}</p>

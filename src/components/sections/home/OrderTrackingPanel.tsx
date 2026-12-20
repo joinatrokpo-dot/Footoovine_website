@@ -205,8 +205,10 @@ export function OrderTrackingPanel({
                       </h3>
                       <p className="mt-0.5 text-xs text-[#6B6573]">
                         Vendeur : <strong className="text-[#1E1A24]">{order.sellerLabel}</strong> ·{' '}
-                        Article : <strong className="tabular-nums text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong> +
-                        livraison : <strong className="tabular-nums">{formatFcfa(order.deliveryFeeFcfa)}</strong>
+                        Article : <strong className="tabular-nums text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong>
+                        {order.deliveryFeeFcfa > 0
+                          ? ` + livraison : ${formatFcfa(order.deliveryFeeFcfa)}`
+                          : ' · livraison à payer au livreur'}
                       </p>
                     </div>
 

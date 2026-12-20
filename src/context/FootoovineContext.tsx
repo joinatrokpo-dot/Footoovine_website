@@ -33,7 +33,6 @@ export interface SessionUserSummary {
 interface FootoovineContextValue {
   user: SessionUserSummary | null
   commissionRate: number
-  deliveryFeeFcfa: number
   notifications: BellNotification[]
   unreadNotificationsCount: number
   markAsRead: (id: string) => Promise<void>
@@ -118,14 +117,12 @@ export function FootoovineProvider({
   children,
   initialUser,
   initialCommissionRate,
-  initialDeliveryFeeFcfa,
   initialNotifications,
   vapidPublicKey,
 }: {
   children: ReactNode
   initialUser: SessionUserSummary | null
   initialCommissionRate: number
-  initialDeliveryFeeFcfa: number
   initialNotifications: BellNotification[]
   vapidPublicKey: string
 }) {
@@ -221,7 +218,6 @@ export function FootoovineProvider({
       value={{
         user: initialUser,
         commissionRate: initialCommissionRate,
-        deliveryFeeFcfa: initialDeliveryFeeFcfa,
         notifications,
         unreadNotificationsCount,
         markAsRead,

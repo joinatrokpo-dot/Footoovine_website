@@ -14,7 +14,7 @@ let payload: Payload
 
 const delivery = { fullName: 'Awa Dossou', phone: '+229 97 00 00 00', address: 'Haie Vive, Cotonou' }
 
-// A paid 5 000 FCFA order (+ 1 000 delivery fee).
+// A paid 5 000 FCFA order.
 async function paidOrder() {
   const { member, adminWith } = await makeUsers(payload)
   const admin = await adminWith('art@test.bj', ['articles'])
@@ -39,15 +39,20 @@ describe('Article indisponible : annulation et remboursement', () => {
   })
   afterAll(async () => payload?.destroy())
 
-  it('remboursement intégral de 6 000, acheteur et vendeur prévenus', async () => {
+  // Orders placed before 2026-12-20 also paid 1 000 FCFA of delivery on the site: it must still be refunded.
+  it.each([
+    ['5 000', 0, '5000 FCFA'],
+    ['6 000 (ancienne commande avec livraison)', 1000, '6000 FCFA'],
+  ])('remboursement intégral de %s, acheteur et vendeur prévenus', async (_, deliveryFeeFcfa, amount) => {
     const { gestion, vendeur, acheteur, orderId } = await paidOrder()
+    await payload.update({ collection: 'orders', id: orderId, data: { deliveryFeeFcfa } })
     expect(await cancelUnavailableOrderAs(payload, gestion, orderId)).toEqual({ ok: true })
     expect(await payload.findByID({ collection: 'orders', id: orderId })).toMatchObject({
       status: 'Annulée',
       paymentStatus: 'remboursé',
     })
     for (const id of [acheteur.id, vendeur.id]) {
-      expect((await messages(id)).some((m) => m.includes('annulée') && m.includes('6000 FCFA'))).toBe(true)
+      expect((await messages(id)).some((m) => m.includes('annulée') && m.includes(amount))).toBe(true)
     }
     expect((await cancelUnavailableOrderAs(payload, gestion, orderId)).ok).toBe(false)
   })

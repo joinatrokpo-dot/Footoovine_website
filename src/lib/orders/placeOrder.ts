@@ -45,7 +45,7 @@ function parseInput(
   return { articleIds: ids.sort((a, b) => a - b), delivery: d }
 }
 
-// Checkout: all-or-nothing, one order per seller (each with its own delivery fee, return delay and payout).
+// Checkout: all-or-nothing, one order per seller (each with its own return delay and payout).
 export async function placeOrderAs(
   payload: Payload,
   user: User | null,
@@ -55,7 +55,7 @@ export async function placeOrderAs(
   const parsed = parseInput(input)
   if ('error' in parsed) return { ok: false, error: parsed.error }
 
-  const { commissionRate, deliveryFeeFcfa } = await getSettings(payload)
+  const { commissionRate } = await getSettings(payload)
   try {
     return await withTransaction(payload, async (req, db) => {
       const { docs: articles } = await payload.find({
@@ -101,7 +101,8 @@ export async function placeOrderAs(
             seller: seller.id,
             articles: items.map((a) => a.id),
             priceFcfa,
-            deliveryFeeFcfa,
+            // Delivery is paid once, to the courier: the site never charges it (older orders keep their fee).
+            deliveryFeeFcfa: 0,
             commissionRate,
             commissionFcfa,
             sellerShareFcfa,
@@ -113,7 +114,7 @@ export async function placeOrderAs(
           depth: 0,
           req,
         })
-        const { reference } = await holdPayment(created.id, priceFcfa + deliveryFeeFcfa)
+        const { reference } = await holdPayment(created.id, priceFcfa)
         const order = await payload.update({
           collection: 'orders',
           id: created.id,
