@@ -62,11 +62,17 @@ describe('Users', () => {
     expect(intrus.roles).toEqual(['membre'])
   })
 
-  it("un membre ne peut pas entrer dans /cms, l'admin oui", async () => {
+  it("seule l'admin principale entre dans /cms, pas un membre ni une autre admin", async () => {
     const admin = await newUser('admin@test.bj')
     const membre = await newUser('m@test.bj')
+    const equipe = await payload.update({
+      collection: 'users',
+      id: (await newUser('equipe@test.bj')).id,
+      data: { roles: ['membre', 'admin'], adminPermissions: ['articles', 'commandes', 'reclamations', 'reglages'] },
+    })
     const canAccess = payload.collections.users.config.access.admin!
     expect(await canAccess({ req: { user: { ...membre, collection: 'users' } } } as never)).toBe(false)
+    expect(await canAccess({ req: { user: { ...equipe, collection: 'users' } } } as never)).toBe(false)
     expect(await canAccess({ req: { user: { ...admin, collection: 'users' } } } as never)).toBe(true)
   })
 

@@ -23,7 +23,8 @@ export const Users: CollectionConfig = {
     defaultColumns: ['email', 'firstName', 'lastName', 'roles'],
   },
   access: {
-    admin: ({ req }) => userIsAdmin(req.user),
+    // /cms edits the database directly, past the checks of the site's /admin: main admin only.
+    admin: ({ req }) => userHasPermission(req.user, 'comptes'),
     create: () => true,
     read: ({ req: { user } }) => {
       if (!user) return false
