@@ -83,12 +83,14 @@ export function FrontendChrome({
   initialUser,
   initialCommissionRate,
   initialNotifications,
+  initialFavorites,
   vapidPublicKey,
 }: {
   children: ReactNode
   initialUser: SessionUserSummary | null
   initialCommissionRate: number
   initialNotifications: BellNotification[]
+  initialFavorites: string[]
   vapidPublicKey: string
 }) {
   return (
@@ -96,6 +98,7 @@ export function FrontendChrome({
       initialUser={initialUser}
       initialCommissionRate={initialCommissionRate}
       initialNotifications={initialNotifications}
+      initialFavorites={initialFavorites}
       vapidPublicKey={vapidPublicKey}
     >
       <FrontendChromeInner>{children}</FrontendChromeInner>

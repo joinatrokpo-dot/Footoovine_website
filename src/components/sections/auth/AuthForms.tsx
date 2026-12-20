@@ -12,8 +12,11 @@ import { safeNext } from '@/lib/safeNext'
 
 function getAuthContextMessage(nextPath?: string): string | null {
   const safe = safeNext(nextPath, '')
-  if (safe.startsWith('/panier') || safe.startsWith('/article/')) {
-    return 'Connecte-toi pour ajouter cet article à ton panier et finaliser ton achat.'
+  if (safe.startsWith('/article/')) {
+    return 'Connecte-toi pour ajouter cet article à ton panier ou à tes coups de cœur.'
+  }
+  if (safe.startsWith('/panier')) {
+    return 'Connecte-toi pour retrouver ton panier et finaliser ton achat.'
   }
   if (safe.startsWith('/favoris')) {
     return 'Connecte-toi pour retrouver tes coups de cœur.'

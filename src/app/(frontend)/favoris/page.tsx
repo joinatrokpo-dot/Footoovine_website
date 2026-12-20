@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 
 import { FavoritesView } from '@/components/sections/home/FavoritesView'
-import { getCatalogArticlesWith } from '@/lib/data/catalog'
-import { getPayloadClient } from '@/lib/payload'
+import { getMyFavorites } from '@/lib/data/favorites'
+import { getCurrentUser } from '@/lib/payload'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default async function FavorisPage() {
-  const articles = await getCatalogArticlesWith(await getPayloadClient(), { sort: 'recents' })
-  return <FavoritesView articles={articles} />
+  if (!(await getCurrentUser())) redirect('/connexion?next=/favoris')
+
+  return <FavoritesView articles={await getMyFavorites()} />
 }

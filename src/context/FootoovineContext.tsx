@@ -13,6 +13,7 @@ import {
 } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
+import { toggleFavorite as toggleFavoriteAction } from '@/lib/actions/favorites'
 import { markNotificationRead } from '@/lib/actions/notifications'
 import type { BellNotification } from '@/lib/data/notifications'
 import type { CatalogArticle } from '@/lib/prototype-data'
@@ -53,8 +54,8 @@ interface FootoovineContextValue {
 }
 
 const CART_STORAGE_KEY = 'footoovine_cart_v1'
-const FAVORITES_STORAGE_KEY = 'footoovine_favorites_v1'
 const EMPTY_ARRAY_JSON = '[]'
+const LOGIN_FOR_FAVORITE = 'Connecte-toi pour ajouter un coup de cœur.'
 
 const FootoovineContext = createContext<FootoovineContextValue | null>(null)
 
@@ -118,25 +119,34 @@ export function FootoovineProvider({
   initialUser,
   initialCommissionRate,
   initialNotifications,
+  initialFavorites,
   vapidPublicKey,
 }: {
   children: ReactNode
   initialUser: SessionUserSummary | null
   initialCommissionRate: number
   initialNotifications: BellNotification[]
+  initialFavorites: string[]
   vapidPublicKey: string
 }) {
   const router = useRouter()
   const pathname = usePathname()
   const [readIds, setReadIds] = useState<string[]>([])
-  const [favorites, setFavorites] = useStoredJsonArray<string>(FAVORITES_STORAGE_KEY)
-  const [cartItems, setCartItems] = useStoredJsonArray<CatalogArticle>(CART_STORAGE_KEY)
+  const userId = initialUser?.id
+  const [favorites, setFavorites] = useState(initialFavorites)
+  // The server list wins each time the layout is rendered again (sign in, sign out, refresh).
+  const [serverFavorites, setServerFavorites] = useState(initialFavorites)
+  if (serverFavorites !== initialFavorites) {
+    setServerFavorites(initialFavorites)
+    setFavorites(initialFavorites)
+  }
+  // One cart per account; signed out, nothing is ever written, so it stays empty.
+  const [cartItems, setCartItems] = useStoredJsonArray<CatalogArticle>(`${CART_STORAGE_KEY}:${userId ?? 'anon'}`)
   const [selectedArticle, setSelectedArticle] = useState<CatalogArticle | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [cartPulseKey, setCartPulseKey] = useState(0)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
-  const userId = initialUser?.id
   useEffect(() => {
     if (userId) claimPush(userId).catch((err) => console.error('Notifications de cet appareil', err))
   }, [userId])
@@ -153,24 +163,42 @@ export function FootoovineProvider({
     }, 3500)
   }, [])
 
-  const toggleFavorite = useCallback(
-    (articleId: string) => {
-      setFavorites((prev) =>
-        prev.includes(articleId) ? prev.filter((id) => id !== articleId) : [...prev, articleId],
-      )
+  // Sends the visitor to the login page, then back to where they were.
+  const requireLogin = useCallback(
+    (message: string) => {
+      setSelectedArticle(null)
+      setCartOpen(false)
+      showToast(message)
+      router.push(`/connexion?next=${encodeURIComponent(`${pathname}${window.location.search}`)}`)
     },
-    [setFavorites],
+    [pathname, router, showToast],
+  )
+
+  const toggleFavorite = useCallback(
+    async (articleId: string) => {
+      if (!userId) return requireLogin(LOGIN_FOR_FAVORITE)
+      const set = (favorite: boolean) =>
+        setFavorites((prev) => [...prev.filter((id) => id !== articleId), ...(favorite ? [articleId] : [])])
+      const before = favorites.includes(articleId)
+      set(!before)
+      try {
+        const res = await toggleFavoriteAction(articleId)
+        if (res.ok) return set(res.favorite)
+        set(before)
+        if (res.needsLogin) requireLogin(res.error)
+        else showToast(res.error)
+      } catch {
+        set(before)
+        showToast('Coup de cœur non enregistré. Vérifie ta connexion internet.')
+      }
+    },
+    [favorites, requireLogin, showToast, userId],
   )
 
   const addToCart = useCallback(
     (article: CatalogArticle) => {
       if (!initialUser) {
-        const search = typeof window !== 'undefined' ? window.location.search : ''
-        const currentPath = `${pathname}${search}`
-        setSelectedArticle(null)
-        setCartOpen(false)
-        showToast('Connecte-toi pour ajouter un article au panier.')
-        router.push(`/connexion?next=${encodeURIComponent(currentPath)}`)
+        requireLogin('Connecte-toi pour ajouter un article au panier.')
         return false
       }
       let alreadyPresent = false
@@ -189,7 +217,7 @@ export function FootoovineProvider({
       }
       return true
     },
-    [initialUser, pathname, router, setCartItems, showToast],
+    [initialUser, requireLogin, setCartItems, showToast],
   )
 
   const removeFromCart = useCallback(

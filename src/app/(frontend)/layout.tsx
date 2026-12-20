@@ -5,6 +5,7 @@ import { userIsAdmin, type AdminPermission } from '@/access/isAdmin'
 import { archivo, poppins, rubik } from '@/app/fonts'
 import { FrontendChrome } from '@/components/layout/FrontendChrome'
 import type { SessionUserSummary } from '@/context/FootoovineContext'
+import { getMyFavoriteIds } from '@/lib/data/favorites'
 import { getNotifications } from '@/lib/data/notifications'
 import { getSession } from '@/lib/payload'
 import { vapidPublicKey } from '@/lib/push'
@@ -31,9 +32,10 @@ export const viewport: Viewport = {
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const { payload, user } = await getSession()
-  const [{ commissionRate }, notifications] = await Promise.all([
+  const [{ commissionRate }, notifications, favorites] = await Promise.all([
     getSettings(payload),
     getNotifications(),
+    getMyFavoriteIds(),
   ])
 
   const initialUser: SessionUserSummary | null = user
@@ -57,6 +59,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           initialUser={initialUser}
           initialCommissionRate={commissionRate}
           initialNotifications={notifications}
+          initialFavorites={favorites}
           vapidPublicKey={vapidPublicKey()}
         >
           {children}
