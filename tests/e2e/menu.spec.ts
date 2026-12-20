@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+
+test.use({ viewport: { width: 390, height: 780 } })
+
+test('menu mobile : recherche, puis fermeture au retour en arrière', async ({ page }) => {
+  await page.goto('/contact')
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  const open = () => page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+
+  await open()
+  await menu.getByRole('searchbox').fill('robe')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/catalogue\?q=robe/)
+  await expect(menu).toBeHidden()
+
+  // Same page, only the search changes: the menu must close on "back" here too.
+  await open()
+  await menu.getByRole('searchbox').fill('jean')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/q=jean/)
+  await open()
+  await page.goBack()
+  await expect(page).toHaveURL(/q=robe/)
+  await expect(menu).toBeHidden()
+
+  await open()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/contact/)
+  await expect(menu).toBeHidden()
+})

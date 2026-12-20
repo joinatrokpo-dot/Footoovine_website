@@ -1,11 +1,12 @@
 'use client'
 
-import { Heart, LogOut, Search, ShieldCheck, ShoppingBag, User, X } from 'lucide-react'
+import { Heart, LogOut, Search, ShieldCheck, ShoppingBag, User } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { BrandLogo } from '@/components/layout/BrandLogo'
+import { MobileMenu } from '@/components/layout/MobileMenu'
 import { NotificationBell } from '@/components/layout/NotificationBell'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { logout } from '@/lib/actions/auth'
@@ -16,7 +17,6 @@ export function SiteHeader() {
   const router = useRouter()
   const { user, cartItems, cartPulseKey, favorites, setCartOpen, showToast } = useFootoovine()
 
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
   const isCatalogue =
@@ -30,7 +30,6 @@ export function SiteHeader() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const q = searchQuery.trim()
-    setMobileSearchOpen(false)
     router.push(q ? `/catalogue?q=${encodeURIComponent(q)}` : '/catalogue')
   }
 
@@ -197,94 +196,16 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Mobile header: lightweight, main nav stays in MobileBottomNav */}
-      <div className="px-4 md:hidden">
-        <div className="flex h-16 items-center justify-between gap-2">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 min-w-0 items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
-          >
-            <BrandLogo className="w-[150px]" />
-          </Link>
-
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((v) => !v)}
-              aria-expanded={mobileSearchOpen}
-              aria-label={mobileSearchOpen ? 'Fermer la recherche' : 'Rechercher'}
-              className="press inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24]"
-            >
-              {mobileSearchOpen ? (
-                <X aria-hidden="true" className="h-4 w-4" />
-              ) : (
-                <Search aria-hidden="true" className="h-4 w-4" />
-              )}
-            </button>
-
-            <NotificationBell />
-
-            <Link
-              href="/panier"
-              aria-label={
-                cartItems.length > 0
-                  ? `Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`
-                  : 'Panier'
-              }
-              className="press relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24]"
-            >
-              <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-              {cartItems.length > 0 && (
-                <span
-                  key={`mobile-cart-badge-${cartPulseKey}`}
-                  className={`absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C2647F] px-1 text-[10px] font-bold text-white tabular-nums ${
-                    cartPulseKey > 0 ? 'ftv-cart-pulse' : ''
-                  }`}
-                >
-                  {cartItems.length}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href={user ? '/compte/acheteur' : '/connexion'}
-              aria-label={user ? 'Mon compte' : 'Connexion'}
-              className={`press inline-flex h-11 w-11 items-center justify-center rounded-full border ${
-                user
-                  ? 'border-[#4B4163] bg-[#EEEAF4] text-[#4B4163]'
-                  : 'border-[#DCD6E3] bg-white text-[#1E1A24]'
-              }`}
-            >
-              <User aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        {mobileSearchOpen && (
-          <form onSubmit={handleSearch} className="pb-3">
-            <div className="relative flex items-center gap-2">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6B6573]"
-              />
-              <input
-                type="search"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher un article…"
-                aria-label="Rechercher un article"
-                className="h-11 flex-1 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-4 pl-10 text-sm text-[#1E1A24] placeholder:text-[#6B6573] focus:border-[#4B4163] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
-              />
-              <button
-                type="submit"
-                className="press h-11 cursor-pointer rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white"
-              >
-                Voir
-              </button>
-            </div>
-          </form>
-        )}
+      {/* Mobile header: menu, logo, notifications. Cart, favorites and account are in MobileBottomNav. */}
+      <div className="grid h-16 grid-cols-[44px_1fr_44px] items-center gap-2 px-3 md:hidden">
+        <MobileMenu onLogout={handleLogout} />
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center justify-self-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]"
+        >
+          <BrandLogo className="w-[168px]" />
+        </Link>
+        <NotificationBell knob />
       </div>
     </header>
   )
