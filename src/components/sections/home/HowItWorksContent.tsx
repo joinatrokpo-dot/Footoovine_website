@@ -1,4 +1,4 @@
-import { CheckCircle2, Coins, Search, ShieldCheck, ShoppingBag, Store, Truck, Upload } from 'lucide-react'
+import { CheckCircle2, Coins, FileSignature, IdCard, Search, ShieldCheck, ShoppingBag, Store, Truck, Upload, UserCheck } from 'lucide-react'
 import Link from 'next/link'
 
 import { calculateCommissionSplit, formatFcfa } from '@/lib/prototype-data'
@@ -30,6 +30,24 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
       Icon: ShieldCheck,
       title: '4. Confirmation ou réclamation (48 h)',
       desc: '6 h après l’envoi, confirme si tout est conforme ou signale un souci avec photos sous 48 h.',
+    },
+  ]
+
+  const sellerOnboardingSteps = [
+    {
+      Icon: UserCheck,
+      title: 'Tes informations',
+      desc: 'Renseigne ton prénom, ton nom, ton numéro et ton adresse.',
+    },
+    {
+      Icon: IdCard,
+      title: 'Ta pièce d’identité',
+      desc: 'Envoie une photo nette (CNI, passeport ou permis). Elle reste privée : seule l’équipe Footoovine la voit.',
+    },
+    {
+      Icon: FileSignature,
+      title: 'L’engagement vendeur',
+      desc: 'Lis et signe l’engagement directement sur le site. Tu reçois une copie par e-mail.',
     },
   ]
 
@@ -115,7 +133,26 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
           <p className="ftv-legende text-[#F2C4D2]">Parcours vendeur</p>
           <h2 className="mt-1 ftv-titre-2 text-white">Comment vendre sur Footoovine</h2>
 
-          <ol className="mt-6 space-y-4">
+          <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4">
+            <p className="text-xs font-bold tracking-wide text-[#F2C4D2] uppercase">
+              Avant ton premier article (une seule fois)
+            </p>
+            <ol className="mt-3 space-y-3">
+              {sellerOnboardingSteps.map(({ Icon, title, desc }) => (
+                <li key={title} className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F2C4D2] text-[#1E1A24]">
+                    <Icon aria-hidden="true" className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-bold text-white">{title}</h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#EEEAF4]">{desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <ol className="mt-4 space-y-4">
             {sellerSteps.map(({ Icon, title, desc }) => (
               <li key={title} className="flex items-start gap-3.5 rounded-2xl bg-[#3A3150]/80 p-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#4B4163]">

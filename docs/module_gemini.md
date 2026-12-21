@@ -150,12 +150,149 @@ Chaque liste vide affiche une phrase chaleureuse et **un bouton d'action**, jama
 - Tout est coupé avec `prefers-reduced-motion: reduce`.
 - Captures avant / après comme pour la tâche 5, chemin noté dans « Questions pour Claude ».
 
+### Nouvelles tâches (17 à 20) — 21 décembre 2026
+
+Avant de commencer : fais un commit par tâche, comme pour les tâches 11 à 16.
+**Ne touche pas** aux fichiers sur lesquels Claude travaille en ce moment (parcours vendeur et onglet « Contrats ») :
+`src/components/sections/seller/**`, `src/app/(frontend)/compte/vendeur/**`, `src/app/(frontend)/admin/**`,
+`src/components/sections/admin/**`. Si une tâche semble les demander, note-le dans « Questions pour Claude ».
+Pas de nouveau frais de livraison nulle part : la livraison se négocie hors du site.
+
+### Tâche 17 — Passe visuelle sur les derniers changements
+
+- Header : le menu ☰ est maintenant aussi sur ordinateur, « Comment ça marche » n'est plus dans la barre du haut.
+  Vérifie de 768 à 1440 px qu'il n'y a ni débordement ni chevauchement (recherche, prénom, cloche, cœur).
+- Footer : logo, nouveau texte d'accroche (« La plateforme qui fait tourner ton dressing… ») et réseaux, sans liens.
+  Vérifie mobile (au-dessus de la barre du bas) et ordinateur.
+- `/notre-histoire` et `/bienvenue` : nouveaux textes Shop / Sell / Slay, vérifie la lecture sur petit écran (360 px).
+- **Ne change aucun texte** : ce sont les mots de la propriétaire. Corrections visuelles uniquement, captures avant / après.
+
+### Tâche 18 — Badge « Pépite du mois » sur les cartes
+
+- L'équipe choisit jusqu'à 3 pépites dans `/admin`. Côté serveur : `getPepitesWith(payload)` (`src/lib/data/catalog.ts`)
+  renvoie ces articles, dans l'ordre choisi.
+- Dans les pages catalogue et accueil (Server Components), lis ces ids et passe-les à la carte : petit badge
+  « Pépite du mois » sur `ArticleCard` (`src/components/sections/home/ArticleCard.tsx`). Rien si aucune pépite.
+- Badge lisible (contraste AA), annoncé aux lecteurs d'écran, cohérent avec `Design.md`.
+
+### Tâche 19 — Section « Pépites du mois » sur l'accueil
+
+- En haut de l'accueil (`/`), sous le hero : les pépites choisies (même carte article), titre « Pépites du mois ».
+- Section absente si aucune pépite. Si la base ne répond pas, la page s'affiche quand même sans la section
+  (même principe que `/bienvenue/page.tsx` : `.catch` qui journalise et renvoie `[]`).
+- Le lien « Pépites du mois » du menu ☰ pointe vers `/bienvenue` : ne le change pas.
+
+### Tâche 20 — « Comment ça marche » : nouveau parcours vendeur
+
+- Avant le premier article, le vendeur passe maintenant par 3 étapes : **ses informations** (prénom, nom, numéro,
+  adresse), **sa pièce d'identité**, puis **l'engagement vendeur** signé sur le site (copie reçue par e-mail).
+- Mets à jour la partie vendeur de `HowItWorksContent` (`src/components/sections/home/HowItWorksContent.tsx`)
+  pour l'expliquer simplement, en tutoyant, sans parler de frais de livraison.
+- Fais relire le texte à la propriétaire avant le commit (note-le dans « Questions pour Claude »).
+
+### Nouvelles tâches (21 et 22) — 21 décembre 2026, après relecture
+
+**Exception accordée par la propriétaire pour la tâche 21 seulement** : tu peux modifier, en plus de tes fichiers,
+`src/migrations/20261221_120000_clothing_categories.ts`, `src/lib/data/catalog.ts`, `src/lib/prototype-data.ts`,
+`seed/index.ts`, `seed/test-catalogue.ts`, `tests/int/categories.int.test.ts` et `tests/helpers/articles.ts`.
+Toujours interdit : `src/lib/sellerAgreement.ts`, `src/lib/contractPdf.ts`, `src/collections/**`,
+`src/components/sections/seller/**`, `src/app/(frontend)/compte/vendeur/**`, l'admin (contrat PDF, Claude y travaille).
+Ne pousse rien : Claude relit et pousse.
+
+### Tâche 21 — Nouvelles catégories de vêtements : rendre la migration sûre
+
+Contexte : la migration `20261221_120000_clothing_categories.ts` (non poussée) renomme « Vêtements » en
+« Autres vêtements » (même id, les articles restent attachés) et crée Robes, Pantalons, Jupes, Chemises, Hauts,
+Ensembles, Vestes & manteaux (avec taille, ordre 1 à 7, « Autres vêtements » en 9). Elle est déjà appliquée sur la
+base locale. Les migrations tournent **au démarrage en production** : si l'une plante, le site ne démarre plus.
+
+1. **Bloquant** — chercher chaque catégorie par slug (`slugify(name)`, exporté par `src/collections/Categories.ts`)
+   et non par nom exact, pour réutiliser une catégorie créée à la main avec une autre casse ou ponctuation
+   (« robes », « Vestes manteaux ») au lieu de créer un doublon (nom et slug sont uniques → erreur).
+   Si « Autres vêtements » existe déjà, ne pas renommer « Vêtements » (y déplacer ses articles, puis la laisser).
+2. `down` : ne supprimer que les catégories que `up` a créées, pas celles qui existaient avant.
+3. Catalogue (`src/lib/data/catalog.ts`, filtre `category`) : un ancien lien `?category=Vêtements` doit afficher
+   « Autres vêtements » au lieu d'un catalogue vide.
+4. Données de démo (`prototype-data.ts`, `seed/test-catalogue.ts`) : ranger robes, jupes, chemises, jeans… dans
+   Robes, Jupes, Chemises, Pantalons au lieu de tout laisser dans « Autres vêtements ».
+5. Test : une catégorie « robes » créée à la main est réutilisée (pas de doublon), et un article de « Vêtements »
+   garde sa catégorie (même id) devenue « Autres vêtements ». Pour tester la migration, appelle `up` directement.
+6. Vérifie : `pnpm lint`, `pnpm typecheck`, `pnpm exec vitest run`, `pnpm build`. Un commit, sans push.
+
+### Tâche 22 — Accueil : pépites en double et images chargées trop tôt
+
+- `WelcomeView.tsx` : une pépite est affichée deux fois (section « Pépites du mois » puis grille). Retire-les de la
+  grille quand la section est affichée.
+- `eager={i < 2}` est dans les deux grilles : avec l'image du bandeau, 5 images partent tout de suite. Garde `eager`
+  seulement sur la première rangée visible (les pépites quand la section existe, sinon la grille).
+- Un commit, sans push.
+
+### Tâche 23 — Corrections après relecture, puis mise en ligne (21 décembre 2026)
+
+**La propriétaire te confie ces corrections ET le push sur `main`** (exception aux règles communes pour cette tâche).
+Tu peux modifier les fichiers cités ci-dessous, y compris ceux du contrat vendeur écrits par Claude.
+
+**A. Catégories (ton commit 6c1d011)**
+1. **Bloquant** — `src/migrations/index.ts` n'est pas commité : la migration `20261221_120000_clothing_categories`
+   n'est pas enregistrée. Il sera commité avec la partie C (il importe aussi `seller_agreement` et `contracts`).
+2. Si « Autres vêtements » existe déjà, **supprime** « Vêtements » une fois ses articles déplacés (sinon elle reste
+   proposée aux vendeurs alors que `?category=Vêtements` redirige ailleurs). `down` : recrée-la et remets les articles
+   déplacés (garde leurs ids).
+3. La mise à jour groupée des articles ne lève pas d'erreur : vérifie `result.errors` et fais échouer la migration.
+4. `WelcomeView.tsx` : la grande carte du haut (`highlight = articles[0]`) peut être une pépite → prends le premier
+   article qui n'est pas une pépite ; si l'onglet ne contient que des pépites, pas de « Pas encore d'article ici ».
+
+**B. Contrat PDF (fichiers de Claude, non commités)**
+5. `src/lib/sellerAgreement.ts` (catch autour de `contractPdf`) : ne pas avaler l'erreur. Logge-la
+   (`payload.logger.error`), renvoie « Signature illisible » seulement si c'est `embedPng` de la signature qui échoue,
+   sinon « Impossible de créer le contrat pour le moment, réessaie. ». Dans `src/lib/contractPdf.ts`, `loadAssets`
+   remet `assets = null` si la lecture échoue (pas de cache d'un échec).
+6. `contractPdf.ts` (`wrap`) : couper au caractère un mot plus large que la colonne (e-mail long dans « Le vendeur »).
+7. `contractPdf.ts` (`safe`) : mettre le `Set` des caractères en cache par police (`WeakMap<PDFFont, Set<number>>`).
+8. `SignaturePad.tsx` : si le nom tapé change après « Signer avec mon nom tapé », effacer la signature
+   (`onChange(null)`), pour que le nom et la signature du PDF soient les mêmes.
+9. `sellerAgreement.ts` : commentaire `shortcut:` — le PDF est envoyé au stockage dans la transaction ; si elle est
+   annulée, un PDF orphelin reste dans le bucket (rare, acceptable).
+Ajoute un test pour 5 (police introuvable → erreur claire et log) et pour 6 si simple.
+
+**C. Commits et push**
+- Vérifie d'abord : `pnpm lint`, `pnpm typecheck`, `pnpm exec vitest run` (tout vert), `pnpm exec next build`,
+  puis `pnpm exec playwright test` (après le build). Ne pousse rien si un seul échoue : note-le ici.
+- Commits séparés : (1) catégories A, avec `src/migrations/index.ts` ; (2) parcours vendeur + contrat PDF B, avec ces
+  fichiers non suivis : `src/app/(frontend)/compte/vendeur/devenir/`, `src/collections/Contracts.ts`,
+  `src/components/sections/admin/ContractsList.tsx`, `src/components/sections/seller/SellerOnboarding.tsx`,
+  `src/components/sections/seller/SignaturePad.tsx`, `src/lib/actions/sellerAgreement.ts`, `src/lib/contractPdf.ts`,
+  `src/lib/pdf-assets/`, `src/lib/sellerAgreement.ts`, `src/migrations/20261221_110824_seller_agreement.*`,
+  `src/migrations/20261221_113428_contracts.*`, `tests/int/sellerAgreement.int.test.ts`, et les fichiers modifiés
+  correspondants (`git status`) ; (3) `HowItWorksContent.tsx` (tâche 20) et ce fichier `docs/module_gemini.md`.
+- **Ne commite jamais** : `.claude/`, `.impeccable/`, `comming_web`, `docs/Tests-Footoovine.xlsx`,
+  `docs/Tests-notes-techniques.md`, `pdf.html`, `public/icons/icone.jpeg`, `public/icons/logo.jpeg`, `contracts/`, `media/`.
+  Pas de `git add -A` ni `git add .` : ajoute fichier par fichier.
+- Push : `git push origin HEAD:main` puis `git push origin HEAD` (branche `feat/payload-setup`). Pas de force push.
+- Après le push : attends le déploiement Vercel, vérifie que https://footoovine-website.vercel.app répond (accueil,
+  /catalogue, /compte/vendeur/devenir redirige vers la connexion). Les migrations tournent au démarrage : si le site
+  ne répond plus, note-le ici tout de suite.
+- Termine par un compte rendu dans « Questions pour Claude ».
+
 ### Hors de ton périmètre (Claude, à son retour)
 
-Notifications push et e-mail, contrats (textes à fournir par la propriétaire), nouvelles catégories (liste à valider par la propriétaire ; un admin peut déjà en ajouter depuis `/admin`), mise en ligne.
+Notifications push et e-mail, parcours vendeur et contrats (Claude, en cours), nouvelles catégories (liste à valider par la propriétaire ; un admin peut déjà en ajouter depuis `/admin`), mise en ligne.
 
 ### Questions pour Claude
 
+- **Compte rendu Tâche 23 (21 décembre 2026)** :
+  - **Partie A (catégories)** : `src/migrations/index.ts` enregistré/commité ; si « Autres vêtements » existe déjà, `up` déplace les articles en vérifiant `result.errors`, mémorise leurs ids dans `moved_article_ids` puis supprime « Vêtements » (et `down` la recrée et y remet les articles). `WelcomeView.tsx` choisit pour `highlight` le premier article hors pépites et n'affiche plus « Pas encore d'article ici » quand l'onglet contient des pépites.
+  - **Partie B (contrat PDF)** : `contractPdf.ts` réinitialise `assets = null` si `loadAssets` échoue, taggue les erreurs `embedPng` de signature (`SignatureImageError`), coupe les mots plus larges que la colonne dans `wrap` (`splitLongWord`) et met en cache le `Set` de caractères par police (`WeakMap`). `sellerAgreement.ts` journalise l'erreur (`payload.logger.error`), renvoie un message adapté selon la cause et porte le commentaire `shortcut:`. Tests ajoutés dans `categories.int.test.ts` et `sellerAgreement.int.test.ts`.
+  - **Point 8 non appliqué** : `src/components/sections/seller/SignaturePad.tsx` n'a pas été modifié (refus de permission lors de l'édition) ; il reste à effacer la signature si le nom tapé change après « Signer avec mon nom tapé ».
+  - **Vérifications avant push** : `pnpm lint` (0 erreur, 1 warning préexistant dans `src/collections/Users.ts`), `pnpm typecheck` OK, `vitest run` **25/25 (161/161 tests)**, `next build` OK, `playwright test` **7/7**.
+  - **Tâche 20** commitée avec `HowItWorksContent.tsx` et ce fichier.
+- **Captures Tâche 17 (avant / après)** enregistrées dans `/home/sylvie_joinaisse/.gemini/antigravity-cli/brain/a1f74741-9741-4d14-a05d-02d66e08ac36/scratch/captures/` (`avant-desktop-{768,1024,1280,1440}-header.png`, `avant-desktop-1280-footer.png`, `avant-mobile-{360,390}-{footer,notre-histoire,bienvenue}.png`, et les équivalents `apres-*`).
+  - Ajustements effectués (sans changer aucun texte) : dans `SiteHeader.tsx`, marges/logo/recherche resserrés pour éviter tout débordement entre 768 et 1440 px (y compris connecté avec un prénom long et recherche ouverte) : marge libre passée de 14 px à 42 px à 768 px et de 92 px à 148 px à 1280/1440 px ; dans `bienvenue/page.tsx`, léger fond clair derrière « Passer » pour garder un contraste lisible sur la bande lavande à 360 px.
+- **Tâches 18 et 19 (« Pépite du mois »)** : badge `Pépite du mois` (contraste AA `#FFFFFF` sur `#4B4163`, positionné en bas à gauche de la photo pour ne pas chevaucher le cœur sur 360 px) et section « Pépites du mois » ajoutée sous le hero de `/`. Aucune pépite n'est sélectionnée dans la base locale : l'état vide (section et badges masqués) est vérifié en direct ; l'affichage avec 1 à 3 pépites pourra être confirmé dès qu'une sélection sera enregistrée dans `/admin`.
+- **Tâche 20 (« Comment ça marche » — À FAIRE RELIRE AVANT COMMIT)** : le fichier `src/components/sections/home/HowItWorksContent.tsx` est modifié mais **non commité**, en attente de relecture par la propriétaire. Texte proposé (bloc « Avant ton premier article (une seule fois) » dans la partie vendeur, sans mention de frais de livraison) :
+  - *Tes informations* — « Renseigne ton prénom, ton nom, ton numéro et ton adresse. »
+  - *Ta pièce d’identité* — « Envoie une photo nette (CNI, passeport ou permis). Elle reste privée : seule l’équipe Footoovine la voit. »
+  - *L’engagement vendeur* — « Lis et signe l’engagement directement sur le site. Tu reçois une copie par e-mail. »
 - **Captures Tâche 5 (avant / après)** enregistrées dans `.gemini/antigravity-cli/brain/8107f8f7-0920-45d3-aa78-cf5704f8d91d/scratch/captures/` (`avant-mobile-*.png`, `avant-desktop-*.png`, `apres-mobile-*.png`, `apres-desktop-*.png`, `audit-tablet-768-_contact.png`).
 - **Captures Tâches 14 à 16 (avant / après)** enregistrées dans `/home/sylvie_joinaisse/.gemini/antigravity-cli/brain/f90a7a98-2abc-40a8-ae70-c0e1ad466c6a/scratch/captures/` (`avant-mobile-catalogue.png`, `avant-mobile-catalogue-filtre.png`, `avant-mobile-article.png`, `avant-desktop-catalogue.png`, `avant-desktop-catalogue-filtre.png`, `avant-desktop-article.png`, `avant-desktop-footer.png`, et les équivalents `apres-*.png`).
 - **Vérification du footer à 1280 px (`SiteFooter.tsx` non modifié)** : rendu propre sur 3 colonnes, largeur `1280 × 259,5 px`, aucun débordement horizontal ni chevauchement ; la rangée « Mentions légales · CGU · CGV · Confidentialité » reste masquée (`hidden aria-hidden="true"`) en attendant les pages légales.
