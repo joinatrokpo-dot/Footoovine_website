@@ -255,9 +255,9 @@ export function ArticleDetailView({
               </span>
             ))}
           </div>
-          <p className="mt-3.5 text-sm leading-5 text-[#6B6573]">
-            {article.description ? `${article.description} ` : ''}Photos vérifiées par l’équipe Footoovine avant publication.
-          </p>
+          {article.description && (
+            <p className="mt-3.5 text-sm leading-5 text-[#6B6573]">{article.description}</p>
+          )}
 
           {!user?.isAdmin && (
             <div className="mt-auto flex gap-2.5 pt-6">
