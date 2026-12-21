@@ -5,7 +5,7 @@ import type { Payload } from 'payload'
 
 import { userIsAdmin } from '@/access/isAdmin'
 import { escape } from '@/lib/email/resetPassword'
-import { sendMail } from '@/lib/email/send'
+import { sendMailAfterResponse } from '@/lib/email/send'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { holdPayment } from '@/lib/payment/simulated'
 import { formatFcfa, type OrderRecord } from '@/lib/prototype-data'
@@ -147,9 +147,9 @@ export async function placeOrderAs(
 
       return { ok: true as const, orders: records }
     })
-    // After the commit: no e-mail for an order that was rolled back. Awaited so Vercel lets it finish.
+    // After the commit: no e-mail for an order that was rolled back.
     const total = result.orders.reduce((sum, o) => sum + o.priceFcfa, 0)
-    await sendMail(payload, {
+    await sendMailAfterResponse(payload, {
       to: user.email,
       firstName: user.firstName,
       subject: 'Ta commande Footoovine est confirmée',

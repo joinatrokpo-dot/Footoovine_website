@@ -2,7 +2,7 @@ import { APIError, type Payload } from 'payload'
 
 import { userIsAdmin } from '@/access/isAdmin'
 import { escape } from '@/lib/email/resetPassword'
-import { sendMail } from '@/lib/email/send'
+import { sendMailAfterResponse } from '@/lib/email/send'
 import { resolveClaimAs } from '@/lib/orders/buyerReturn'
 import type { Article, User } from '@/payload-types'
 
@@ -84,7 +84,7 @@ export async function reviewSubmissionAs(
   const seller = mail && sellerId ? await payload.findByID({ collection: 'users', id: sellerId, depth: 0, disableErrors: true }) : null
   if (result.ok && mail && seller) {
     const title = escape(article!.title)
-    await sendMail(payload, {
+    await sendMailAfterResponse(payload, {
       to: seller.email,
       firstName: seller.firstName,
       subject: mail.subject,

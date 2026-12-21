@@ -1,3 +1,5 @@
+// ".js": also loaded outside Next (migrations, seed, Playwright), where bare 'next/server' does not resolve.
+import { after } from 'next/server.js'
 import type { Payload } from 'payload'
 
 import { siteUrl } from '@/lib/site'
@@ -31,5 +33,25 @@ export async function sendMail(payload: Payload, mail: Mail) {
     await payload.sendEmail({ to: mail.to, subject: mail.subject, html: mailHtml(mail) })
   } catch (err) {
     payload.logger.error({ err }, `E-mail « ${mail.subject} » non envoyé à ${mail.to}`)
+  }
+}
+
+// Sends once the response is out, so a slow SMTP server never delays the visitor.
+// `ready` (optional) is checked just before sending, after the request's transaction has committed.
+export async function sendMailAfterResponse(payload: Payload, mail: Mail, ready?: () => Promise<boolean>) {
+  const send = async () => {
+    try {
+      if (ready && !(await ready())) return
+    } catch (err) {
+      payload.logger.error({ err }, `E-mail « ${mail.subject} » non envoyé à ${mail.to}`)
+      return
+    }
+    await sendMail(payload, mail)
+  }
+  try {
+    after(send)
+  } catch {
+    // Outside a Next.js request (scripts, tests): send now, nothing to wait for.
+    await sendMail(payload, mail)
   }
 }

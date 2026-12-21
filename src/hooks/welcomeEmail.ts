@@ -1,9 +1,7 @@
-// ".js": also loaded outside Next (migrations, seed, Playwright), where bare 'next/server' does not resolve.
-import { after } from 'next/server.js'
 import type { CollectionAfterLoginHook } from 'payload'
 
 import { userIsAdmin } from '@/access/isAdmin'
-import { sendMail } from '@/lib/email/send'
+import { sendMailAfterResponse } from '@/lib/email/send'
 import type { User } from '@/payload-types'
 
 // Sign-ins are counted since then: an older account with no counted sign-in is not new.
@@ -21,8 +19,11 @@ export const welcomeEmail: CollectionAfterLoginHook<User> = async ({ req, user }
     req.payload.logger.error({ err }, `Bienvenue : connexions de ${user.email} illisibles`)
     return
   }
-  const send = () =>
-    sendMail(req.payload, {
+  const countLogins = async () =>
+    (await req.payload.count({ collection: 'logins', where: { user: { equals: user.id } } })).totalDocs
+  await sendMailAfterResponse(
+    req.payload,
+    {
       to: user.email,
       firstName: user.firstName,
       subject: 'Bienvenue sur Footoovine',
@@ -31,11 +32,8 @@ export const welcomeEmail: CollectionAfterLoginHook<User> = async ({ req, user }
         'Donne une seconde vie aux pièces que tu n’utilises plus, ou trouve ta prochaine pépite dans le catalogue.',
       ],
       button: { label: 'Découvrir le catalogue', path: '/catalogue' },
-    })
-  try {
-    after(send)
-  } catch {
-    // Outside a Next.js request (scripts, tests): send now.
-    await send()
-  }
+    },
+    // Once committed, exactly this login is counted. Otherwise it was rolled back: the next login welcomes instead.
+    async () => (await countLogins()) === 1,
+  )
 }

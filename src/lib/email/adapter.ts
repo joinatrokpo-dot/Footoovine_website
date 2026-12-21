@@ -39,6 +39,7 @@ export function emailAdapter() {
         port: Number(process.env.SMTP_PORT || 587),
         secure: Number(process.env.SMTP_PORT) === 465,
         // A slow SMTP server must never hold a login, a validation or an order for minutes.
+        dnsTimeout: 10_000,
         connectionTimeout: 10_000,
         greetingTimeout: 10_000,
         socketTimeout: 15_000,
