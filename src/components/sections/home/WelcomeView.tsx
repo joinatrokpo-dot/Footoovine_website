@@ -38,7 +38,8 @@ export function WelcomeView({
   const highlight = pepites[0] ?? articles[0]
   const otherPepites = pepites.slice(1)
   const shown = articles.filter((a) => !pepiteIdSet.has(a.id) && matchesTab(a))
-  const tabHasPepites = pepites.some(matchesTab)
+  // The first pépite is in the banner, not in the grid.
+  const tabHasPepites = otherPepites.some(matchesTab)
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
