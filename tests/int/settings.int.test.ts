@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { Settings } from '@/globals/Settings'
 import { getSettings } from '@/lib/settings'
 
 import { getTestPayload, resetCollections } from '../helpers/payload'
@@ -16,8 +17,13 @@ describe('Réglages (commission)', () => {
   })
   afterAll(async () => payload?.destroy())
 
-  it('valeur par défaut : 30 %', async () => {
+  it('le taux enregistré est celui lu par le site', async () => {
     expect(await getSettings(payload)).toEqual({ commissionRate: 30 })
+  })
+
+  it('valeur par défaut : 20 %', () => {
+    const field = Settings.fields.find((f) => 'name' in f && f.name === 'commissionRate')
+    expect(field && 'defaultValue' in field ? field.defaultValue : undefined).toBe(20)
   })
 
   it('un taux hors de 0–100 est refusé', async () => {

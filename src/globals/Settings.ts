@@ -25,7 +25,7 @@ export const Settings: GlobalConfig = {
       label: 'Commission Footoovine (%)',
       type: 'number',
       required: true,
-      defaultValue: 30,
+      defaultValue: 20,
       min: 0,
       max: 100,
       admin: { description: 'Part prélevée sur le prix de l’article. Le vendeur reçoit le reste.' },
