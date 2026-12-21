@@ -51,9 +51,12 @@ export default async function BienvenuePage() {
       <div aria-hidden="true" className="absolute top-[300px] left-[180px] h-[26px] w-[360px] -rotate-[32deg] bg-[#BDB3D6] opacity-45" />
 
       <div className="fv-stagger relative flex min-h-dvh flex-col px-6 pt-14 pb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <BrandLogo className="w-[170px]" />
-          <IntroLink href="/" className="py-3.5 text-sm font-medium text-[#6B6573]">
+          <IntroLink
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#FAF8F6]/80 px-3 text-sm font-medium text-[#4B4163] backdrop-blur-[2px]"
+          >
             Passer
           </IntroLink>
         </div>

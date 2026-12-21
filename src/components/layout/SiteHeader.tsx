@@ -53,22 +53,22 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-[#DCD6E3] bg-white/95 backdrop-blur-md">
       {/* Desktop header */}
       <div className="mx-auto hidden h-[76px] max-w-6xl items-center justify-between gap-3 px-4 md:flex lg:gap-4 lg:px-6">
-        <div className="flex items-center gap-3 lg:gap-6">
+        <div className="flex min-w-0 items-center gap-2.5 lg:gap-4">
           <MobileMenu onLogout={handleLogout} />
           <Link
             href="/"
             className="inline-flex min-h-11 shrink-0 items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163] focus-visible:ring-offset-2"
           >
-            <BrandLogo className="w-[140px] lg:w-[168px]" />
+            <BrandLogo className="w-[132px] lg:w-[152px]" />
           </Link>
 
           <nav
             aria-label="Navigation principale"
-            className="flex items-center gap-1 rounded-full bg-[#F4F1F6] p-1"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-[#F4F1F6] p-1"
           >
             <Link
               href="/catalogue"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition md:min-h-10 lg:px-4 ${
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-xs font-bold transition md:min-h-10 lg:px-4 ${
                 isCatalogue
                   ? 'bg-[#4B4163] text-white'
                   : 'text-[#6B6573] hover:text-[#1E1A24]'
@@ -78,7 +78,7 @@ export function SiteHeader() {
             </Link>
             <Link
               href="/compte/vendeur"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition md:min-h-10 lg:px-4 ${
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-xs font-bold transition md:min-h-10 lg:px-4 ${
                 isVendeur ? 'bg-[#4B4163] text-white' : 'text-[#6B6573] hover:text-[#1E1A24]'
               }`}
             >
@@ -87,7 +87,7 @@ export function SiteHeader() {
             {user?.isAdmin && (
               <Link
                 href="/admin"
-                className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition lg:px-4 ${
+                className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition lg:px-4 ${
                   isAdmin ? 'bg-[#1E1A24] text-white' : 'text-[#4B4163] hover:bg-white'
                 }`}
               >
@@ -98,7 +98,7 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 lg:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
           <form onSubmit={handleSearch} className="relative hidden items-center xl:flex">
             <Search
               aria-hidden="true"
@@ -110,7 +110,7 @@ export function SiteHeader() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher une pièce…"
               aria-label="Rechercher un article"
-              className="h-10 w-52 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-3.5 pl-9 text-xs text-[#1E1A24] placeholder:text-[#6B6573] transition focus:w-64 focus:border-[#4B4163] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
+              className="h-10 w-48 rounded-full border border-[#DCD6E3] bg-[#F4F1F6] pr-3 pl-9 text-xs text-[#1E1A24] placeholder:text-[#6B6573] transition focus:w-52 focus:border-[#4B4163] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
             />
           </form>
 
@@ -162,10 +162,10 @@ export function SiteHeader() {
             <div className="flex items-center gap-1.5">
               <Link
                 href="/compte/acheteur"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DCD6E3] bg-[#EEEAF4] px-3.5 text-xs font-bold text-[#4B4163] transition hover:border-[#4B4163]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DCD6E3] bg-[#EEEAF4] px-3 text-xs font-bold text-[#4B4163] transition hover:border-[#4B4163]"
               >
-                <User aria-hidden="true" className="h-3.5 w-3.5" />
-                <span className="hidden max-w-28 truncate xl:inline">{user.firstName || user.email}</span>
+                <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden max-w-24 truncate xl:inline">{user.firstName || user.email}</span>
                 <span className="sr-only xl:hidden">Mon compte</span>
               </Link>
               <button
