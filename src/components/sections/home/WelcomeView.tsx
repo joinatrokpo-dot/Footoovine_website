@@ -35,7 +35,8 @@ export function WelcomeView({
 
   const matchesTab = (a: CatalogArticle) =>
     tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte')
-  const highlight = articles.find((a) => !pepiteIdSet.has(a.id))
+  const highlight = pepites[0] ?? articles[0]
+  const otherPepites = pepites.slice(1)
   const shown = articles.filter((a) => !pepiteIdSet.has(a.id) && matchesTab(a))
   const tabHasPepites = pepites.some(matchesTab)
 
@@ -64,13 +65,13 @@ export function WelcomeView({
         </div>
       )}
 
-      {pepites.length > 0 && (
+      {otherPepites.length > 0 && (
         <section aria-labelledby="pepites-heading" className="mt-[22px]">
           <h2 id="pepites-heading" className="text-lg leading-6 text-[#1E1A24] sm:text-xl">
             Pépites du mois
           </h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {pepites.map((a, i) => (
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {otherPepites.map((a, i) => (
               <ArticleCard key={`pepite-${a.id}`} article={a} eager={i < 2} isPepite />
             ))}
           </div>
@@ -141,7 +142,7 @@ export function WelcomeView({
             <ArticleCard
               key={a.id}
               article={a}
-              eager={pepites.length === 0 && i < 2}
+              eager={otherPepites.length === 0 && i < 2}
             />
           ))}
         </div>
