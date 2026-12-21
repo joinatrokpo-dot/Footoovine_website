@@ -1,7 +1,8 @@
 import { sql } from '@payloadcms/db-postgres'
 import { createLocalReq, type Payload, type TaskConfig } from 'payload'
 
-import { notifyUser } from '@/lib/notify'
+import { sendMail } from '@/lib/email/send'
+import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { releasePayout } from '@/lib/payouts'
 import { returnTimeline } from '@/lib/rules/returnTimeline'
 import { withTransaction } from '@/lib/transaction'
@@ -77,9 +78,111 @@ export async function processReturnTimers(payload: Payload, now = new Date()) {
   return stats
 }
 
+const HOUR = 60 * 60 * 1000
+export const SELLER_REMINDER_EVERY_MS = 24 * HOUR
+export const TEAM_ALERT_AFTER_MS = 48 * HOUR
+
+// Paid orders not handed to the courier yet: the seller is reminded 24 h after payment, then every 24 h
+// (bell, phone, e-mail); the « commandes » team is told once at 48 h. Stops as soon as « Livraison envoyée » is
+// clicked or the order is cancelled. A stopped job catches up with one reminder, not several.
+export async function processLateShipments(payload: Payload, now = new Date()) {
+  const req = await createLocalReq({}, payload)
+  const stats = { sellerReminders: 0, teamAlerts: 0 }
+  const { docs } = await payload.find({
+    collection: 'orders',
+    where: {
+      and: [
+        { status: { equals: 'Payée' } },
+        { deliverySentAt: { exists: false } },
+        { createdAt: { less_than_equal: new Date(now.getTime() - SELLER_REMINDER_EVERY_MS).toISOString() } },
+      ],
+    },
+    depth: 1,
+    limit: 0,
+    req,
+  })
+
+  for (const order of docs) {
+    // One broken order (e.g. seller account deleted) must not stop the reminders of the others.
+    try {
+      const paidAt = new Date(order.createdAt)
+      const seller = typeof order.seller === 'object' ? order.seller : null
+      const sellerId = idOf(order.seller) as number
+      const waitedH = Math.floor((now.getTime() - paidAt.getTime()) / HOUR)
+
+      const lastReminder = date(order.sellerRemindedAt)
+      // The conditional UPDATE writes the date only if the order still waits for the courier: one reminder even if two runs overlap.
+      // No seller left (account deleted): no reminder to send, the team is still alerted below.
+      if (sellerId && (!lastReminder || now.getTime() - lastReminder.getTime() >= SELLER_REMINDER_EVERY_MS)) {
+        const done = await withTransaction(payload, async (tx, db) => {
+          const res = await db.execute(sql`
+            UPDATE orders SET seller_reminded_at = ${now.toISOString()}, updated_at = now()
+            WHERE id = ${order.id} AND status = 'Payée' AND delivery_sent_at IS NULL
+              AND (seller_reminded_at IS NULL OR seller_reminded_at <= ${new Date(now.getTime() - SELLER_REMINDER_EVERY_MS).toISOString()})
+            RETURNING id`)
+          if (res.rows.length !== 1) return false
+          await notifyUser(tx, sellerId, {
+            kind: 'relance_envoi',
+            message: `Commande ${order.number} payée il y a ${waitedH} h : remets le colis au livreur, puis clique sur « Livraison envoyée ».`,
+            link: `/compte/vendeur/commandes/${order.id}`,
+            order: order.id,
+          })
+          return true
+        })
+        if (done) {
+          stats.sellerReminders++
+          if (seller?.email) {
+            await sendMail(payload, {
+              to: seller.email,
+              firstName: seller.firstName,
+              subject: `Ta commande ${order.number} attend le livreur`,
+              paragraphs: [
+                `L’acheteur a payé la commande <strong>${order.number}</strong> il y a ${waitedH} h, et le colis n’est pas encore parti.`,
+                'Remets-le au livreur dès que possible, puis clique sur « Livraison envoyée » dans ton espace vendeur. Tu es payé une fois que l’acheteur l’a reçu.',
+              ],
+              button: { label: 'Voir la commande', path: `/compte/vendeur/commandes/${order.id}` },
+            })
+          }
+        }
+      }
+
+      if (!order.teamAlertedAt && now.getTime() - paidAt.getTime() >= TEAM_ALERT_AFTER_MS) {
+        const done = await withTransaction(payload, async (tx, db) => {
+          const res = await db.execute(sql`
+            UPDATE orders SET team_alerted_at = ${now.toISOString()}, updated_at = now()
+            WHERE id = ${order.id} AND status = 'Payée' AND delivery_sent_at IS NULL AND team_alerted_at IS NULL
+            RETURNING id`)
+          if (res.rows.length !== 1) return false
+          await notifyAdmins(tx, 'commandes', {
+            kind: 'relance_envoi',
+            message: `Commande ${order.number} payée il y a ${waitedH} h et toujours pas remise au livreur : appelle le vendeur.`,
+            link: '/admin?section=commandes',
+            order: order.id,
+          })
+          return true
+        })
+        if (done) stats.teamAlerts++
+      }
+    } catch (err) {
+      payload.logger.error({ err, orderId: order.id }, 'Relance vendeur impossible pour cette commande')
+    }
+  }
+  return stats
+}
+
 export const processReturnTimersTask: TaskConfig = {
   slug: 'processReturnTimers',
-  label: 'Retour acheteur : notifications, rappels et délais',
+  label: 'Commandes : relance des vendeurs, retour acheteur, rappels et délais',
   schedule: [{ cron: '0 */15 * * * *', queue: 'default' }],
-  handler: async ({ req }) => ({ output: await processReturnTimers(req.payload) }),
+  // Both passes run even if one fails; the task still fails afterwards so the error shows in the job log.
+  handler: async ({ req }) => {
+    const [returns, late] = await Promise.allSettled([processReturnTimers(req.payload), processLateShipments(req.payload)])
+    for (const r of [returns, late]) if (r.status === 'rejected') throw r.reason
+    return {
+      output: {
+        ...(returns.status === 'fulfilled' ? returns.value : {}),
+        ...(late.status === 'fulfilled' ? late.value : {}),
+      },
+    }
+  },
 }

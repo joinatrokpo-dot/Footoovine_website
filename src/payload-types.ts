@@ -293,6 +293,8 @@ export interface Order {
   deliverySentAt?: string | null;
   firstNoticeAt?: string | null;
   lastReminderAt?: string | null;
+  sellerRemindedAt?: string | null;
+  teamAlertedAt?: string | null;
   buyerReturnChoice?: ('ok' | 'issue' | 'not_received') | null;
   payoutStatus:
     'En attente du retour' | 'Reversement déclenché' | 'Suspendu (réclamation)' | 'Suspendu (non-réception)';
@@ -367,6 +369,7 @@ export interface Notification {
     | 'commande'
     | 'retour_colis'
     | 'rappel_retour'
+    | 'relance_envoi'
     | 'reclamation'
     | 'alerte'
     | 'reversement'
@@ -787,6 +790,8 @@ export interface OrdersSelect<T extends boolean = true> {
   deliverySentAt?: T;
   firstNoticeAt?: T;
   lastReminderAt?: T;
+  sellerRemindedAt?: T;
+  teamAlertedAt?: T;
   buyerReturnChoice?: T;
   payoutStatus?: T;
   updatedAt?: T;

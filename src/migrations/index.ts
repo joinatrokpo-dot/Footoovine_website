@@ -19,6 +19,7 @@ import * as migration_20261221_104116_pepites_du_mois from './20261221_104116_pe
 import * as migration_20261221_110824_seller_agreement from './20261221_110824_seller_agreement';
 import * as migration_20261221_113428_contracts from './20261221_113428_contracts';
 import * as migration_20261221_120000_clothing_categories from './20261221_120000_clothing_categories';
+import * as migration_20261221_143609_seller_send_reminders from './20261221_143609_seller_send_reminders';
 
 export const migrations = [
   {
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20261221_120000_clothing_categories.up,
     down: migration_20261221_120000_clothing_categories.down,
     name: '20261221_120000_clothing_categories',
+  },
+  {
+    up: migration_20261221_143609_seller_send_reminders.up,
+    down: migration_20261221_143609_seller_send_reminders.down,
+    name: '20261221_143609_seller_send_reminders'
   },
 ];

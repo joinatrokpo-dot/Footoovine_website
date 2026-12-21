@@ -82,6 +82,9 @@ export const Orders: CollectionConfig = {
     { name: 'deliverySentAt', label: 'Livraison envoyée le', type: 'date' },
     { name: 'firstNoticeAt', label: '1re notification le', type: 'date' },
     { name: 'lastReminderAt', label: 'Dernier rappel le', type: 'date' },
+    // Seller who has not handed the parcel over yet: reminder every 24 h, team told once at 48 h (jobs/processReturnTimers).
+    { name: 'sellerRemindedAt', label: 'Dernière relance du vendeur', type: 'date' },
+    { name: 'teamAlertedAt', label: 'Équipe alertée (envoi en retard) le', type: 'date' },
     {
       name: 'buyerReturnChoice',
       label: "Réponse de l'acheteur",

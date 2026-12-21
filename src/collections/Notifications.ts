@@ -32,6 +32,7 @@ export const Notifications: CollectionConfig = {
         { label: 'Commande', value: 'commande' },
         { label: 'Retour du colis', value: 'retour_colis' },
         { label: 'Rappel de retour', value: 'rappel_retour' },
+        { label: 'Relance d’envoi', value: 'relance_envoi' },
         { label: 'Réclamation', value: 'reclamation' },
         { label: 'Alerte', value: 'alerte' },
         { label: 'Reversement', value: 'reversement' },
