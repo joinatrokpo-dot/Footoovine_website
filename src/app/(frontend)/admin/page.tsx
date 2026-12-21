@@ -66,8 +66,8 @@ export default async function AdminPage() {
       trends={trends}
       categories={categories}
       commissionRate={settings.commissionRate}
-      // The chosen ones first: an older pépite (beyond the newest 200) can still be unticked.
-      publishedArticles={[...pepites.filter((p) => !published.some((a) => a.id === p.id)), ...published]}
+      // The chosen ones first, even one older than the newest 200: easy to find and untick.
+      publishedArticles={[...pepites, ...published.filter((a) => !pepites.some((p) => p.id === a.id))]}
       pepites={pepites.map((p) => p.id)}
     />
   )
