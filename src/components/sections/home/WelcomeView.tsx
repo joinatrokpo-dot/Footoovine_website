@@ -37,7 +37,8 @@ export function WelcomeView({
     tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte')
   const highlight = pepites[0] ?? articles[0]
   const otherPepites = pepites.slice(1)
-  const shown = articles.filter((a) => !pepiteIdSet.has(a.id) && matchesTab(a))
+  // The banner article is not repeated in the grid.
+  const shown = articles.filter((a) => a.id !== highlight?.id && !pepiteIdSet.has(a.id) && matchesTab(a))
   // The first pépite is in the banner, not in the grid.
   const tabHasPepites = otherPepites.some(matchesTab)
 
@@ -73,7 +74,7 @@ export function WelcomeView({
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {otherPepites.map((a, i) => (
-              <ArticleCard key={`pepite-${a.id}`} article={a} eager={i < 2} isPepite />
+              <ArticleCard key={`pepite-${a.id}`} article={a} eager={i < 2} />
             ))}
           </div>
         </section>

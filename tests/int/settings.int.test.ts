@@ -1,7 +1,7 @@
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { Settings } from '@/globals/Settings'
 import { getSettings } from '@/lib/settings'
 
 import { getTestPayload, resetCollections } from '../helpers/payload'
@@ -21,9 +21,15 @@ describe('Réglages (commission)', () => {
     expect(await getSettings(payload)).toEqual({ commissionRate: 30 })
   })
 
-  it('valeur par défaut : 20 %', () => {
-    const field = Settings.fields.find((f) => 'name' in f && f.name === 'commissionRate')
-    expect(field && 'defaultValue' in field ? field.defaultValue : undefined).toBe(20)
+  it('valeur par défaut : 20 %, sur le site comme en base', async () => {
+    // No settings saved yet (fresh database): the site reads 20 %.
+    await payload.db.drizzle.execute(sql`DELETE FROM settings`)
+    expect(await getSettings(payload)).toEqual({ commissionRate: 20 })
+    // The migration set the column default to 20.
+    const { rows } = await payload.db.drizzle.execute(
+      sql`SELECT column_default FROM information_schema.columns WHERE table_name = 'settings' AND column_name = 'commission_rate'`,
+    )
+    expect(String(rows[0].column_default)).toMatch(/^20\b/)
   })
 
   it('un taux hors de 0–100 est refusé', async () => {
