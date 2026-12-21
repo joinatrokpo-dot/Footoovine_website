@@ -1,8 +1,10 @@
 import { APIError, type Payload } from 'payload'
 
 import { userIsAdmin } from '@/access/isAdmin'
+import { escape } from '@/lib/email/resetPassword'
+import { sendMail } from '@/lib/email/send'
 import { resolveClaimAs } from '@/lib/orders/buyerReturn'
-import type { User } from '@/payload-types'
+import type { Article, User } from '@/payload-types'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -26,6 +28,27 @@ const positiveId = (v: unknown) => {
 export type ReviewDecision = 'accepter' | 'refuser' | 'complement' | 'publier'
 const STATUS = { accepter: 'Accepté', refuser: 'Refusé', publier: 'Publié' } as const
 
+// E-mails to the seller when the team validates the article: first check, then publication.
+// Sent here, once the update is saved, so a rolled-back change never mails the seller.
+const SELLER_MAILS: Partial<Record<Article['status'], { subject: string; paragraphs: (title: string) => string[]; button: string }>> = {
+  Accepté: {
+    subject: 'Ton article est accepté',
+    paragraphs: (t) => [
+      `Bonne nouvelle : l’équipe Footoovine a accepté ton article <strong>« ${t} »</strong>.`,
+      'Dernière étape : envoie l’annonce finale (photos réelles) pour qu’il soit publié.',
+    ],
+    button: 'Envoyer l’annonce finale',
+  },
+  Publié: {
+    subject: 'Ton article est en ligne',
+    paragraphs: (t) => [
+      `Ton article <strong>« ${t} »</strong> est validé et publié dans le catalogue Footoovine.`,
+      'Tu seras prévenu·e dès qu’une acheteuse le commande.',
+    ],
+    button: 'Voir mon article',
+  },
+}
+
 export async function reviewSubmissionAs(
   payload: Payload,
   user: User | null,
@@ -40,8 +63,9 @@ export async function reviewSubmissionAs(
     return { ok: false, error: 'Précisez le complément demandé.' }
   if (decision !== 'complement' && !(decision in STATUS))
     return { ok: false, error: 'Décision inconnue.' }
-  return attempt(user, (u) =>
-    payload.update({
+  let article: Article | undefined
+  const result = await attempt(user, async (u) => {
+    article = await payload.update({
       collection: 'articles',
       id: articleId,
       // "Complément" keeps the article pending: only the feedback changes, and the seller is notified.
@@ -51,8 +75,24 @@ export async function reviewSubmissionAs(
           : { status: STATUS[decision], adminFeedback: note },
       user: u,
       overrideAccess: false,
-    }),
-  )
+      depth: 0,
+    })
+  })
+  const mail = article && SELLER_MAILS[article.status]
+  // The seller is read as the server: a team member without the « comptes » permission cannot read accounts.
+  const sellerId = article && (typeof article.seller === 'object' ? article.seller?.id : article.seller)
+  const seller = mail && sellerId ? await payload.findByID({ collection: 'users', id: sellerId, depth: 0, disableErrors: true }) : null
+  if (result.ok && mail && seller) {
+    const title = escape(article!.title)
+    await sendMail(payload, {
+      to: seller.email,
+      firstName: seller.firstName,
+      subject: mail.subject,
+      paragraphs: mail.paragraphs(title),
+      button: { label: mail.button, path: `/compte/vendeur/articles/${article!.id}` },
+    })
+  }
+  return result
 }
 
 export async function resolveClaimFor(

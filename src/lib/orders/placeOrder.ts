@@ -4,9 +4,11 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { userIsAdmin } from '@/access/isAdmin'
+import { escape } from '@/lib/email/resetPassword'
+import { sendMail } from '@/lib/email/send'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { holdPayment } from '@/lib/payment/simulated'
-import type { OrderRecord } from '@/lib/prototype-data'
+import { formatFcfa, type OrderRecord } from '@/lib/prototype-data'
 import { calculateCommissionSplit } from '@/lib/rules/commission'
 import { getSettings } from '@/lib/settings'
 import { toOrderRecord } from '@/lib/orders/record'
@@ -59,7 +61,7 @@ export async function placeOrderAs(
 
   const { commissionRate } = await getSettings(payload)
   try {
-    return await withTransaction(payload, async (req, db) => {
+    const result = await withTransaction(payload, async (req, db) => {
       const { docs: articles } = await payload.find({
         collection: 'articles',
         where: { id: { in: parsed.articleIds } },
@@ -103,7 +105,7 @@ export async function placeOrderAs(
             seller: seller.id,
             articles: items.map((a) => a.id),
             priceFcfa,
-            // Delivery is paid once, to the courier: the site never charges it (older orders keep their fee).
+            // Delivery is negotiated off the site: the site never charges it.
             deliveryFeeFcfa: 0,
             commissionRate,
             commissionFcfa,
@@ -145,6 +147,21 @@ export async function placeOrderAs(
 
       return { ok: true as const, orders: records }
     })
+    // After the commit: no e-mail for an order that was rolled back. Awaited so Vercel lets it finish.
+    const total = result.orders.reduce((sum, o) => sum + o.priceFcfa, 0)
+    await sendMail(payload, {
+      to: user.email,
+      firstName: user.firstName,
+      subject: 'Ta commande Footoovine est confirmée',
+      paragraphs: [
+        'Merci pour ta commande ! Ton panier est validé :',
+        `<ul>${result.orders.map((o) => `<li>${escape(o.articleTitle)} — ${formatFcfa(o.priceFcfa)}</li>`).join('')}</ul>`,
+        `Total : <strong>${formatFcfa(total)}</strong>. Ton paiement est gardé par Footoovine jusqu’à ce que tu confirmes la réception.`,
+        'L’équipe te contacte pour organiser la livraison.',
+      ],
+      button: { label: 'Suivre ma commande', path: '/compte/acheteur' },
+    })
+    return result
   } catch (error) {
     if (error instanceof Unavailable) return { ok: false, error: error.message }
     throw error
