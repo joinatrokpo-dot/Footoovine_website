@@ -38,11 +38,6 @@ export function WelcomeView({
   const highlight = articles.find((a) => !pepiteIdSet.has(a.id))
   const shown = articles.filter((a) => !pepiteIdSet.has(a.id) && matchesTab(a))
   const tabHasPepites = pepites.some(matchesTab)
-  // A category chip shows the photo of its newest article.
-  const cats = categories.map((c) => ({
-    name: c.name,
-    img: articles.find((a) => a.category === c.name)?.image,
-  }))
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
@@ -82,27 +77,36 @@ export function WelcomeView({
         </section>
       )}
 
-      {cats.length > 0 && (
-        <div className="-mx-4 mt-[18px] overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="fv-marquee flex w-max gap-2">
-            {[...cats, ...cats].map((c, i) => (
-              <Link
-                key={`${c.name}-${i}`}
-                href={`/catalogue?categorie=${encodeURIComponent(c.name)}`}
-                aria-hidden={i >= cats.length ? true : undefined}
-                tabIndex={i >= cats.length ? -1 : undefined}
-                className="flex flex-none items-center gap-2 rounded-[14px] bg-white py-1.5 pr-3 pl-1.5 text-sm font-medium"
-              >
-                {c.img ? (
-                  <Image src={c.img} alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-[10px] object-cover" />
-                ) : (
-                  <span aria-hidden="true" className="h-[34px] w-[34px] rounded-[10px] bg-[#EEEAF4]" />
-                )}
-                {c.name}
-              </Link>
+      {categories.length > 0 && (
+        // Pill bar of categories: scrolls sideways on phones, wraps on larger screens (no hidden items for mouse users).
+        <nav
+          aria-label="Catégories"
+          className="mt-[18px] flex items-center gap-2 rounded-[28px] border border-[#E6E1EC] bg-white p-1.5 shadow-[0_8px_24px_-16px_rgba(75,65,99,0.45)]"
+        >
+          <span className="hidden shrink-0 items-center gap-2 pr-1 pl-2.5 text-sm font-semibold text-[#4B4163] sm:flex">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#C2647F]" />
+            Catégories
+          </span>
+          <ul className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
+            {categories.map((c) => (
+              <li key={c.name} className="shrink-0">
+                <Link
+                  href={`/catalogue?categorie=${encodeURIComponent(c.name)}`}
+                  className="flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-[#1E1A24] transition-colors hover:bg-[#F4F1F6] focus-visible:bg-[#F4F1F6] focus-visible:outline-offset-[-2px]"
+                >
+                  {c.name}
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+          <Link
+            href="/catalogue"
+            aria-label="Voir tout le catalogue"
+            className="press flex min-h-10 shrink-0 items-center rounded-full bg-[#4B4163] px-4 text-sm font-semibold text-white hover:text-white"
+          >
+            Tout voir
+          </Link>
+        </nav>
       )}
 
       <div className="mt-[22px] flex items-center justify-between">
@@ -124,6 +128,7 @@ export function WelcomeView({
         </div>
         <Link
           href={tab === 'Tout' ? '/catalogue' : `/catalogue?pour=${tab}`}
+          aria-label={tab === 'Tout' ? 'Voir tous les articles' : `Voir tous les articles : ${tab}`}
           className="py-[13px] text-[13px] text-[#6B6573] hover:text-[#1E1A24]"
         >
           Tout voir

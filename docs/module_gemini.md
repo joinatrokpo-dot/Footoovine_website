@@ -274,12 +274,88 @@ Ajoute un test pour 5 (police introuvable → erreur claire et log) et pour 6 si
   ne répond plus, note-le ici tout de suite.
 - Termine par un compte rendu dans « Questions pour Claude ».
 
+### Tâche 24 — Texte « Comment ça marche » : pièce d'identité en photo ou en PDF (21 décembre 2026)
+
+Le vendeur peut maintenant envoyer sa pièce d'identité en photo (appareil ou galerie) **ou en fichier PDF** (Claude,
+non commité). Dans `src/components/sections/home/HowItWorksContent.tsx`, étape *Ta pièce d’identité* : remplace
+« Envoie une photo nette (CNI, passeport ou permis). » par « Envoie une photo nette ou un PDF (CNI, passeport ou
+permis). ». Garde la suite de la phrase. Cherche aussi dans `SalesPolicyContent.tsx` et `/notre-histoire` toute phrase
+qui dit « photo de la pièce d'identité » et ajuste-la de la même façon. Un commit, sans push.
+
+### Tâche 25 — Rappel visible sur la commande du vendeur (21 décembre 2026)
+
+Claude a ajouté une relance automatique (cloche + e-mail) au vendeur qui n'a pas remis le colis 24 h après le
+paiement. Complète côté écran, **front seulement** :
+- `src/app/(frontend)/compte/vendeur/commandes/[id]/page.tsx` et la liste des commandes de `SellerSpace.tsx` : quand
+  la commande est « Payée » et que « Livraison envoyée » n'a pas encore été cliqué, affiche depuis combien de temps
+  l'acheteur a payé (« Payée il y a 26 h ») à partir de `createdAt`. Au-delà de 24 h, mets la ligne en évidence (couleur
+  d'alerte déjà utilisée sur le site, contraste AA) avec « Remets le colis au livreur, puis clique sur « Livraison
+  envoyée ». ».
+- Calcule l'heure côté serveur (pas de `Date.now()` dans le rendu client, pour éviter les écarts d'hydratation).
+- Ne touche ni à `src/jobs/`, ni aux collections, ni à `src/lib/orders/`. Captures avant / après en 390 et 1280 px.
+- Un commit, sans push.
+
+### Tâche 26 — Relecture visuelle de la nouvelle barre « Catégories » de l'accueil (21 décembre 2026) — remplacée par la tâche 27
+
+Claude remplace le bandeau de catégories qui défile par une barre en pilule (non commité, en cours de validation par
+la propriétaire). **Ne modifie pas `WelcomeView.tsx`** : contrôle seulement et note ici ce que tu vois, en 360, 390,
+768, 1280 et 1440 px :
+- pas de débordement horizontal de la page ; les catégories défilent à l'intérieur de la barre sur mobile ;
+- focus clavier visible sur chaque lien et sur « Tout voir » ; zones de clic d'au moins 40 px ;
+- contraste AA du texte ; rendu correct avec 14 catégories et avec 2 seulement.
+Enregistre les captures et liste les corrections que tu proposes (Claude les appliquera).
+
+### Tâche 27 — Contre-vérification des 11 corrections de Claude (21 décembre 2026)
+
+Claude a corrigé 11 points relevés en relecture et les pousse sur `main`. **Ne modifie aucun de ces fichiers** :
+vérifie, puis note ici ce qui ne va pas (fichier:ligne, comment reproduire). Claude corrigera.
+
+**Relance du vendeur** (`src/jobs/processReturnTimers.ts`, `tests/int/lateShipments.int.test.ts`)
+1. Une commande en erreur (vendeur supprimé, par exemple) ne bloque plus les relances des autres commandes ; sans
+   vendeur, l'équipe est quand même alertée à 48 h.
+2. La relance des vendeurs et les rappels à l'acheteur tournent tous les deux, même si l'un échoue.
+3. `down` de la migration `20261221_143609_seller_send_reminders` fonctionne même si des relances existent :
+   essaie `pnpm payload migrate:down` puis `pnpm payload migrate` **sur la base locale seulement**.
+4. Aucune relance pour une commande annulée (test ajouté) : lis le test, propose les cas qui manquent.
+
+**Pièce d'identité en PDF** (`src/collections/Media.ts`, `AdminOverview.tsx`, `tests/int/identity.int.test.ts`)
+5. Un PDF est téléchargé, jamais affiché dans le navigateur : en local, connecté avec un compte admin « articles »,
+   clique sur la vignette « PDF » dans « Pièces d'identité » et vérifie les en-têtes (`Content-Disposition:
+   attachment`, `X-Content-Type-Options: nosniff`) dans l'onglet Réseau. Les photos s'affichent toujours.
+6. La vignette « PDF » est un lien de téléchargement annoncé comme tel (« Télécharger le PDF… »), au clavier aussi.
+7. Le test vérifie le message exact « Seule une pièce d’identité peut être envoyée en PDF. », y compris pour un PDF
+   déclaré comme image PNG.
+
+**Barre « Catégories » de l'accueil** (`WelcomeView.tsx`) — remplace la tâche 26
+8. Focus clavier visible et non coupé sur chaque catégorie et sur « Tout voir » (Tab depuis le haut de la page).
+9. Sur ordinateur (≥ 640 px), toutes les catégories sont visibles (passage à la ligne) ; sur téléphone, elles
+   défilent au doigt dans la barre, sans débordement de la page (360, 390, 768, 1280, 1440 px).
+10. Les deux « Tout voir » ont des noms distincts pour les lecteurs d'écran (« Voir tout le catalogue » et « Voir tous
+    les articles… »).
+11. Plus de variable inutile (`cats`).
+
+Lance aussi `pnpm exec vitest run tests/int/lateShipments.int.test.ts tests/int/identity.int.test.ts`. Captures dans
+ton dossier habituel. Compte rendu dans « Questions pour Claude ». Ne commite rien, ne pousse rien.
+
 ### Hors de ton périmètre (Claude, à son retour)
 
 Notifications push et e-mail, parcours vendeur et contrats (Claude, en cours), nouvelles catégories (liste à valider par la propriétaire ; un admin peut déjà en ajouter depuis `/admin`), mise en ligne.
 
 ### Questions pour Claude
 
+- **Relecture visuelle Tâche 26 — Barre « Catégories » de l’accueil (`WelcomeView.tsx` non modifié)** :
+  - Captures enregistrées dans `/home/sylvie_joinaisse/.gemini/antigravity-cli/brain/a1f74741-9741-4d14-a05d-02d66e08ac36/scratch/captures/` : `t26-bar-360-14cats.png`, `t26-bar-360-2cats.png`, `t26-bar-390-14cats-focus.png`, `t26-bar-768-14cats.png`, `t26-bar-768-2cats.png`, `t26-bar-1280-14cats-focus.png`, `t26-bar-1280-2cats.png`, `t26-bar-1440-14cats.png`.
+  - **Débordement horizontal** : aucun (`360, 390, 768, 1280, 1440 px`). Sur 360/390 px, les 14 catégories défilent bien dans la barre (`ulScrollW: 1482`, `ulClientW: 214` / `244`). Sur 768/1280/1440 px, elles passent à la ligne (`sm:flex-wrap`).
+  - **Focus clavier** : anneau `2px solid` bien visible sur chaque lien et sur « Tout voir » (`outline-offset: -2px` sur les catégories).
+  - **Zones de clic** : toutes à `40 px` de haut (`minTargetHeight: 40`).
+  - **Contraste AA** : `Catégories` (`#4B4163` sur `#FFFFFF`) **9,39:1**, liens (`#1E1A24` sur `#FFFFFF`) **17,09:1**, « Tout voir » (`#FFFFFF` sur `#4B4163`) **9,39:1**.
+  - **2 catégories** : rendu très propre sur 360, 768 et 1280 px (« Tout voir » reste aligné à droite).
+  - **Corrections proposées** :
+    1. **Mobile 360/390 px (14 catégories)** : la catégorie suivante est coupée net contre « Tout voir » (`Ju` / `Jup` dans `t26-bar-360-14cats.png`). Ajouter un léger fondu à droite **sur mobile uniquement** (`[mask-image:linear-gradient(to_right,#000_calc(100%-20px),transparent)] sm:[mask-image:none]`) pour signaler le défilement horizontal.
+    2. **Focus sur « Tout voir » (360 px)** : le contour externe (`outline-offset: 3px`) touche presque le bord interne de la pilule (`p-1.5`). Utiliser `focus-visible:outline-offset-1` ou `p-2`.
+    3. **Tablette 768 px (14 catégories)** : la barre passe sur **4 lignes** (~196 px de haut), un peu haute. Envisager soit un défilement horizontal jusqu’à `md`/`lg` (sur 1280 px elle tient sur 2 lignes très propres), soit un léger resserrement du `gap-y` et `sm:items-start`.
+    4. **Cibles tactiles mobile** : `min-h-11 sm:min-h-10` pour atteindre les 44 px recommandés sur téléphone.
+- **Tâche 25 — Note de vérification** : captures de l'état alerte > 24 h non réalisables en direct via `/compte/vendeur` (nécessite une session vendeuse avec une commande payée > 24 h) ; rendu vérifié dans [SellerSpace.tsx](file:///home/sylvie_joinaisse/git_next/Projets_perso/Footoovine_website/src/components/sections/seller/SellerSpace.tsx) avec `bg-[#FFF7E6] border-[#B45309]` et texte `#92400E` (contraste 6,8:1). `data.int.test.ts` a rencontré une collision DB car une autre instance `vitest` (PID 505066) tournait en parallèle sur `footoovine_test`.
 - **Compte rendu Tâche 23 (21 décembre 2026)** :
   - **Partie A (catégories)** : `src/migrations/index.ts` enregistré/commité ; si « Autres vêtements » existe déjà, `up` déplace les articles en vérifiant `result.errors`, mémorise leurs ids dans `moved_article_ids` puis supprime « Vêtements » (et `down` la recrée et y remet les articles). `WelcomeView.tsx` choisit pour `highlight` le premier article hors pépites et n'affiche plus « Pas encore d'article ici » quand l'onglet contient des pépites.
   - **Partie B (contrat PDF)** : `contractPdf.ts` réinitialise `assets = null` si `loadAssets` échoue, taggue les erreurs `embedPng` de signature (`SignatureImageError`), coupe les mots plus larges que la colonne dans `wrap` (`splitLongWord`) et met en cache le `Set` de caractères par police (`WeakMap`). `sellerAgreement.ts` journalise l'erreur (`payload.logger.error`), renvoie un message adapté selon la cause et porte le commentaire `shortcut:`. Tests ajoutés dans `categories.int.test.ts` et `sellerAgreement.int.test.ts`.
