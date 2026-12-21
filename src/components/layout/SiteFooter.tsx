@@ -81,9 +81,9 @@ export function SiteFooter() {
                   Shop. Sell. Slay.
                 </span>
               </div>
-              <p className="hidden max-w-xs text-xs leading-relaxed text-[#DCD6E3] md:block">
-                Donne une seconde vie aux vêtements, chaussures et accessoires que tu n’utilises
-                plus. Achète et vends en confiance au Bénin.
+              <p className="max-w-xs text-xs leading-relaxed text-[#DCD6E3]">
+                La plateforme qui fait tourner ton dressing : offre une seconde vie à tes anciens coups de cœur en
+                quelques clics, trouve de nouvelles pépites et rayonne à ta façon.
               </p>
             </div>
 

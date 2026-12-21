@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 }
 
 const PILLARS = [
-  { word: 'Shop.', text: 'Des pièces uniques, vérifiées, payées en toute confiance.', color: 'text-[#1E1A24]' },
-  { word: 'Sell.', text: 'Ce qui dort sur tes cintres peut te rapporter de l’argent.', color: 'text-[#4B4163]' },
-  { word: 'Slay.', text: 'Porte ce qui te ressemble, sans acheter neuf.', color: 'text-[#9A4864]' },
+  { word: 'Shop.', text: 'Déniche des articles uniques et coup de cœur', color: 'text-[#1E1A24]' },
+  { word: 'Sell.', text: 'Trop petit, trop grand, plus ton style ? Vends-le en quelques clics !', color: 'text-[#4B4163]' },
+  { word: 'Slay.', text: 'Affirme ton look et rayonne au quotidien', color: 'text-[#9A4864]' },
 ]
 
 // Histoire of the lavender prototype (design/lavande/Histoire.dc.html).
