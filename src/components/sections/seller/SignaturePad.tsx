@@ -13,10 +13,21 @@ interface SignaturePadProps {
 export function SignaturePad({ name, onChange }: SignaturePadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
+  const typedNameRef = useRef<string | null>(null)
   const onChangeRef = useRef(onChange)
   useEffect(() => {
     onChangeRef.current = onChange
   })
+
+  // If the typed name changes after « Signer avec mon nom tapé », clear the signature so name and PDF match.
+  useEffect(() => {
+    if (typedNameRef.current !== null && typedNameRef.current !== name) {
+      typedNameRef.current = null
+      const canvas = canvasRef.current
+      if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+      onChangeRef.current(null)
+    }
+  }, [name])
 
   // Sizes the drawing to the box; a rotation or resize starts the signature over (the old strokes would be stretched).
   useEffect(() => {
@@ -52,6 +63,7 @@ export function SignaturePad({ name, onChange }: SignaturePadProps) {
   const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
     drawing.current = true
+    typedNameRef.current = null
     const ctx = e.currentTarget.getContext('2d')!
     const [x, y] = point(e)
     ctx.beginPath()
@@ -75,6 +87,7 @@ export function SignaturePad({ name, onChange }: SignaturePadProps) {
   }
 
   const clear = () => {
+    typedNameRef.current = null
     const canvas = canvasRef.current!
     canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height)
     onChange(null)
@@ -82,6 +95,7 @@ export function SignaturePad({ name, onChange }: SignaturePadProps) {
 
   // Writes the typed name in the box, in a handwriting-like italic.
   const useName = () => {
+    typedNameRef.current = name
     const canvas = canvasRef.current!
     const ctx = canvas.getContext('2d')!
     ctx.clearRect(0, 0, canvas.width, canvas.height)
