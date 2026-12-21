@@ -179,7 +179,7 @@ export function SellerSubmissionForm({
 
       <div>
         <label htmlFor="sell-title" className="block text-[13px] leading-[18px] font-medium">Nom de l’article</label>
-        <input id="sell-title" name="title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={titleInvalid} aria-describedby={titleInvalid ? 'sell-submit-error' : undefined} placeholder="Ex. Jupe plissée marron" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+        <input id="sell-title" name="title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={titleInvalid} aria-describedby={titleInvalid ? 'sell-submit-error' : undefined} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
       </div>
 
       <fieldset>
@@ -231,7 +231,7 @@ export function SellerSubmissionForm({
         {selectedCategory?.hasSize !== false && (
           <div className="w-[120px]">
             <label htmlFor="sell-size" className="block text-[13px] leading-[18px] font-medium">Taille</label>
-            <input id="sell-size" name="size" type="text" value={size} onChange={(e) => setSize(e.target.value)} aria-invalid={sizeInvalid} aria-describedby={sizeInvalid ? 'sell-submit-error' : undefined} placeholder="M, 39…" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+            <input id="sell-size" name="size" type="text" value={size} onChange={(e) => setSize(e.target.value)} aria-invalid={sizeInvalid} aria-describedby={sizeInvalid ? 'sell-submit-error' : undefined} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] focus:border-[#4B4163] focus:outline-none" />
           </div>
         )}
       </div>
@@ -255,7 +255,6 @@ export function SellerSubmissionForm({
           rows={3}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Matière, coupe, défaut éventuel…"
           className="mt-1.5 h-[88px] w-full resize-none rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 py-3 text-[15px] focus:border-[#4B4163] focus:outline-none"
         />
       </div>

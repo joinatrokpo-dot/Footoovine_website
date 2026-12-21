@@ -64,7 +64,6 @@ export function SalesPolicyContent({ commissionRate }: { commissionRate: number 
             Sur un article à 5 000 FCFA, Footoovine retient{' '}
             <strong className="text-[#1E1A24]">{formatFcfa(split.commissionFcfa)}</strong> et tu
             perçois <strong className="text-[#4B4163]">{formatFcfa(split.sellerShareFcfa)}</strong>.
-            La livraison est payée par l’acheteur, directement au livreur.
           </p>
         </div>
 

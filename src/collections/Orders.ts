@@ -46,7 +46,8 @@ export const Orders: CollectionConfig = {
     { name: 'articles', label: 'Articles', type: 'relationship', relationTo: 'articles', hasMany: true, required: true },
     // Amounts are frozen at checkout: a later change of the commission rate never touches past orders.
     fcfa('priceFcfa', 'Prix des articles (FCFA)'),
-    fcfa('deliveryFeeFcfa', 'Frais de livraison (FCFA)'),
+    // No longer used: delivery is negotiated off the site. Column kept so no migration drops it.
+    { ...fcfa('deliveryFeeFcfa', 'Frais de livraison (FCFA)'), admin: { hidden: true } },
     { name: 'commissionRate', label: 'Commission (%)', type: 'number', required: true },
     fcfa('commissionFcfa', 'Commission (FCFA)'),
     fcfa('sellerShareFcfa', 'Part vendeur (FCFA)'),

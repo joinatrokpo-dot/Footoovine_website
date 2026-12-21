@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
+import { userIsAdmin } from '@/access/isAdmin'
 import { PanierView } from '@/components/sections/cart/PanierView'
 import { getCurrentUser } from '@/lib/payload'
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default async function PanierPage() {
   const user = await getCurrentUser()
   if (!user) redirect('/connexion?next=/panier')
+  if (userIsAdmin(user)) redirect('/admin?section=commandes')
 
   return <PanierView />
 }

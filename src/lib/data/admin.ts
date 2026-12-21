@@ -59,11 +59,21 @@ const ORDER_FILTERS: Record<OrderFilter, Where | undefined> = {
   suspendues: { payoutStatus: { in: ['Suspendu (réclamation)', 'Suspendu (non-réception)'] } },
 }
 
+// The team follows each delivery: the buyer's phone and address are for the `commandes` permission only.
+export type AdminOrder = OrderRecord & {
+  number: string
+  createdAt: string
+  deliverySentAt?: string
+  buyerPhone: string
+  deliveryAddress: string
+  deliveryNotes?: string
+}
+
 export async function getAdminOrdersAs(
   payload: Payload,
   user: User | null,
   filter: OrderFilter = 'toutes',
-): Promise<(OrderRecord & { number: string })[]> {
+): Promise<AdminOrder[]> {
   assert(user, 'commandes')
   const { docs } = await payload.find({
     collection: 'orders',
@@ -72,7 +82,15 @@ export async function getAdminOrdersAs(
     depth: 1,
     limit: 0,
   })
-  return docs.map((o) => ({ ...toOrderRecord(o), number: o.number ?? '' }))
+  return docs.map((o) => ({
+    ...toOrderRecord(o),
+    number: o.number ?? '',
+    createdAt: o.createdAt,
+    deliverySentAt: o.deliverySentAt ?? undefined,
+    buyerPhone: o.delivery.phone,
+    deliveryAddress: o.delivery.address,
+    deliveryNotes: o.delivery.notes ?? undefined,
+  }))
 }
 
 export async function getOpenClaimsAs(payload: Payload, user: User | null) {
@@ -136,7 +154,7 @@ export async function getAdminFinanceAs(payload: Payload, user: User | null) {
     commissionsFcfa: sum(kept, (o) => o.commissionFcfa),
     refundsFcfa: sum(
       orders.filter((o) => o.paymentStatus === 'remboursé'),
-      (o) => o.priceFcfa + o.deliveryFeeFcfa,
+      (o) => o.priceFcfa,
     ),
     toPayFcfa: sum(
       orders.filter((o) => o.paymentStatus === 'retenu'),

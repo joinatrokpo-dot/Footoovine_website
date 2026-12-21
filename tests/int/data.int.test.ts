@@ -243,7 +243,15 @@ describe('Fonctions serveur pour le front', () => {
       toPayFcfa: 7700, // nothing sent by the team yet
       paidFcfa: 0,
     })
-    expect(await getAdminOrdersAs(payload, finance, 'a_remettre')).toHaveLength(1)
+    const [toShip] = await getAdminOrdersAs(payload, finance, 'a_remettre')
+    expect(toShip).toMatchObject({
+      buyerPhone: expect.stringMatching(/^\+?\d/),
+      deliveryAddress: expect.stringContaining('Haie Vive'),
+      createdAt: expect.any(String),
+    })
+    expect(toShip.deliverySentAt).toBeUndefined()
+    await expect(getAdminOrdersAs(payload, vendeur)).rejects.toThrow()
+    expect((await getAdminOrdersAs(payload, finance)).filter((o) => o.deliverySentAt)).toHaveLength(1)
   })
 
   it('catégories et signalements gérés par l’admin', async () => {

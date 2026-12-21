@@ -59,7 +59,7 @@ export function MobileMenu({ onLogout }: { onLogout: () => Promise<void> }) {
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
         aria-label="Ouvrir le menu"
-        className="press inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#1E1A24] md:hidden"
+        className="press inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#1E1A24]"
       >
         <Menu aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
       </button>

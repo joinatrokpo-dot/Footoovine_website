@@ -174,25 +174,24 @@ export function CartContent({
         <p className="text-[15px] font-semibold">Livraison</p>
         <div>
           <label htmlFor={`${formId}-fullname`} className="block text-[13px] leading-[18px] font-medium">Nom et prénom</label>
-          <input id={`${formId}-fullname`} type="text" required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} aria-invalid={nameInvalid} aria-describedby={nameInvalid ? `${formId}-error` : undefined} placeholder="Ex. Adjoua Mensah" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+          <input id={`${formId}-fullname`} type="text" required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} aria-invalid={nameInvalid} aria-describedby={nameInvalid ? `${formId}-error` : undefined} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <div>
-          <label htmlFor={`${formId}-phone`} className="block text-[13px] leading-[18px] font-medium">Téléphone</label>
-          <input id={`${formId}-phone`} type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={phoneInvalid} aria-describedby={phoneInvalid ? `${formId}-error` : undefined} placeholder="Ex. +229 97 00 00 00" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+          <label htmlFor={`${formId}-phone`} className="block text-[13px] leading-[18px] font-medium">Téléphone <span className="font-normal text-[#6B6573]">(ex. +229 01 97 00 00 00)</span></label>
+          <input id={`${formId}-phone`} type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={phoneInvalid} aria-describedby={phoneInvalid ? `${formId}-error` : undefined} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <div>
           <label htmlFor={`${formId}-address`} className="block text-[13px] leading-[18px] font-medium">Adresse ou lieu de livraison</label>
-          <input id={`${formId}-address`} type="text" required value={address} onChange={(e) => setAddress(e.target.value)} aria-invalid={addressInvalid} aria-describedby={addressInvalid ? `${formId}-error` : undefined} placeholder="Quartier, rue, repère" className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
+          <input id={`${formId}-address`} type="text" required value={address} onChange={(e) => setAddress(e.target.value)} aria-invalid={addressInvalid} aria-describedby={addressInvalid ? `${formId}-error` : undefined} className="mt-1.5 h-12 w-full rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 text-[15px] text-[#1E1A24] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <div>
           <label htmlFor={`${formId}-notes`} className="block text-[13px] leading-[18px] font-medium">
             Précisions <span className="font-normal text-[#6B6573]">(facultatif)</span>
           </label>
-          <textarea id={`${formId}-notes`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Créneau, personne qui réceptionne…" className="mt-1.5 w-full resize-none rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 py-3 text-[15px] focus:border-[#4B4163] focus:outline-none" />
+          <textarea id={`${formId}-notes`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1.5 w-full resize-none rounded-[14px] border border-[#DCD6E3] bg-white px-3.5 py-3 text-[15px] focus:border-[#4B4163] focus:outline-none" />
         </div>
         <p className="text-xs leading-[17px] text-[#6B6573]">
-          La livraison se paie une seule fois, au livreur : son prix dépend de ton adresse et l’équipe te l’annonce
-          avant l’envoi. Un proche peut réceptionner le colis. Paiement simulé pour l’instant : aucun débit réel.
+          Un proche peut réceptionner le colis. Paiement simulé pour l’instant : aucun débit réel.
         </p>
       </fieldset>
 
@@ -202,10 +201,6 @@ export function CartContent({
         <div className="flex justify-between text-sm text-[#6B6573]">
           <span>Articles</span>
           <span>{formatFcfa(articlesSubtotal)}</span>
-        </div>
-        <div className="mt-1.5 flex justify-between text-sm text-[#6B6573]">
-          <span>Livraison</span>
-          <span>À payer au livreur</span>
         </div>
         <div className="mt-3.5 flex items-center justify-between gap-4">
           <div>

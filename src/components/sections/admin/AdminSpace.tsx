@@ -14,10 +14,11 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
+import { OrderDelivery } from '@/components/sections/admin/OrderDelivery'
 import { PayoutsDue } from '@/components/sections/admin/PayoutsDue'
 import { AdminOverview } from '@/components/sections/admin/AdminOverview'
 import type { OwnerTrends } from '@/components/sections/admin/OwnerTrends'
@@ -30,13 +31,12 @@ import {
   updateSettings,
   upsertCategory,
 } from '@/lib/actions/admin'
-import type { OrderFilter, PayoutDue, PendingSubmission } from '@/lib/data/admin'
+import type { AdminOrder, OrderFilter, PayoutDue, PendingSubmission } from '@/lib/data/admin'
 import type { PendingIdentity } from '@/lib/identity'
 import {
   calculateCommissionSplit,
   formatFcfa,
   payoutLabel,
-  type OrderRecord,
 } from '@/lib/prototype-data'
 
 type OpenClaim = {
@@ -74,7 +74,7 @@ interface AdminSpaceProps {
   permissions: AdminPermission[]
   submissions: PendingSubmission[]
   identities?: PendingIdentity[]
-  orders: (OrderRecord & { number: string })[]
+  orders: AdminOrder[]
   claims: OpenClaim[]
   reports: SellerReport[]
   finance: AdminFinance | null
@@ -122,7 +122,10 @@ export function AdminSpace({
     },
   ]
 
-  const [section, setSection] = useState<SectionKey>('overview')
+  // The open tab lives in the address, so a link or a notification can point at « Commandes ».
+  const asked = useSearchParams().get('section')
+  const section = navItems.find((i) => i.visible && i.key === asked)?.key ?? 'overview'
+  const setSection = (key: SectionKey) => window.history.replaceState(null, '', `/admin?section=${key}`)
   const [orderFilter, setOrderFilter] = useState<OrderFilter>('toutes')
   const [confirmingCancelOrderId, setConfirmingCancelOrderId] = useState<string | null>(null)
   const [feedbackById, setFeedbackById] = useState<Record<string, string>>({})
@@ -310,7 +313,6 @@ export function AdminSpace({
                           onChange={(e) =>
                             setFeedbackById((prev) => ({ ...prev, [sub.id]: e.target.value }))
                           }
-                          placeholder="Précision / motif…"
                           className="h-11 min-w-44 flex-1 rounded-2xl border border-[#DCD6E3] px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40 sm:w-52 sm:flex-none"
                         />
                         <button
@@ -427,6 +429,7 @@ export function AdminSpace({
                   {filteredOrders.map((order) => (
                     <div
                       key={order.id}
+                      data-testid={`commande-${order.id}`}
                       className="flex flex-col gap-3 rounded-2xl border border-[#DCD6E3] p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div>
@@ -446,9 +449,9 @@ export function AdminSpace({
                         </div>
                         <p className="mt-1 text-xs text-[#6B6573] tabular-nums">
                           {order.buyerName} ← {order.sellerLabel} · Article{' '}
-                          <strong className="text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong>{' '}
-                          {order.deliveryFeeFcfa > 0 && `+ livraison ${formatFcfa(order.deliveryFeeFcfa)}`}
+                          <strong className="text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong>
                         </p>
+                        <OrderDelivery order={order} />
                       </div>
 
                       {order.statusLabel !== 'Annulée' &&
@@ -547,7 +550,6 @@ export function AdminSpace({
                               onChange={(e) =>
                                 setClaimNoteById((prev) => ({ ...prev, [c.id]: e.target.value }))
                               }
-                              placeholder="Note de résolution (optionnel)…"
                               className="h-11 w-full min-w-0 rounded-2xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] sm:min-w-52 sm:flex-1"
                             />
                             <button
@@ -821,7 +823,6 @@ export function AdminSpace({
                         required
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
-                        placeholder="Nom de la catégorie…"
                         className="mt-1.5 h-11 min-w-52 rounded-2xl border border-[#DCD6E3] px-3.5 text-sm text-[#1E1A24]"
                       />
                     </div>

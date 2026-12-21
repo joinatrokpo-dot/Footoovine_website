@@ -17,7 +17,7 @@ export async function cancelUnavailableOrderAs(payload: Payload, user: User | nu
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, disableErrors: true })
   if (!order) return { ok: false, error: 'Commande introuvable.' }
 
-  const total = order.priceFcfa + order.deliveryFeeFcfa
+  const total = order.priceFcfa
   // Conditional update: only an order whose money is still held can be refunded, and only once.
   const cancelled = await withTransaction(payload, async (req, db) => {
     const res = await db.execute(sql`

@@ -19,7 +19,7 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
     {
       Icon: ShoppingBag,
       title: '2. Commande en quelques clics',
-      desc: 'Ajoute au panier, indique ton adresse et valide ta commande. La livraison se paie une seule fois, au livreur.',
+      desc: 'Ajoute au panier, indique ton adresse et valide ta commande.',
     },
     {
       Icon: Truck,

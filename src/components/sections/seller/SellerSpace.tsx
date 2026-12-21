@@ -760,7 +760,7 @@ export function SellerSpace({
         <form onSubmit={handleUpdatePayout} className="mt-4 space-y-3">
           <div>
             <label htmlFor="payout-mm" className="block text-[13px] font-medium">
-              Numéro Mobile Money
+              Numéro Mobile Money <span className="font-normal text-[#6B6573]">(ex. +229 01 97 00 00 00)</span>
             </label>
             <input
               id="payout-mm"
@@ -778,7 +778,6 @@ export function SellerSpace({
                   ? 'payout-feedback'
                   : undefined
               }
-              placeholder="+229 97 00 00 00"
               className={field}
             />
           </div>

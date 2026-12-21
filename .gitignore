@@ -41,3 +41,9 @@ pnpm-debug.log*
 .vercel
 cle_api_kkiapay
 key
+# Claude Code (réglages personnels)
+.claude/settings.local.json
+
+*.o
+*~
+*#

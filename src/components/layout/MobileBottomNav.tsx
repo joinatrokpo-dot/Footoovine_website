@@ -42,21 +42,34 @@ export function MobileBottomNav() {
       active: pathname.startsWith('/favoris'),
       icon: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
     },
-    {
-      href: '/panier',
-      label:
-        cartItems.length > 0
-          ? `Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`
-          : 'Panier',
-      active: pathname.startsWith('/panier'),
-      badge: cartItems.length,
-      icon: (
-        <>
-          <path d="M5 8h14l-1 12H6Z" />
-          <path d="M9 8a3 3 0 0 1 6 0" />
-        </>
-      ),
-    },
+    // The team doesn't buy: it follows the deliveries instead.
+    user?.isAdmin
+      ? {
+          href: '/admin?section=commandes',
+          label: 'Commandes',
+          active: pathname.startsWith('/admin'),
+          icon: (
+            <>
+              <path d="M4 8l8-4 8 4v8l-8 4-8-4Z" />
+              <path d="m4 8 8 4 8-4M12 12v8" />
+            </>
+          ),
+        }
+      : {
+          href: '/panier',
+          label:
+            cartItems.length > 0
+              ? `Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`
+              : 'Panier',
+          active: pathname.startsWith('/panier'),
+          badge: cartItems.length,
+          icon: (
+            <>
+              <path d="M5 8h14l-1 12H6Z" />
+              <path d="M9 8a3 3 0 0 1 6 0" />
+            </>
+          ),
+        },
     {
       href: user ? '/compte/acheteur' : '/connexion',
       label: 'Mon compte',

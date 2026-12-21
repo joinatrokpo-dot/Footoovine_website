@@ -175,7 +175,6 @@ function FilterFields({
           step={500}
           value={draft.minPrice}
           onChange={(e) => setDraft((prev) => ({ ...prev, minPrice: e.target.value }))}
-          placeholder="Ex. 2000"
           className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] tabular-nums focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
         />
       </div>
@@ -191,7 +190,6 @@ function FilterFields({
           step={500}
           value={draft.maxPrice}
           onChange={(e) => setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))}
-          placeholder="Ex. 10000"
           className="mt-2 h-11 w-full rounded-2xl border border-[#DCD6E3] bg-white px-3 text-sm text-[#1E1A24] tabular-nums focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
         />
       </div>

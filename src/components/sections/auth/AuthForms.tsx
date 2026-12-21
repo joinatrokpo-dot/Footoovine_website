@@ -98,7 +98,6 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   onChange={(e) => setEmail(e.target.value)}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? 'login-error' : undefined}
-                  placeholder="toi@exemple.com"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
@@ -119,7 +118,6 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? 'login-error' : undefined}
-                  placeholder="••••••••"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
@@ -262,7 +260,6 @@ export function RegisterForm({
                     required
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Awa"
                     className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-3 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                   />
                 </div>
@@ -277,7 +274,6 @@ export function RegisterForm({
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Dossou"
                   className="mt-1.5 h-12 w-full rounded-2xl border border-[#DCD6E3] px-3.5 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
@@ -298,7 +294,6 @@ export function RegisterForm({
                   onChange={(e) => setEmail(e.target.value)}
                   aria-invalid={emailInvalid}
                   aria-describedby={emailInvalid ? 'reg-error' : undefined}
-                  placeholder="awa@exemple.com"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
@@ -306,7 +301,7 @@ export function RegisterForm({
 
             <div>
               <label htmlFor="reg-phone" className="block text-xs font-bold text-[#1E1A24]">
-                Téléphone
+                Téléphone <span className="font-normal text-[#6B6573]">(ex. +229 01 97 00 00 00)</span>
               </label>
               <div className="relative mt-1.5">
                 <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
@@ -318,7 +313,6 @@ export function RegisterForm({
                   onChange={(e) => setPhone(e.target.value)}
                   aria-invalid={phoneInvalid}
                   aria-describedby={phoneInvalid ? 'reg-error' : undefined}
-                  placeholder="+229 97 00 00 00"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>
@@ -340,7 +334,6 @@ export function RegisterForm({
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={passwordInvalid}
                   aria-describedby={passwordInvalid ? 'reg-error' : undefined}
-                  placeholder="••••••••"
                   className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
                 />
               </div>

@@ -208,9 +208,6 @@ export function OrderTrackingPanel({
                       <p className="mt-0.5 text-xs text-[#6B6573]">
                         Vendeur : <strong className="text-[#1E1A24]">{order.sellerLabel}</strong> ·{' '}
                         Article : <strong className="tabular-nums text-[#4B4163]">{formatFcfa(order.priceFcfa)}</strong>
-                        {order.deliveryFeeFcfa > 0
-                          ? ` + livraison : ${formatFcfa(order.deliveryFeeFcfa)}`
-                          : ' · livraison à payer au livreur'}
                       </p>
                     </div>
 
@@ -326,7 +323,6 @@ export function OrderTrackingPanel({
                           onChange={(e) => setClaimDescription(e.target.value)}
                           aria-invalid={Boolean(claimError)}
                           aria-describedby={claimError ? `claim-error-${order.id}` : undefined}
-                          placeholder="Décris précisément le problème constaté…"
                           className="mt-1 w-full rounded-2xl border border-[#DCD6E3] bg-white p-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                         />
                       </div>

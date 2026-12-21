@@ -259,26 +259,28 @@ export function ArticleDetailView({
             {article.description ? `${article.description} ` : ''}Photos vérifiées par l’équipe Footoovine avant publication.
           </p>
 
-          <div className="mt-auto flex gap-2.5 pt-6">
-            <button
-              type="button"
-              onClick={() => addThen(true)}
-              className="press flex h-14 flex-1 cursor-pointer items-center justify-center rounded-full bg-[#4B4163] text-base font-semibold text-white"
-            >
-              Acheter
-            </button>
-            <button
-              type="button"
-              onClick={() => addThen(false)}
-              aria-label={inCart ? 'Déjà dans le panier' : 'Ajouter au panier'}
-              aria-pressed={inCart}
-              className="press flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[#BDB3D6] text-[#1E1A24]"
-            >
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-                {inCart ? <path d="m6 12 4 4 8-8" strokeLinecap="round" /> : <><path d="M5 8h14l-1 12H6Z" /><path d="M9 8a3 3 0 0 1 6 0" /></>}
-              </svg>
-            </button>
-          </div>
+          {!user?.isAdmin && (
+            <div className="mt-auto flex gap-2.5 pt-6">
+              <button
+                type="button"
+                onClick={() => addThen(true)}
+                className="press flex h-14 flex-1 cursor-pointer items-center justify-center rounded-full bg-[#4B4163] text-base font-semibold text-white"
+              >
+                Acheter
+              </button>
+              <button
+                type="button"
+                onClick={() => addThen(false)}
+                aria-label={inCart ? 'Déjà dans le panier' : 'Ajouter au panier'}
+                aria-pressed={inCart}
+                className="press flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[#BDB3D6] text-[#1E1A24]"
+              >
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                  {inCart ? <path d="m6 12 4 4 8-8" strokeLinecap="round" /> : <><path d="M5 8h14l-1 12H6Z" /><path d="M9 8a3 3 0 0 1 6 0" /></>}
+                </svg>
+              </button>
+            </div>
+          )}
 
           <div className="mt-5">
             {/* Signalement du vendeur / de l'annonce (CDC §9 : connecté uniquement, jamais son propre article) */}
@@ -319,7 +321,6 @@ export function ArticleDetailView({
                             onChange={(e) => setReason(e.target.value)}
                             aria-invalid={Boolean(reportStatus && !reportStatus.ok)}
                             aria-describedby={reportStatus && !reportStatus.ok ? 'article-report-error' : undefined}
-                            placeholder="Ex. Photos non conformes ou prix suspect"
                             className="mt-1 h-11 w-full rounded-xl border border-[#DCD6E3] bg-white px-3 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                           />
                         </div>
@@ -335,7 +336,6 @@ export function ArticleDetailView({
                             rows={2}
                             value={details}
                             onChange={(e) => setDetails(e.target.value)}
-                            placeholder="Donne quelques détails pour aider la modération…"
                             className="mt-1 w-full rounded-xl border border-[#DCD6E3] bg-white p-2.5 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                           />
                         </div>

@@ -19,7 +19,7 @@ async function setup() {
   const acheteur = await member('a@test.bj')
   const published = async (seller: User, priceFcfa = 5000, title = 'Chemise') =>
     publishArticle(payload, await createArticle(payload, seller, { priceFcfa, title }), seller, admin)
-  return { member, vendeur, acheteur, published }
+  return { admin, member, vendeur, acheteur, published }
 }
 
 const orderOf = (id: string) => payload.findByID({ collection: 'orders', id: Number(id) })
@@ -63,6 +63,13 @@ describe('Passage de commande', () => {
     if (!res.ok) throw new Error(res.error)
     await payload.updateGlobal({ slug: 'settings', data: { commissionRate: 25 } })
     expect(await orderOf(res.orders[0].id)).toMatchObject({ commissionFcfa: 1500, sellerShareFcfa: 3500 })
+  })
+
+  it('compte de l’équipe → commande refusée, article toujours en vente', async () => {
+    const { admin, vendeur, published } = await setup()
+    const article = await published(vendeur)
+    expect((await placeOrderAs(payload, admin, { articleIds: [String(article.id)], delivery })).ok).toBe(false)
+    expect((await payload.findByID({ collection: 'articles', id: article.id })).sold).toBe(false)
   })
 
   it('achat concurrent : une seule commande réussit', async () => {

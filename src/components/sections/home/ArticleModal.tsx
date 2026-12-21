@@ -107,9 +107,6 @@ export function ArticleModal({
 
               <h2 className="mt-4 text-2xl font-extrabold text-[#1E1A24]">{article.title}</h2>
               <p className="mt-2 ftv-prix text-2xl">{formatFcfa(article.priceFcfa)}</p>
-              <p className="mt-1 text-xs text-[#6B6573]">
-                Livraison à payer au livreur, à la réception.
-              </p>
 
               <p className="mt-5 text-sm leading-relaxed text-[#1E1A24]">{article.description}</p>
 
@@ -130,17 +127,19 @@ export function ArticleModal({
 
             <div className="mt-6 space-y-3">
               <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onAddToCart(article)
-                    onClose()
-                  }}
-                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#4B4163] px-5 text-[15px] font-bold text-white transition hover:bg-[#4B4163] cursor-pointer"
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  <span>Ajouter au panier</span>
-                </button>
+                {!user?.isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAddToCart(article)
+                      onClose()
+                    }}
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#4B4163] px-5 text-[15px] font-bold text-white transition hover:bg-[#4B4163] cursor-pointer"
+                  >
+                    <ShoppingCart className="h-4 w-4" />
+                    <span>Ajouter au panier</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -206,7 +205,6 @@ export function ArticleModal({
                         onChange={(e) => setReportReason(e.target.value)}
                         aria-invalid={Boolean(reportFeedback && !reportFeedback.ok)}
                         aria-describedby={reportFeedback && !reportFeedback.ok ? 'modal-report-error' : undefined}
-                        placeholder="Précise la raison du signalement…"
                         className="mt-2 w-full rounded-2xl border border-[#DCD6E3] bg-white p-2.5 text-xs text-[#1E1A24] focus:border-[#4B4163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163]/40"
                       />
                       {reportFeedback && !reportFeedback.ok && (

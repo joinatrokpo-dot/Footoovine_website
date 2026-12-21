@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
+import { userIsAdmin } from '@/access/isAdmin'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { holdPayment } from '@/lib/payment/simulated'
 import type { OrderRecord } from '@/lib/prototype-data'
@@ -52,6 +53,7 @@ export async function placeOrderAs(
   input: unknown,
 ): Promise<PlaceOrderResult> {
   if (!user) return { ok: false, error: 'Connectez-vous pour commander.' }
+  if (userIsAdmin(user)) return { ok: false, error: 'Les comptes de l’équipe ne passent pas de commande.' }
   const parsed = parseInput(input)
   if ('error' in parsed) return { ok: false, error: parsed.error }
 
@@ -136,6 +138,7 @@ export async function placeOrderAs(
         await notifyAdmins(req, 'commandes', {
           kind: 'commande',
           message: `Nouvelle commande ${order.number}.`,
+          link: '/admin?section=commandes',
         })
         records.push(toOrderRecord({ ...order, articles: items, seller }))
       }

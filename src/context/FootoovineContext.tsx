@@ -201,6 +201,10 @@ export function FootoovineProvider({
         requireLogin('Connecte-toi pour ajouter un article au panier.')
         return false
       }
+      if (initialUser.isAdmin) {
+        showToast('Les comptes de l’équipe ne passent pas de commande.')
+        return false
+      }
       let alreadyPresent = false
       setCartItems((prev) => {
         if (prev.some((i) => i.id === article.id)) {

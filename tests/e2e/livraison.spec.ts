@@ -108,6 +108,17 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
 
   // The team sees whom to pay and ticks it off once the money is sent.
   const admin = await login(browser, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, '/admin')
+
+  // The team has no cart: it follows the delivery instead.
+  await expect(admin.getByRole('button', { name: /^Panier/ })).toHaveCount(0)
+  await admin.goto('/panier')
+  await expect(admin).toHaveURL(/\/admin\?section=commandes$/)
+  const tracked = admin.getByTestId(`commande-${orderId}`)
+  await expect(tracked.getByText(/^Remise au livreur le/)).toBeVisible()
+  await expect(tracked.getByText('Réception confirmée par l’acheteuse')).toBeVisible()
+  await expect(tracked.getByText(/Fidjrossè, Cotonou/)).toBeVisible()
+  await expect(tracked.getByRole('link', { name: '+229 97 44 55 66' })).toBeVisible()
+
   await admin.getByRole('button', { name: /À payer/ }).click()
   const due = admin.getByRole('listitem').filter({ hasText: 'Vendeuse Parakou-03' })
   await expect(due.getByText('+229 97 00 00 00')).toBeVisible()

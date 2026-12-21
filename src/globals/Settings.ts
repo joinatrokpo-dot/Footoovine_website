@@ -18,10 +18,10 @@ export const Settings: GlobalConfig = {
       defaultValue: 30,
       min: 0,
       max: 100,
-      admin: { description: 'Part prélevée sur le prix de l’article (hors livraison). Le vendeur reçoit le reste.' },
+      admin: { description: 'Part prélevée sur le prix de l’article. Le vendeur reçoit le reste.' },
     },
     {
-      // No longer used: the buyer pays the courier. Column kept so no migration drops it.
+      // No longer used: delivery is negotiated off the site. Column kept so no migration drops it.
       name: 'deliveryFeeFcfa',
       label: 'Frais de livraison (FCFA)',
       type: 'number',

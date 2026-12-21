@@ -54,13 +54,15 @@ export function FavoritesView({ articles }: { articles: CatalogArticle[] }) {
             const inCart = Boolean(user) && cartItems.some((c) => c.id === a.id)
             return (
               <ArticleCard key={a.id} article={a} eager={i < 2}>
-                <button
-                  type="button"
-                  onClick={() => (inCart ? router.push('/panier') : addToCart(a))}
-                  className="press mx-1 mt-2.5 flex h-11 w-[calc(100%-8px)] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#1E1A24] text-[13px] font-semibold"
-                >
-                  {inCart ? 'Voir le panier' : 'Ajouter au panier'}
-                </button>
+                {!user?.isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => (inCart ? router.push('/panier') : addToCart(a))}
+                    className="press mx-1 mt-2.5 flex h-11 w-[calc(100%-8px)] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#1E1A24] text-[13px] font-semibold"
+                  >
+                    {inCart ? 'Voir le panier' : 'Ajouter au panier'}
+                  </button>
+                )}
               </ArticleCard>
             )
           })}

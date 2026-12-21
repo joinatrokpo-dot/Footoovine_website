@@ -914,7 +914,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Setting {
   id: number;
   /**
-   * Part prélevée sur le prix de l’article (hors livraison). Le vendeur reçoit le reste.
+   * Part prélevée sur le prix de l’article. Le vendeur reçoit le reste.
    */
   commissionRate: number;
   deliveryFeeFcfa: number;

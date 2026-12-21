@@ -39,11 +39,11 @@ describe('Article indisponible : annulation et remboursement', () => {
   })
   afterAll(async () => payload?.destroy())
 
-  // Orders placed before 2026-12-20 also paid 1 000 FCFA of delivery on the site: it must still be refunded.
+  // Delivery is negotiated off the site: a fee left on an old order is never refunded by Footoovine.
   it.each([
     ['5 000', 0, '5000 FCFA'],
-    ['6 000 (ancienne commande avec livraison)', 1000, '6000 FCFA'],
-  ])('remboursement intégral de %s, acheteur et vendeur prévenus', async (_, deliveryFeeFcfa, amount) => {
+    ['5 000 (ancienne commande avec livraison)', 1000, '5000 FCFA'],
+  ])('remboursement de %s (sans frais de livraison), acheteur et vendeur prévenus', async (_, deliveryFeeFcfa, amount) => {
     const { gestion, vendeur, acheteur, orderId } = await paidOrder()
     await payload.update({ collection: 'orders', id: orderId, data: { deliveryFeeFcfa } })
     expect(await cancelUnavailableOrderAs(payload, gestion, orderId)).toEqual({ ok: true })

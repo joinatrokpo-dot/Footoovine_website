@@ -46,15 +46,6 @@ const SOCIALS = [
   },
 ]
 
-const LINKS = [
-  { href: '/catalogue', label: 'Catalogue' },
-  { href: '/comment-ca-marche', label: 'Comment ça marche' },
-  { href: '/notre-histoire', label: 'Notre histoire' },
-  { href: '/compte/vendeur/proposer', label: 'Vends ta pièce' },
-  { href: '/politique-de-vente', label: 'Politique de vente' },
-  { href: '/contact', label: 'Contact' },
-]
-
 export function SiteFooter() {
   const { user } = useFootoovine()
 
@@ -96,23 +87,8 @@ export function SiteFooter() {
               </p>
             </div>
 
-            <nav aria-label="Liens du pied de page" className="md:col-span-5">
-              <ul className="flex flex-wrap gap-x-4 text-sm md:gap-x-5">
-                {LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex min-h-11 items-center text-[#EEEAF4] transition hover:text-[#F2C4D2]"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div className="md:col-span-3">
-              <ul aria-label="Réseaux sociaux" className="flex flex-wrap items-center gap-2.5">
+            <div className="md:col-span-8">
+              <ul aria-label="Réseaux sociaux" className="flex flex-wrap items-center gap-2.5 md:justify-end">
                 {SOCIALS.map(({ name, href, external, Logo }) => {
                   const cls =
                     'press flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1E1A24] ring-1 ring-white/15 transition hover:-translate-y-0.5'

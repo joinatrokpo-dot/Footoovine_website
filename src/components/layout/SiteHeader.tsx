@@ -24,7 +24,6 @@ export function SiteHeader() {
     pathname.startsWith('/acheter') ||
     pathname.startsWith('/article')
   const isVendeur = pathname.startsWith('/compte/vendeur') || pathname.startsWith('/vendeur')
-  const isHowItWorks = pathname.startsWith('/comment-ca-marche')
   const isAdmin = pathname.startsWith('/admin')
 
   const handleSearch = (e: React.FormEvent) => {
@@ -55,6 +54,7 @@ export function SiteHeader() {
       {/* Desktop header */}
       <div className="mx-auto hidden h-[76px] max-w-6xl items-center justify-between gap-3 px-4 md:flex lg:gap-4 lg:px-6">
         <div className="flex items-center gap-3 lg:gap-6">
+          <MobileMenu onLogout={handleLogout} />
           <Link
             href="/"
             className="inline-flex min-h-11 shrink-0 items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4B4163] focus-visible:ring-offset-2"
@@ -84,16 +84,6 @@ export function SiteHeader() {
             >
               Vendre
             </Link>
-            <Link
-              href="/comment-ca-marche"
-              className={`hidden min-h-10 items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition lg:inline-flex ${
-                isHowItWorks
-                  ? 'bg-[#4B4163] text-white'
-                  : 'text-[#6B6573] hover:text-[#1E1A24]'
-              }`}
-            >
-              Comment ça marche
-            </Link>
             {user?.isAdmin && (
               <Link
                 href="/admin"
@@ -109,7 +99,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 lg:gap-2.5">
-          <form onSubmit={handleSearch} className="relative hidden items-center lg:flex">
+          <form onSubmit={handleSearch} className="relative hidden items-center xl:flex">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6B6573]"
@@ -127,7 +117,7 @@ export function SiteHeader() {
           <Link
             href="/catalogue"
             aria-label="Rechercher un article"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24] transition hover:border-[#4B4163] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD6E3] bg-white text-[#1E1A24] transition hover:border-[#4B4163] xl:hidden"
           >
             <Search aria-hidden="true" className="h-4 w-4" />
           </Link>
@@ -148,23 +138,25 @@ export function SiteHeader() {
             <span className="tabular-nums text-[#4B4163]">{favorites.length}</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleDesktopCartClick}
-            aria-label={`Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`}
-            className="press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#4B4163] px-3 text-xs font-bold text-white shadow-sm shadow-[#4B4163]/20 md:h-10 lg:px-3.5"
-          >
-            <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-            <span className="hidden lg:inline">Panier</span>
-            <span
-              key={`desktop-cart-badge-${cartPulseKey}`}
-              className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D98FA6] px-1.5 text-[11px] font-bold text-[#1E1A24] tabular-nums ${
-                cartPulseKey > 0 ? 'ftv-cart-pulse' : ''
-              }`}
+          {!user?.isAdmin && (
+            <button
+              type="button"
+              onClick={handleDesktopCartClick}
+              aria-label={`Panier, ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`}
+              className="press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#4B4163] px-3 text-xs font-bold text-white shadow-sm shadow-[#4B4163]/20 md:h-10 lg:px-3.5"
             >
-              {cartItems.length}
-            </span>
-          </button>
+              <ShoppingBag aria-hidden="true" className="h-4 w-4" />
+              <span className="hidden lg:inline">Panier</span>
+              <span
+                key={`desktop-cart-badge-${cartPulseKey}`}
+                className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D98FA6] px-1.5 text-[11px] font-bold text-[#1E1A24] tabular-nums ${
+                  cartPulseKey > 0 ? 'ftv-cart-pulse' : ''
+                }`}
+              >
+                {cartItems.length}
+              </span>
+            </button>
+          )}
 
           {user ? (
             <div className="flex items-center gap-1.5">
@@ -173,7 +165,8 @@ export function SiteHeader() {
                 className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DCD6E3] bg-[#EEEAF4] px-3.5 text-xs font-bold text-[#4B4163] transition hover:border-[#4B4163]"
               >
                 <User aria-hidden="true" className="h-3.5 w-3.5" />
-                <span className="max-w-28 truncate">{user.firstName || user.email}</span>
+                <span className="hidden max-w-28 truncate xl:inline">{user.firstName || user.email}</span>
+                <span className="sr-only xl:hidden">Mon compte</span>
               </Link>
               <button
                 type="button"

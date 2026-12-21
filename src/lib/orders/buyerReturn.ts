@@ -161,7 +161,7 @@ export async function resolveClaimAs(
   }
 
   const status = decision === 'reverser' ? 'résolue_reversement' : 'résolue_remboursement'
-  const total = order.priceFcfa + order.deliveryFeeFcfa
+  const total = order.priceFcfa
   // Conditional updates: if two team members settle the same claim at once, only one goes through.
   const settled = await withTransaction(payload, async (req, db) => {
     const claimRes = await db.execute(sql`

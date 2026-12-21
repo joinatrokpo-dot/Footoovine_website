@@ -28,3 +28,13 @@ test('menu mobile : recherche, puis fermeture au retour en arrière', async ({ p
   await expect(page).toHaveURL(/\/contact/)
   await expect(menu).toBeHidden()
 })
+
+test('menu ☰ aussi sur ordinateur', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/contact')
+  await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await expect(menu.getByRole('link', { name: 'Notre histoire' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+})
