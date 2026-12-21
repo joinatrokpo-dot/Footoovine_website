@@ -232,7 +232,7 @@ export function AdminOverview({
             </span>
           </div>
           <p className="mt-1 text-xs text-[#6B6573]">
-            Clique sur la photo pour l’agrandir. Les articles d’une vendeuse ne sont publiés qu’une
+            Clique sur la photo pour l’agrandir, ou sur « PDF » pour télécharger le fichier. Les articles d’une vendeuse ne sont publiés qu’une
             fois son identité validée.
           </p>
 

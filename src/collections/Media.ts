@@ -52,9 +52,9 @@ export const Media: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [
-      ({ data, req }) => {
+      ({ data, originalDoc, req }) => {
         const mimeType = req.file?.mimetype ?? data?.mimeType
-        if (mimeType === 'application/pdf' && data?.usage !== 'identite') {
+        if (mimeType === 'application/pdf' && (originalDoc?.usage ?? data?.usage) !== 'identite') {
           throw new APIError('Seule une pièce d’identité peut être envoyée en PDF.', 400)
         }
         return data

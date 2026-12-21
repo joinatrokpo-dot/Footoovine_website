@@ -464,7 +464,6 @@ export function SellerSpace({
                   </div>
                   {isLateShipment && (
                     <p
-                      role="status"
                       className="mt-2.5 rounded-xl bg-white/80 px-3 py-2 text-xs leading-relaxed font-semibold text-[#92400E] ring-1 ring-[#B45309]/25"
                     >
                       Remets le colis au livreur, puis clique sur « Livraison envoyée ».

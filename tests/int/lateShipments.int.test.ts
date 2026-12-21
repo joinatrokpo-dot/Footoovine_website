@@ -27,7 +27,7 @@ async function paidOrder() {
   const orderId = Number(res.orders[0].id)
   const { createdAt } = await payload.findByID({ collection: 'orders', id: orderId })
   const after = (h: number) => new Date(new Date(createdAt).getTime() + h * 60 * 60 * 1000)
-  return { vendeur, equipe, orderId, after, adminWith }
+  return { vendeur, equipe, orderId, after, adminWith, payable, member }
 }
 
 const notices = async (userId: number) =>
@@ -84,6 +84,28 @@ describe('Relance du vendeur qui tarde à envoyer', () => {
     expect((await cancelUnavailableOrderAs(payload, ops, orderId)).ok).toBe(true)
     expect(await processLateShipments(payload, after(72))).toEqual({ sellerReminders: 0, teamAlerts: 0 })
     expect(await notices(vendeur.id)).toHaveLength(0)
+  })
+
+  it('une commande en erreur ne bloque pas les autres, et elle est relancée au passage suivant', async () => {
+    const { after, adminWith, payable, member } = await paidOrder()
+    vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
+    const vendeur2 = await payable('v2@test.bj')
+    const art = await adminWith('art2@test.bj', ['articles'])
+    const article = await publishArticle(payload, await createArticle(payload, vendeur2), vendeur2, art)
+    const res = await placeOrderAs(payload, await member('a2@test.bj'), { articleIds: [String(article.id)], delivery })
+    if (!res.ok) throw new Error(res.error)
+
+    const create = payload.create.bind(payload)
+    let failed = false
+    vi.spyOn(payload, 'create').mockImplementation(((args: Parameters<Payload['create']>[0]) => {
+      if (args.collection === 'notifications' && !failed) {
+        failed = true
+        throw new Error('panne simulée')
+      }
+      return create(args)
+    }) as Payload['create'])
+    expect(await processLateShipments(payload, after(25))).toEqual({ sellerReminders: 1, teamAlerts: 0 })
+    expect(await processLateShipments(payload, after(25.25))).toEqual({ sellerReminders: 1, teamAlerts: 0 })
   })
 
   it('tâche arrêtée 3 jours : une seule relance au retour, pas trois', async () => {

@@ -101,8 +101,8 @@ export function WelcomeView({
           </ul>
           <Link
             href="/catalogue"
-            aria-label="Voir tout le catalogue"
-            className="press flex min-h-10 shrink-0 items-center rounded-full bg-[#4B4163] px-4 text-sm font-semibold text-white hover:text-white"
+            aria-label="Tout voir : catalogue"
+            className="press flex min-h-10 shrink-0 items-center rounded-full bg-[#4B4163] px-4 text-sm font-semibold text-white hover:text-white focus-visible:outline-offset-[-3px] focus-visible:outline-white"
           >
             Tout voir
           </Link>
@@ -128,7 +128,7 @@ export function WelcomeView({
         </div>
         <Link
           href={tab === 'Tout' ? '/catalogue' : `/catalogue?pour=${tab}`}
-          aria-label={tab === 'Tout' ? 'Voir tous les articles' : `Voir tous les articles : ${tab}`}
+          aria-label={tab === 'Tout' ? 'Tout voir : articles' : `Tout voir : articles ${tab}`}
           className="py-[13px] text-[13px] text-[#6B6573] hover:text-[#1E1A24]"
         >
           Tout voir

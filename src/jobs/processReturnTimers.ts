@@ -112,7 +112,7 @@ export async function processLateShipments(payload: Payload, now = new Date()) {
 
       const lastReminder = date(order.sellerRemindedAt)
       // The conditional UPDATE writes the date only if the order still waits for the courier: one reminder even if two runs overlap.
-      // No seller left (account deleted): no reminder to send, the team is still alerted below.
+      // Defensive: orders.seller_id is NOT NULL today; without a seller only the team alert below would run.
       if (sellerId && (!lastReminder || now.getTime() - lastReminder.getTime() >= SELLER_REMINDER_EVERY_MS)) {
         const done = await withTransaction(payload, async (tx, db) => {
           const res = await db.execute(sql`
@@ -131,6 +131,7 @@ export async function processLateShipments(payload: Payload, now = new Date()) {
         })
         if (done) {
           stats.sellerReminders++
+          // A failed e-mail must not delay the team alert below: the bell reminder is already saved.
           if (seller?.email) {
             await sendMail(payload, {
               to: seller.email,
@@ -141,7 +142,7 @@ export async function processLateShipments(payload: Payload, now = new Date()) {
                 'Remets-le au livreur dès que possible, puis clique sur « Livraison envoyée » dans ton espace vendeur. Tu es payé une fois que l’acheteur l’a reçu.',
               ],
               button: { label: 'Voir la commande', path: `/compte/vendeur/commandes/${order.id}` },
-            })
+            }).catch((err) => payload.logger.error({ err, orderId: order.id }, 'E-mail de relance vendeur non envoyé'))
           }
         }
       }
@@ -177,7 +178,8 @@ export const processReturnTimersTask: TaskConfig = {
   // Both passes run even if one fails; the task still fails afterwards so the error shows in the job log.
   handler: async ({ req }) => {
     const [returns, late] = await Promise.allSettled([processReturnTimers(req.payload), processLateShipments(req.payload)])
-    for (const r of [returns, late]) if (r.status === 'rejected') throw r.reason
+    const errors = [returns, late].flatMap((r) => (r.status === 'rejected' ? [r.reason] : []))
+    if (errors.length) throw errors.length === 1 ? errors[0] : new AggregateError(errors, 'Les deux passes ont échoué')
     return {
       output: {
         ...(returns.status === 'fulfilled' ? returns.value : {}),
