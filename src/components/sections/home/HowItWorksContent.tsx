@@ -42,7 +42,7 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
     {
       Icon: IdCard,
       title: 'Ta pièce d’identité',
-      desc: 'Envoie une photo nette (CNI, passeport ou permis). Elle reste privée : seule l’équipe Footoovine la voit.',
+      desc: 'Envoie une photo nette ou un PDF (CNI, passeport ou permis). Elle reste privée : seule l’équipe Footoovine la voit.',
     },
     {
       Icon: FileSignature,
