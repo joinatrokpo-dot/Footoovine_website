@@ -35,7 +35,9 @@ export function WelcomeView({
 
   const [highlight] = articles
   const shown = articles.filter(
-    (a) => tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte'),
+    (a) =>
+      !pepiteIdSet.has(a.id) &&
+      (tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte')),
   )
   // A category chip shows the photo of its newest article.
   const cats = categories.map((c) => ({
@@ -135,8 +137,7 @@ export function WelcomeView({
             <ArticleCard
               key={a.id}
               article={a}
-              eager={i < 2}
-              isPepite={pepiteIdSet.has(a.id)}
+              eager={pepites.length === 0 && i < 2}
             />
           ))}
         </div>
