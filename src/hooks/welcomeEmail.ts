@@ -33,7 +33,12 @@ export const welcomeEmail: CollectionAfterLoginHook<User> = async ({ req, user }
       ],
       button: { label: 'Découvrir le catalogue', path: '/catalogue' },
     },
-    // Once committed, exactly this login is counted. Otherwise it was rolled back: the next login welcomes instead.
-    async () => (await countLogins()) === 1,
+    // Once committed, this login is counted. None means it was rolled back (or not counted): the next login welcomes.
+    // shortcut: two first logins at the same instant both send a welcome; add a welcomedAt field if that matters.
+    async () => {
+      if ((await countLogins()) > 0) return true
+      req.payload.logger.warn(`Bienvenue reportée : aucune connexion enregistrée pour ${user.email}`)
+      return false
+    },
   )
 }
