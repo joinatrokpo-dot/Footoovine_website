@@ -9,6 +9,7 @@ import { useFootoovine } from '@/context/FootoovineContext'
 
 const MAIN_LINKS = [
   { href: '/', label: 'Accueil' },
+  { href: '/bienvenue', label: 'Pépites du mois' },
   { href: '/catalogue', label: 'Catalogue' },
   { href: '/compte/vendeur', label: 'Vendre' },
   { href: '/comment-ca-marche', label: 'Comment ça marche' },

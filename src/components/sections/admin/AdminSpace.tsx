@@ -19,6 +19,7 @@ import { useMemo, useRef, useState } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
 import { OrderDelivery } from '@/components/sections/admin/OrderDelivery'
+import { PepitesPicker } from '@/components/sections/admin/PepitesPicker'
 import { PayoutsDue } from '@/components/sections/admin/PayoutsDue'
 import { AdminOverview } from '@/components/sections/admin/AdminOverview'
 import type { OwnerTrends } from '@/components/sections/admin/OwnerTrends'
@@ -35,6 +36,7 @@ import type { AdminOrder, OrderFilter, PayoutDue, PendingSubmission } from '@/li
 import type { PendingIdentity } from '@/lib/identity'
 import {
   calculateCommissionSplit,
+  type CatalogArticle,
   formatFcfa,
   payoutLabel,
 } from '@/lib/prototype-data'
@@ -82,9 +84,11 @@ interface AdminSpaceProps {
   trends?: OwnerTrends | null
   categories: { id?: string; name: string; hasSize: boolean }[]
   commissionRate: number
+  publishedArticles?: CatalogArticle[]
+  pepites?: string[]
 }
 
-type SectionKey = 'overview' | 'articles' | 'commandes' | 'reclamations' | 'a_payer' | 'reglages'
+type SectionKey = 'overview' | 'articles' | 'pepites' | 'commandes' | 'reclamations' | 'a_payer' | 'reglages'
 
 export function AdminSpace({
   permissions,
@@ -98,6 +102,8 @@ export function AdminSpace({
   trends = null,
   categories,
   commissionRate: initialCommissionRate,
+  publishedArticles = [],
+  pepites = [],
 }: AdminSpaceProps) {
   const router = useRouter()
   const { showToast } = useFootoovine()
@@ -107,6 +113,7 @@ export function AdminSpace({
   const navItems: { key: SectionKey; label: string; count?: number; visible: boolean }[] = [
     { key: 'overview', label: 'Vue d’ensemble', visible: true },
     { key: 'articles', label: 'Articles à valider', count: submissions.length, visible: has('articles') },
+    { key: 'pepites', label: 'Pépites du mois', visible: has('articles') },
     { key: 'commandes', label: 'Commandes', count: orders.length, visible: has('commandes') },
     {
       key: 'reclamations',
@@ -636,6 +643,10 @@ export function AdminSpace({
                 </section>
               )}
             </div>
+          )}
+
+          {section === 'pepites' && has('articles') && (
+            <PepitesPicker articles={publishedArticles} chosen={pepites} busy={busy} onRunAction={runAction} />
           )}
 
           {section === 'a_payer' && has('reversements') && (

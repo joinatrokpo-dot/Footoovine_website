@@ -3,6 +3,17 @@ import Image from 'next/image'
 
 import { BrandLogo } from '@/components/layout/BrandLogo'
 import { IntroLink } from '@/components/sections/intro/IntroLinks'
+import { getPepitesWith } from '@/lib/data/catalog'
+import { getPayloadClient } from '@/lib/payload'
+
+export const dynamic = 'force-dynamic'
+
+// Shown until the team picks its « Pépites du mois » in /admin (or when fewer than 3 are still for sale).
+const EXAMPLES = [
+  { image: '/images/articles/robe-noire.jpg', alt: 'Robe longue noire' },
+  { image: '/images/articles/veste-cuir.jpg', alt: 'Veste en cuir marron' },
+  { image: '/images/articles/gilet-bordeaux.jpg', alt: 'Gilet en maille bordeaux' },
+]
 
 export const metadata: Metadata = {
   title: 'Bienvenue — Footoovine',
@@ -10,7 +21,29 @@ export const metadata: Metadata = {
 }
 
 // Intro of the lavender prototype (design/lavande/Main.dc.html).
-export default function BienvenuePage() {
+export default async function BienvenuePage() {
+  // First page of every visit: if the database does not answer, the examples still show.
+  const pepites = await getPayloadClient()
+    .then(getPepitesWith)
+    .catch((err) => {
+      console.error('Pépites du mois illisibles', err)
+      return []
+    })
+  const slots = EXAMPLES.map((ex, i) =>
+    pepites[i]?.image ? { image: pepites[i].image, alt: pepites[i].title, href: `/article/${pepites[i].id}` } : ex,
+  )
+  const pick = (i: number, className: string, sizes: string, priority = false) => {
+    const slot = slots[i]
+    const img = <Image src={slot.image} alt={slot.alt} fill priority={priority} sizes={sizes} className="object-cover" />
+    return 'href' in slot ? (
+      <IntroLink href={slot.href} className={`${className} block`}>
+        {img}
+      </IntroLink>
+    ) : (
+      <div className={className}>{img}</div>
+    )
+  }
+
   return (
     <div className="relative min-h-dvh overflow-hidden bg-[#FAF8F6]">
       <div aria-hidden="true" className="absolute top-[120px] -left-[60px] h-[34px] w-[560px] -rotate-[32deg] bg-[#BDB3D6] opacity-55" />
@@ -26,16 +59,10 @@ export default function BienvenuePage() {
         </div>
 
         <div className="mt-5 flex items-start gap-3.5">
-          <div className="relative h-[226px] flex-1 overflow-hidden rounded-t-full rounded-b-[28px] bg-[#EEEAF4]">
-            <Image src="/images/articles/robe-noire.jpg" alt="Robe longue noire" fill priority sizes="170px" className="object-cover" />
-          </div>
-          <div className="relative mt-[34px] h-[200px] flex-1 overflow-hidden rounded-full bg-[#EEEAF4]">
-            <Image src="/images/articles/veste-cuir.jpg" alt="Veste en cuir marron" fill priority sizes="170px" className="object-cover" />
-          </div>
+          {pick(0, 'relative h-[226px] flex-1 overflow-hidden rounded-t-full rounded-b-[28px] bg-[#EEEAF4]', '170px', true)}
+          {pick(1, 'relative mt-[34px] h-[200px] flex-1 overflow-hidden rounded-full bg-[#EEEAF4]', '170px', true)}
         </div>
-        <div className="relative mt-3.5 h-[176px] overflow-hidden rounded-[28px] bg-[#EEEAF4]">
-          <Image src="/images/articles/gilet-bordeaux.jpg" alt="Gilet en maille bordeaux" fill sizes="390px" className="object-cover" />
-        </div>
+        {pick(2, 'relative mt-3.5 h-[176px] overflow-hidden rounded-[28px] bg-[#EEEAF4]', '390px')}
 
         <h1 className="mt-[22px] text-[40px] leading-10">
           Shop.

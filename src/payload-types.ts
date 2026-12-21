@@ -914,6 +914,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Setting {
   id: number;
   /**
+   * Jusqu’à 3 articles publiés, montrés sur la page d’accueil « Pépites du mois ».
+   */
+  pepites?: (number | Article)[] | null;
+  /**
    * Part prélevée sur le prix de l’article. Le vendeur reçoit le reste.
    */
   commissionRate: number;
@@ -944,6 +948,7 @@ export interface PayloadJobsStat {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
+  pepites?: T;
   commissionRate?: T;
   deliveryFeeFcfa?: T;
   updatedAt?: T;

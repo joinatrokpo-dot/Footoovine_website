@@ -12,7 +12,7 @@ import {
   getPendingSubmissionsAs,
   getSellerReportsAs,
 } from '@/lib/data/admin'
-import { getCategoriesWith } from '@/lib/data/catalog'
+import { getCatalogArticlesWith, getCategoriesWith, getPepitesWith } from '@/lib/data/catalog'
 import { getPayloadClient, requireAdmin } from '@/lib/payload'
 import { getSettings } from '@/lib/settings'
 
@@ -27,6 +27,10 @@ export default async function AdminPage() {
   const user = await requireAdmin()
   const payload = await getPayloadClient()
 
+  const canPick = userHasPermission(user, 'articles')
+  const [published, pepites] = canPick
+    ? await Promise.all([getCatalogArticlesWith(payload, { sort: 'recents' }), getPepitesWith(payload)])
+    : [[], []]
   const [submissions, identities, orders, claims, reports, finance, payoutsDue, trends, categories, settings] =
     await Promise.all([
       userHasPermission(user, 'articles')
@@ -62,6 +66,9 @@ export default async function AdminPage() {
       trends={trends}
       categories={categories}
       commissionRate={settings.commissionRate}
+      // The chosen ones first: an older pépite (beyond the newest 200) can still be unticked.
+      publishedArticles={[...pepites.filter((p) => !published.some((a) => a.id === p.id)), ...published]}
+      pepites={pepites.map((p) => p.id)}
     />
   )
 }

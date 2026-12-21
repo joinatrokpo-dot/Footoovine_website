@@ -11,6 +11,16 @@ export const Settings: GlobalConfig = {
   },
   fields: [
     {
+      // Chosen by the team in /admin (« Pépites du mois »), shown on the /bienvenue intro.
+      name: 'pepites',
+      label: 'Pépites du mois',
+      type: 'relationship',
+      relationTo: 'articles',
+      hasMany: true,
+      maxRows: 3,
+      admin: { description: 'Jusqu’à 3 articles publiés, montrés sur la page d’accueil « Pépites du mois ».' },
+    },
+    {
       name: 'commissionRate',
       label: 'Commission Footoovine (%)',
       type: 'number',

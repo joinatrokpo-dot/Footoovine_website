@@ -1,6 +1,6 @@
 import { APIError, type Payload } from 'payload'
 
-import { userIsAdmin } from '@/access/isAdmin'
+import { userHasPermission, userIsAdmin } from '@/access/isAdmin'
 import { escape } from '@/lib/email/resetPassword'
 import { sendMailAfterResponse } from '@/lib/email/send'
 import { resolveClaimAs } from '@/lib/orders/buyerReturn'
@@ -141,6 +141,26 @@ export async function updateSettingsAs(
   return attempt(user, (u) =>
     payload.updateGlobal({ slug: 'settings', data, user: u, overrideAccess: false }),
   )
+}
+
+export const MAX_PEPITES = 3
+
+// « Pépites du mois »: up to 3 published, unsold articles, chosen by a team member who validates articles.
+export async function setPepitesAs(payload: Payload, user: User | null, ids: unknown): Promise<Result> {
+  if (!userHasPermission(user, 'articles')) return { ok: false, error: 'Action réservée à l’équipe articles.' }
+  const list = Array.isArray(ids) ? [...new Set(ids.map(positiveId))] : [null]
+  if (list.some((id) => id === null)) return { ok: false, error: 'Article introuvable.' }
+  if (list.length > MAX_PEPITES) return { ok: false, error: `${MAX_PEPITES} pépites au maximum.` }
+  const { totalDocs } = list.length
+    ? await payload.count({
+        collection: 'articles',
+        where: { and: [{ id: { in: list } }, { status: { equals: 'Publié' } }, { sold: { equals: false } }] },
+      })
+    : { totalDocs: 0 }
+  if (totalDocs !== list.length) return { ok: false, error: 'Choisis seulement des articles publiés et pas encore vendus.' }
+  // The global itself is reserved to « reglages »: the permission was checked above.
+  await payload.updateGlobal({ slug: 'settings', data: { pepites: list as number[] } })
+  return { ok: true }
 }
 
 export async function markReportHandledAs(

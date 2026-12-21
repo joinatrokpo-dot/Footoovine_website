@@ -25,9 +25,9 @@ export function WelcomeView({
   const router = useRouter()
   const [tab, setTab] = useState<Tab>('Tout')
 
-  // First visit: show the Shop. Sell. Slay. intro once.
+  // Each time the site is opened (new tab or visit), the « Pépites du mois » intro comes first, once per visit.
   useEffect(() => {
-    if (!localStorage.getItem(INTRO_SEEN_KEY)) router.replace('/bienvenue')
+    if (!sessionStorage.getItem(INTRO_SEEN_KEY)) router.replace('/bienvenue')
   }, [router])
 
   const [highlight] = articles

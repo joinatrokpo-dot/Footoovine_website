@@ -38,3 +38,20 @@ test('menu ☰ aussi sur ordinateur', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(menu).toBeHidden()
 })
+
+test('pépites du mois : à chaque ouverture du site, et depuis le menu', async ({ page, context }) => {
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/bienvenue$/)
+  await page.getByRole('link', { name: 'Passer' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  // Same visit: the home page stays put.
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/$/)
+  await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+  await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Pépites du mois' }).click()
+  await expect(page).toHaveURL(/\/bienvenue$/)
+  // A new opening of the site (new tab) shows them again.
+  const other = await context.newPage()
+  await other.goto('/')
+  await expect(other).toHaveURL(/\/bienvenue$/)
+})

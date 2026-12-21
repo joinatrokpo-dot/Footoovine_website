@@ -99,6 +99,20 @@ export async function getArticleWith(
   return docs[0] ? toCatalogArticle(docs[0]) : null
 }
 
+// The team's « Pépites du mois », in the chosen order; a sold or unpublished one simply drops out.
+export async function getPepitesWith(payload: Payload): Promise<CatalogArticle[]> {
+  const { pepites } = await payload.findGlobal({ slug: 'settings', depth: 0 })
+  const ids = (pepites ?? []).map((p) => (typeof p === 'object' ? p.id : p))
+  if (!ids.length) return []
+  const { docs } = await payload.find({
+    collection: 'articles',
+    where: { and: [{ id: { in: ids } }, ...PUBLIC] },
+    depth: 1,
+    limit: ids.length,
+  })
+  return ids.flatMap((id) => docs.filter((d) => d.id === id)).map(toCatalogArticle)
+}
+
 export async function getCategoriesWith(
   payload: Payload,
 ): Promise<{ id: string; name: string; hasSize: boolean }[]> {

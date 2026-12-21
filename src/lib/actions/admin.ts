@@ -5,6 +5,7 @@ import {
   resolveClaimFor,
   reviewSubmissionAs,
   type ReviewDecision,
+  setPepitesAs,
   updateSettingsAs,
   upsertCategoryAs,
 } from '@/lib/admin'
@@ -54,4 +55,9 @@ export async function updateSettings(input: { commissionRate?: number }) {
 export async function markReportHandled(id: string) {
   const { payload, user } = await getSession()
   return markReportHandledAs(payload, user, id)
+}
+
+export async function setPepites(ids: string[]) {
+  const { payload, user } = await getSession()
+  return setPepitesAs(payload, user, ids)
 }
