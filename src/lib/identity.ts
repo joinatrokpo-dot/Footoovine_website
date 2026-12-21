@@ -9,6 +9,9 @@ type Result = { ok: true } | { ok: false; error: string }
 
 const MAX_BYTES = 10 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+// A scan can be sent as a PDF. It is not shrunk in the browser, so it must fit the 4 MB server action limit.
+const PDF = 'application/pdf'
+export const MAX_PDF_BYTES = 3.5 * 1024 * 1024
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? (v.id as number) : (v as number | null))
 
 // The seller sends a photo of her identity document; it waits for an 'articles' admin.
@@ -17,7 +20,9 @@ export async function submitIdentityAs(payload: Payload, user: User | null, file
   if (!user) return { ok: false, error: 'Connecte-toi.' }
   if (user.identityStatus === 'vérifiée') return { ok: false, error: 'Ta pièce d’identité est déjà vérifiée.' }
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'Ajoute une photo de ta pièce d’identité.' }
-  if (!IMAGE_TYPES.includes(file.type)) return { ok: false, error: 'Envoie une photo (JPEG, PNG, WebP ou HEIC).' }
+  if (!IMAGE_TYPES.includes(file.type) && file.type !== PDF)
+    return { ok: false, error: 'Envoie une photo (JPEG, PNG, WebP ou HEIC) ou un fichier PDF.' }
+  if (file.type === PDF && file.size > MAX_PDF_BYTES) return { ok: false, error: 'Le fichier PDF doit faire moins de 3,5 Mo.' }
   if (file.size > MAX_BYTES) return { ok: false, error: 'La photo doit faire moins de 10 Mo.' }
 
   const media = await payload.create({
@@ -87,7 +92,15 @@ export async function reviewIdentityAs(
   })
 }
 
-export type PendingIdentity = { userId: string; label: string; email: string; documentUrl: string; sentAt: string }
+export type PendingIdentity = {
+  userId: string
+  label: string
+  email: string
+  documentUrl: string
+  // A PDF is opened in a new tab instead of being shown as a picture.
+  documentIsPdf: boolean
+  sentAt: string
+}
 
 // Documents waiting for review, oldest first, for the admins' dashboard.
 export async function getPendingIdentitiesAs(payload: Payload, admin: User | null): Promise<PendingIdentity[]> {
@@ -107,6 +120,7 @@ export async function getPendingIdentitiesAs(payload: Payload, admin: User | nul
       label: u.sellerLabel || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.email,
       email: u.email,
       documentUrl: doc?.url ?? '',
+      documentIsPdf: doc?.mimeType === PDF,
       sentAt: u.updatedAt,
     }
   })

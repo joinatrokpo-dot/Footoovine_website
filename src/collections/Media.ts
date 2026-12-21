@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig, Where } from 'payload'
+import { type Access, APIError, type CollectionConfig, type Where } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
 
@@ -35,7 +35,14 @@ export const Media: CollectionConfig = {
   admin: { useAsTitle: 'alt', defaultColumns: ['filename', 'alt', 'usage', 'owner'] },
   upload: {
     staticDir: process.env.MEDIA_DIR || 'media',
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'],
+    // PDF only for identity documents (scans): checked in the beforeValidate hook below.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif', 'application/pdf'],
+    // A PDF sent by a seller could hold active content: it is downloaded, never shown on the site's domain.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('X-Content-Type-Options', 'nosniff')
+      if (headers.get('Content-Type')?.startsWith('application/pdf')) headers.set('Content-Disposition', 'attachment')
+      return headers
+    },
   },
   access: {
     read,
@@ -44,6 +51,15 @@ export const Media: CollectionConfig = {
     delete: ownerOrAdmin,
   },
   hooks: {
+    beforeValidate: [
+      ({ data, req }) => {
+        const mimeType = req.file?.mimetype ?? data?.mimeType
+        if (mimeType === 'application/pdf' && data?.usage !== 'identite') {
+          throw new APIError('Seule une pièce d’identité peut être envoyée en PDF.', 400)
+        }
+        return data
+      },
+    ],
     beforeChange: [
       ({ data, operation, req }) => {
         // The uploader is always the owner, whatever the client sends.

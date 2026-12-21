@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, CheckCircle2, Clock, ShieldAlert, Upload } from 'lucide-react'
+import { CheckCircle2, Clock, FileText, ShieldAlert, Upload } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -8,6 +8,9 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MAX_ARTICLE_PHOTO_BYTES, shrinkPhoto } from '@/components/sections/seller/photoValidation'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { submitIdentity } from '@/lib/actions/identity'
+
+// Same limit as lib/identity.ts (server): a PDF is not shrunk and must fit the upload limit.
+const MAX_PDF_BYTES = 3.5 * 1024 * 1024
 
 export type IdentityStatus = 'à fournir' | 'à vérifier' | 'vérifiée' | 'refusée'
 
@@ -28,8 +31,9 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
 
   const effectiveStatus: IdentityStatus = status ?? 'à fournir'
 
+  const isPdf = selectedFile?.type === 'application/pdf'
   const previewUrl = useMemo(
-    () => (selectedFile ? URL.createObjectURL(selectedFile) : null),
+    () => (selectedFile && selectedFile.type !== 'application/pdf' ? URL.createObjectURL(selectedFile) : null),
     [selectedFile],
   )
 
@@ -68,8 +72,12 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
     const file = e.target.files?.[0] ?? null
     e.target.value = ''
     if (!file) return
-    if (file.type && !file.type.startsWith('image/')) {
-      setError('Envoie une photo (JPEG, PNG, WebP ou HEIC).')
+    if (file.type && !file.type.startsWith('image/') && file.type !== 'application/pdf') {
+      setError('Envoie une photo (JPEG, PNG, WebP ou HEIC) ou un fichier PDF.')
+      return
+    }
+    if (file.type === 'application/pdf' && file.size > MAX_PDF_BYTES) {
+      setError('Le fichier PDF doit faire moins de 3,5 Mo. Envoie plutôt une photo.')
       return
     }
     setError(null)
@@ -84,7 +92,8 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
     setError(null)
     setSubmitting(true)
     try {
-      const shrunk = await shrinkPhoto(selectedFile)
+      // A PDF is sent as it is; a photo is shrunk to fit the upload limit.
+      const shrunk = selectedFile.type === 'application/pdf' ? selectedFile : await shrinkPhoto(selectedFile)
       if (shrunk.size > MAX_ARTICLE_PHOTO_BYTES) {
         setError('La photo doit faire moins de 10 Mo.')
         return
@@ -124,34 +133,42 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
         <div className="min-w-0 flex-1 space-y-2">
           <p className="text-[13px] leading-[19px] text-[#1E1A24]">
             {isRefused
-              ? 'Ta pièce d’identité n’a pas pu être validée. Envoie une nouvelle photo, nette et lisible.'
-              : 'Pour que tes articles soient publiés, envoie une photo de ta pièce d’identité (CNI, passeport ou permis). Elle reste privée : seule l’équipe Footoovine la voit.'}
+              ? 'Ta pièce d’identité n’a pas pu être validée. Envoie une nouvelle photo ou un nouveau PDF, net et lisible.'
+              : 'Pour que tes articles soient publiés, envoie ta pièce d’identité (CNI, passeport ou permis), en photo ou en PDF. Elle reste privée : seule l’équipe Footoovine la voit.'}
           </p>
           <p className="text-xs text-[#6B6573]">
-            Photo nette, les 4 coins visibles, sans reflet.
+            Photo (appareil ou galerie) ou fichier PDF. Nette, les 4 coins visibles, sans reflet.
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <label htmlFor={inputId} className="sr-only">
-          Photo de ta pièce d’identité
+          Photo ou fichier PDF de ta pièce d’identité
         </label>
         <input
           ref={fileInputRef}
           id={inputId}
           name="document"
           type="file"
-          accept="image/*"
-          capture="environment"
+          accept="image/*,application/pdf"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${inputId}-error` : undefined}
           className="sr-only"
           onChange={handleFileChange}
         />
 
-        {previewUrl ? (
+        {selectedFile ? (
           <div className="space-y-3">
+            {isPdf ? (
+              <div className="flex items-center gap-3 rounded-[18px] border border-[#DCD6E3] bg-[#F4F1F6] p-4">
+                <FileText aria-hidden="true" className="h-8 w-8 shrink-0 text-[#4B4163]" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-[#1E1A24]">{selectedFile.name}</p>
+                  <p className="text-xs text-[#6B6573]">Fichier PDF · {(selectedFile.size / 1024 / 1024).toFixed(1)} Mo</p>
+                </div>
+              </div>
+            ) : previewUrl && (
             <div className="relative h-44 w-full overflow-hidden rounded-[18px] border border-[#DCD6E3] bg-[#F4F1F6]">
               <Image
                 src={previewUrl}
@@ -162,6 +179,7 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
                 className="object-contain p-2"
               />
             </div>
+            )}
 
             {error && (
               <p id={`${inputId}-error`} role="alert" className="text-[13px] font-medium text-[#B91C1C]">
@@ -211,7 +229,7 @@ export function IdentityVerificationBanner({ status }: IdentityVerificationBanne
               onClick={() => fileInputRef.current?.click()}
               className="press flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4B4163] px-5 text-sm font-medium text-white"
             >
-              <Camera aria-hidden="true" className="h-4 w-4" />
+              <Upload aria-hidden="true" className="h-4 w-4" />
               Envoyer ma pièce d’identité
             </button>
           </>

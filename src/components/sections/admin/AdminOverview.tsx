@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   Coins,
+  FileText,
   IdCard,
   Package,
   ShieldAlert,
@@ -247,7 +248,17 @@ export function AdminOverview({
                   className="flex flex-col gap-4 rounded-2xl border border-[#DCD6E3] p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-3.5">
-                    {item.documentUrl ? (
+                    {item.documentUrl && item.documentIsPdf ? (
+                      <a
+                        href={item.documentUrl}
+                        download
+                        aria-label={`Télécharger le PDF de la pièce d’identité de ${item.label}`}
+                        className="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-[#DCD6E3] bg-[#EEEAF4] text-xs font-semibold text-[#4B4163] transition hover:border-[#4B4163]"
+                      >
+                        <FileText aria-hidden="true" className="h-6 w-6" />
+                        PDF
+                      </a>
+                    ) : item.documentUrl ? (
                       <button
                         type="button"
                         onClick={() => setEnlargedIdentity(item)}

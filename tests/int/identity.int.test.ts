@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
@@ -18,6 +19,11 @@ const png = async (color: string) =>
   new File([await sharp({ create: { width: 4, height: 4, channels: 3, background: color } }).png().toBuffer()], 'p.png', {
     type: 'image/png',
   })
+const pdf = async () => {
+  const doc = await PDFDocument.create()
+  doc.addPage()
+  return new File([Buffer.from(await doc.save())], 'cni.pdf', { type: 'application/pdf' })
+}
 const reload = (u: User) => payload.findByID({ collection: 'users', id: u.id, depth: 0 })
 
 describe('Pièce d’identité et photos de l’annonce', () => {
@@ -30,6 +36,32 @@ describe('Pièce d’identité et photos de l’annonce', () => {
     autre = await u.member('autre@test.bj')
     moderatrice = await u.adminWith('modo@test.bj', ['articles'])
     compta = await u.adminWith('compta@test.bj', ['reversements', 'reclamations'])
+  })
+
+  it('la pièce peut être un fichier PDF, visible comme tel par la modération', async () => {
+    expect(await submitIdentityAs(payload, vendeuse, await pdf())).toEqual({ ok: true })
+    const [pending] = await getPendingIdentitiesAs(payload, moderatrice)
+    expect(pending).toMatchObject({ documentIsPdf: true })
+    expect(pending.documentUrl).toContain('.pdf')
+    const big = new File([Buffer.alloc(4 * 1024 * 1024)], 'gros.pdf', { type: 'application/pdf' })
+    expect(await submitIdentityAs(payload, autre, big)).toMatchObject({ ok: false })
+    const text = new File(['bonjour'], 'cni.txt', { type: 'text/plain' })
+    expect(await submitIdentityAs(payload, autre, text)).toMatchObject({ ok: false })
+  })
+
+  it('un PDF ne peut pas servir de photo d’article, même déclaré comme image', async () => {
+    const data = Buffer.from(await (await pdf()).arrayBuffer())
+    for (const [name, mimetype] of [['robe.pdf', 'application/pdf'], ['robe.png', 'image/png']]) {
+      await expect(
+        payload.create({
+          collection: 'media',
+          data: { alt: 'Robe', usage: 'article' },
+          file: { data, name, mimetype, size: data.length },
+          user: vendeuse,
+          overrideAccess: false,
+        }),
+      ).rejects.toThrow('Seule une pièce d’identité peut être envoyée en PDF.')
+    }
   })
 
   it('la pièce reste privée : la vendeuse et la modération seulement', async () => {
