@@ -17,16 +17,16 @@ export function WelcomeView({
   articles,
   categories,
   isAdmin,
-  pepiteIds = [],
+  pepites = [],
 }: {
   articles: CatalogArticle[]
   categories: { name: string }[]
   isAdmin: boolean
-  pepiteIds?: string[]
+  pepites?: CatalogArticle[]
 }) {
   const router = useRouter()
   const [tab, setTab] = useState<Tab>('Tout')
-  const pepiteIdSet = new Set(pepiteIds)
+  const pepiteIdSet = new Set(pepites.map((p) => p.id))
 
   // Each time the site is opened (new tab or visit), the « Pépites du mois » intro comes first, once per visit.
   useEffect(() => {
@@ -66,6 +66,19 @@ export function WelcomeView({
             <Image src={highlight.image} alt="" fill priority sizes="160px" className="object-cover" />
           </div>
         </div>
+      )}
+
+      {pepites.length > 0 && (
+        <section aria-labelledby="pepites-heading" className="mt-[22px]">
+          <h2 id="pepites-heading" className="text-lg leading-6 text-[#1E1A24] sm:text-xl">
+            Pépites du mois
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {pepites.map((a, i) => (
+              <ArticleCard key={`pepite-${a.id}`} article={a} eager={i < 2} isPepite />
+            ))}
+          </div>
+        </section>
       )}
 
       {cats.length > 0 && (

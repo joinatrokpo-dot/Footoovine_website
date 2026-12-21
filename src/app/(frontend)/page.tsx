@@ -29,7 +29,7 @@ export default async function HomePage() {
       articles={articles}
       categories={categories}
       isAdmin={userIsAdmin(user)}
-      pepiteIds={pepites.map((p) => p.id)}
+      pepites={pepites}
     />
   )
 }
