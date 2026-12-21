@@ -37,6 +37,9 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' — Footoovine CMS' },
+    components: {
+      beforeNavLinks: ['@/components/payload/BackToAppLinks#BackToAppLinks'],
+    },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
   collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications, Favorites, Logins, PushSubscriptions, Contracts],
