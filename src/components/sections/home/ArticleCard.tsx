@@ -40,10 +40,12 @@ export function HeartIcon({
 export function ArticleCard({
   article,
   eager = false,
+  isPepite = false,
   children,
 }: {
   article: CatalogArticle
   eager?: boolean
+  isPepite?: boolean
   children?: ReactNode
 }) {
   const { favorites, toggleFavorite } = useFootoovine()
@@ -75,6 +77,12 @@ export function ArticleCard({
         >
           <HeartIcon filled={fav} pop={heartPop} onAnimationEnd={() => setHeartPop(false)} />
         </button>
+        {isPepite && (
+          <span className="pointer-events-none absolute bottom-2 left-2 inline-flex max-w-[calc(100%-16px)] items-center gap-1 rounded-full bg-[#4B4163] px-2.5 py-1 text-[11px] leading-none font-bold text-white shadow-sm ring-1 ring-white/25">
+            <span aria-hidden="true">✦</span>
+            <span>Pépite du mois</span>
+          </span>
+        )}
       </div>
       <Link href={`/article/${article.id}`} prefetch className="block">
         <p className="mx-1.5 mt-2.5 truncate text-sm leading-[18px]">{article.title}</p>

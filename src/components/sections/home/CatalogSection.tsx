@@ -27,6 +27,7 @@ interface CatalogSectionProps {
   articles: CatalogArticle[]
   categories: { name: string; hasSize: boolean }[]
   initialFilters: CatalogFilterState
+  pepiteIds?: string[]
 }
 
 interface ActiveFilterPill {
@@ -201,7 +202,9 @@ export function CatalogSection({
   articles,
   categories,
   initialFilters,
+  pepiteIds = [],
 }: CatalogSectionProps) {
+  const pepiteIdSet = useMemo(() => new Set(pepiteIds), [pepiteIds])
   const router = useRouter()
   const { favorites } = useFootoovine()
   const [isPending, startTransition] = useTransition()
@@ -710,7 +713,12 @@ export function CatalogSection({
           }`}
         >
           {visibleArticles.map((article, idx) => (
-            <ArticleCard key={article.id} article={article} eager={idx < 2} />
+            <ArticleCard
+              key={article.id}
+              article={article}
+              eager={idx < 2}
+              isPepite={pepiteIdSet.has(article.id)}
+            />
           ))}
         </div>
       )}
