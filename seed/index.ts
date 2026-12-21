@@ -16,7 +16,7 @@ import { TEST_CATALOGUE } from './test-catalogue'
 
 const payload = await getPayload({ config })
 const HOUR = 3_600_000
-const SIZED = new Set(['Vêtements', 'Chaussures'])
+const SIZED = new Set(['Robes', 'Pantalons', 'Jupes', 'Chemises', 'Hauts', 'Ensembles', 'Vestes & manteaux', 'Autres vêtements', 'Chaussures'])
 
 const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase()
 const adminPassword = process.env.SEED_ADMIN_PASSWORD

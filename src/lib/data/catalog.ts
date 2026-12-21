@@ -55,7 +55,12 @@ export async function getCatalogArticlesWith(
   const and: Where[] = [...PUBLIC]
   const query = str(filters.query)
   if (query) and.push({ or: [{ title: { like: query } }, { description: { like: query } }] })
-  const category = str(filters.category)
+  const rawCategory = str(filters.category)
+  // Keep old links to « Vêtements » working after the split into « Autres vêtements ».
+  const category =
+    rawCategory.toLowerCase() === 'vêtements' || rawCategory.toLowerCase() === 'vetements'
+      ? 'Autres vêtements'
+      : rawCategory
   if (category && category !== 'Toutes') and.push({ 'category.name': { equals: category } })
   if (filters.condition === 'Neuf' || filters.condition === 'Seconde vie') {
     and.push({ condition: { equals: filters.condition } })

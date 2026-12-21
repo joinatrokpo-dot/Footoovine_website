@@ -13,12 +13,14 @@ export async function createArticle(payload: Payload, seller: User, data: Partia
     user: seller,
     overrideAccess: false,
   })
-  const category = (await payload.find({ collection: 'categories', where: { name: { equals: 'Vêtements' } } })).docs[0]
+  const categoryId =
+    data.category ??
+    (await payload.find({ collection: 'categories', where: { name: { equals: 'Autres vêtements' } } })).docs[0].id
   return payload.create({
     collection: 'articles',
     data: {
       title: 'Chemise en lin',
-      category: category.id,
+      category: categoryId,
       priceFcfa: 5000,
       condition: 'Seconde vie',
       size: 'M',

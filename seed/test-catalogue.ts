@@ -17,7 +17,7 @@ export type TestListing = {
 export const TEST_CATALOGUE: TestListing[] = [
   {
     title: 'Robe midi fluide lilas',
-    category: 'Vêtements',
+    category: 'Robes',
     priceFcfa: 6500,
     condition: 'Seconde vie',
     audience: 'Femme',
@@ -28,7 +28,7 @@ export const TEST_CATALOGUE: TestListing[] = [
   },
   {
     title: 'Chemise en lin naturel',
-    category: 'Vêtements',
+    category: 'Chemises',
     priceFcfa: 5000,
     condition: 'Seconde vie',
     audience: 'Homme',
@@ -39,7 +39,7 @@ export const TEST_CATALOGUE: TestListing[] = [
   },
   {
     title: 'Jean droit taille haute',
-    category: 'Vêtements',
+    category: 'Pantalons',
     priceFcfa: 5500,
     condition: 'Seconde vie',
     audience: 'Femme',

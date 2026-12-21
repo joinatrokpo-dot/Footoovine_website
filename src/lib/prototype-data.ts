@@ -68,7 +68,14 @@ export interface OrderRecord {
 }
 
 export const CATEGORIES: CategoryName[] = [
-  'Vêtements',
+  'Robes',
+  'Pantalons',
+  'Jupes',
+  'Chemises',
+  'Hauts',
+  'Ensembles',
+  'Vestes & manteaux',
+  'Autres vêtements',
   'Chaussures',
   'Accessoires',
   'Parfumerie & soins',
@@ -89,7 +96,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
   {
     id: 'art-1',
     title: 'Chemise bleu clair',
-    category: 'Vêtements',
+    category: 'Chemises',
     priceFcfa: 4500,
     condition: 'Seconde vie',
     audience: 'Homme',
@@ -105,7 +112,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
   {
     id: 'art-2',
     title: 'Jupe plissée marron',
-    category: 'Vêtements',
+    category: 'Jupes',
     priceFcfa: 5000,
     condition: 'Seconde vie',
     audience: 'Femme',
@@ -121,7 +128,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
   {
     id: 'art-3',
     title: 'Robe longue noire',
-    category: 'Vêtements',
+    category: 'Robes',
     priceFcfa: 8500,
     condition: 'Seconde vie',
     audience: 'Femme',
@@ -137,7 +144,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
   {
     id: 'art-4',
     title: 'Gilet en maille bordeaux',
-    category: 'Vêtements',
+    category: 'Hauts',
     priceFcfa: 5500,
     condition: 'Neuf',
     audience: 'Femme',
@@ -153,7 +160,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
   {
     id: 'art-5',
     title: 'Jean bleu délavé',
-    category: 'Vêtements',
+    category: 'Pantalons',
     priceFcfa: 6000,
     condition: 'Seconde vie',
     audience: 'Mixte',
@@ -169,7 +176,7 @@ export const INITIAL_ARTICLES: CatalogArticle[] = [
   {
     id: 'art-6',
     title: 'Veste en cuir marron',
-    category: 'Vêtements',
+    category: 'Vestes & manteaux',
     priceFcfa: 12000,
     condition: 'Seconde vie',
     audience: 'Mixte',
@@ -188,7 +195,7 @@ export const INITIAL_SELLER_SUBMISSIONS: SellerSubmission[] = [
   {
     id: 'sub-1',
     title: 'Chemise bleu clair',
-    category: 'Vêtements',
+    category: 'Chemises',
     priceFcfa: 4500,
     condition: 'Seconde vie',
     audience: 'Homme',
@@ -202,7 +209,7 @@ export const INITIAL_SELLER_SUBMISSIONS: SellerSubmission[] = [
   {
     id: 'sub-2',
     title: 'Gilet en maille bordeaux',
-    category: 'Vêtements',
+    category: 'Hauts',
     priceFcfa: 5500,
     condition: 'Neuf',
     audience: 'Femme',
@@ -214,7 +221,7 @@ export const INITIAL_SELLER_SUBMISSIONS: SellerSubmission[] = [
   {
     id: 'sub-3',
     title: 'Veste en cuir marron',
-    category: 'Vêtements',
+    category: 'Vestes & manteaux',
     priceFcfa: 12000,
     condition: 'Seconde vie',
     audience: 'Mixte',
