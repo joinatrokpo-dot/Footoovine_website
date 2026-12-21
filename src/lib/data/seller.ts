@@ -7,6 +7,7 @@ import type { OrderRecord, SellerSubmission } from '@/lib/prototype-data'
 import { returnTimeline } from '@/lib/rules/returnTimeline'
 import type { Article, Category, Order, User } from '@/payload-types'
 
+const HOUR = 3_600_000
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? v.id : v)
 
 export function toSubmission(a: Article, deliverySent = false): SellerSubmission {
@@ -63,7 +64,15 @@ export async function getMySubmissionsAs(
 
 export async function getMySalesAs(payload: Payload, user: User | null): Promise<OrderRecord[]> {
   if (!user) return []
-  return (await mySales(payload, user)).map((o) => ({ ...toOrderRecord(o), missingNumber: waitsForNumber(o, user) }))
+  const now = new Date()
+  return (await mySales(payload, user)).map((o) => {
+    const createdAt = o.createdAt ? new Date(o.createdAt).getTime() : now.getTime()
+    return {
+      ...toOrderRecord(o, null, now),
+      paidHoursAgo: Math.max(0, Math.floor((now.getTime() - createdAt) / HOUR)),
+      missingNumber: waitsForNumber(o, user, now),
+    }
+  })
 }
 
 export async function getMyEarningsAs(payload: Payload, user: User | null) {

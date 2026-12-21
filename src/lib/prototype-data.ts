@@ -58,6 +58,7 @@ export interface OrderRecord {
   sellerLabel: string
   city: string
   statusLabel: string
+  paidHoursAgo?: number
   deliverySentHoursAgo: number
   buyerReturnChoice?: 'ok' | 'issue' | 'not_received'
   claimReason?: string

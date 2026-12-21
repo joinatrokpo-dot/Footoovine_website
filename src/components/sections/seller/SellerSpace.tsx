@@ -410,10 +410,19 @@ export function SellerSpace({
           <ul className="mt-3 space-y-2.5">
             {sales.map((sale) => {
               const share = calculateCommissionSplit(sale.priceFcfa, commissionRate).sellerShareFcfa
+              const awaitingShipment = sale.statusLabel === 'Payée'
+              const hasPaidAge = awaitingShipment && typeof sale.paidHoursAgo === 'number'
+              const isLateShipment = hasPaidAge && sale.paidHoursAgo! >= 24
               return (
                 <li
                   key={sale.id}
-                  className={`rounded-[18px] border p-3.5 ${highlightedOrderId === sale.id ? 'border-[#4B4163] ring-2 ring-[#EEEAF4]' : 'border-[#EEEAF4]'}`}
+                  className={`rounded-[18px] border p-3.5 ${
+                    isLateShipment
+                      ? 'border-[#B45309] bg-[#FFF7E6]'
+                      : highlightedOrderId === sale.id
+                        ? 'border-[#4B4163] ring-2 ring-[#EEEAF4]'
+                        : 'border-[#EEEAF4]'
+                  }${isLateShipment && highlightedOrderId === sale.id ? ' ring-2 ring-[#B45309]/30' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -427,6 +436,17 @@ export function SellerSpace({
                           {formatFcfa(share)}
                         </strong>
                       </p>
+                      {hasPaidAge && (
+                        <p
+                          className={`mt-1 text-xs tabular-nums ${
+                            isLateShipment ? 'font-semibold text-[#92400E]' : 'text-[#6B6573]'
+                          }`}
+                        >
+                          {sale.paidHoursAgo === 0
+                            ? 'Payée il y a moins d’une heure'
+                            : `Payée il y a ${sale.paidHoursAgo} h`}
+                        </p>
+                      )}
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${
@@ -434,13 +454,23 @@ export function SellerSpace({
                           ? 'bg-[#ECFDF3] text-[#15803D]'
                           : sale.payoutStatus.startsWith('Suspendu')
                             ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                            : 'bg-[#FFF7E6] text-[#B45309]'
+                            : isLateShipment
+                              ? 'bg-white/80 text-[#92400E] ring-1 ring-[#B45309]/30'
+                              : 'bg-[#FFF7E6] text-[#B45309]'
                       }`}
                     >
                       {sale.missingNumber ? 'Numéro Mobile Money manquant' : payoutLabel(sale.payoutStatus)}
                     </span>
                   </div>
-                  {sale.statusLabel === 'Payée' && (
+                  {isLateShipment && (
+                    <p
+                      role="status"
+                      className="mt-2.5 rounded-xl bg-white/80 px-3 py-2 text-xs leading-relaxed font-semibold text-[#92400E] ring-1 ring-[#B45309]/25"
+                    >
+                      Remets le colis au livreur, puis clique sur « Livraison envoyée ».
+                    </p>
+                  )}
+                  {awaitingShipment && (
                     <button
                       type="button"
                       disabled={sendingOrderId === sale.id}
