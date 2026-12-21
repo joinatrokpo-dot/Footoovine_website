@@ -1,3 +1,5 @@
+// ".js": also loaded outside Next (migrations, seed, Playwright), where bare 'next/server' does not resolve.
+import { after } from 'next/server.js'
 import type { CollectionAfterLoginHook } from 'payload'
 
 import { userIsAdmin } from '@/access/isAdmin'
@@ -9,7 +11,7 @@ const LOGINS_COUNTED_SINCE = new Date('2026-12-10T12:00:00+01:00')
 
 // Welcome e-mail on the very first sign-in (registration signs in too). Runs before recordLogin counts this one.
 // Team accounts already get their own e-mail (notifyAdminGranted). Never blocks or fails the login.
-// Awaited: on Vercel, work left running after the response may never finish.
+// Sent with after(): once the login is answered, so it never holds the login's database transaction.
 export const welcomeEmail: CollectionAfterLoginHook<User> = async ({ req, user }) => {
   if (userIsAdmin(user) || new Date(user.createdAt) < LOGINS_COUNTED_SINCE) return
   try {
@@ -19,14 +21,21 @@ export const welcomeEmail: CollectionAfterLoginHook<User> = async ({ req, user }
     req.payload.logger.error({ err }, `Bienvenue : connexions de ${user.email} illisibles`)
     return
   }
-  await sendMail(req.payload, {
-    to: user.email,
-    firstName: user.firstName,
-    subject: 'Bienvenue sur Footoovine',
-    paragraphs: [
-      'Bienvenue sur <strong>Footoovine</strong> ! Ton compte est prêt : un seul compte pour acheter et vendre.',
-      'Donne une seconde vie aux pièces que tu n’utilises plus, ou trouve ta prochaine pépite dans le catalogue.',
-    ],
-    button: { label: 'Découvrir le catalogue', path: '/catalogue' },
-  })
+  const send = () =>
+    sendMail(req.payload, {
+      to: user.email,
+      firstName: user.firstName,
+      subject: 'Bienvenue sur Footoovine',
+      paragraphs: [
+        'Bienvenue sur <strong>Footoovine</strong> ! Ton compte est prêt : un seul compte pour acheter et vendre.',
+        'Donne une seconde vie aux pièces que tu n’utilises plus, ou trouve ta prochaine pépite dans le catalogue.',
+      ],
+      button: { label: 'Découvrir le catalogue', path: '/catalogue' },
+    })
+  try {
+    after(send)
+  } catch {
+    // Outside a Next.js request (scripts, tests): send now.
+    await send()
+  }
 }
