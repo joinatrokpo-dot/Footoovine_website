@@ -143,7 +143,7 @@ describe('Catégories', () => {
     }
   })
 
-  it('si « Autres vêtements » existe déjà, la migration y déplace les articles de « Vêtements » sans renommer', async () => {
+  it('si « Autres vêtements » existe déjà, la migration y déplace les articles de « Vêtements », supprime « Vêtements », et down la recrée', async () => {
     const { member } = await makeUsers(payload)
     const seller = await member('vendeuse-mig2@test.bj')
     const db = payload.db.drizzle
@@ -165,14 +165,28 @@ describe('Catégories', () => {
 
       await up({ db, payload, req } as MigrateUpArgs)
 
-      const reloadedOld = await payload.findByID({ collection: 'categories', id: oldCat.id })
-      expect(reloadedOld.name).toBe('Vêtements')
+      const remainingOld = (
+        await payload.find({ collection: 'categories', where: { id: { equals: oldCat.id } }, limit: 1 })
+      ).docs[0]
+      expect(remainingOld).toBeUndefined()
       const reloadedArticle = await payload.findByID({ collection: 'articles', id: article.id, depth: 0 })
       expect(reloadedArticle.category).toBe(otherCat.id)
+
+      await down({ db, payload, req } as MigrateDownArgs)
+
+      const restoredOld = (
+        await payload.find({ collection: 'categories', where: { slug: { equals: 'vetements' } }, limit: 1 })
+      ).docs[0]
+      expect(restoredOld).toBeTruthy()
+      const restoredArticle = await payload.findByID({ collection: 'articles', id: article.id, depth: 0 })
+      expect(restoredArticle.category).toBe(restoredOld.id)
     } finally {
       await resetCollections(payload, ['articles', 'media'])
       await db.execute(sql`DROP TABLE IF EXISTS "_migration_20261221_clothing_categories"`)
-      await payload.delete({ collection: 'categories', id: oldCat.id })
+      const leftover = (
+        await payload.find({ collection: 'categories', where: { slug: { equals: 'vetements' } }, limit: 1 })
+      ).docs[0]
+      if (leftover) await payload.delete({ collection: 'categories', id: leftover.id })
     }
   })
 })

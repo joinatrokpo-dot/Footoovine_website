@@ -7,6 +7,12 @@ import { slugify } from '@/collections/Categories'
 const CLOTHING = ['Robes', 'Pantalons', 'Jupes', 'Chemises', 'Hauts', 'Ensembles', 'Vestes & manteaux']
 const TRACKING_TABLE = '_migration_20261221_clothing_categories'
 
+function assertNoErrors(errors: unknown[], context: string) {
+  if (errors.length > 0) {
+    throw new Error(`${context} : ${errors.length} erreur(s) lors de la mise à jour des articles`)
+  }
+}
+
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS ${sql.identifier(TRACKING_TABLE)} (
@@ -14,8 +20,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
       "action" varchar NOT NULL,
       "prev_name" varchar,
       "prev_has_size" boolean,
-      "prev_order" numeric
+      "prev_order" numeric,
+      "moved_article_ids" text
     )
+  `)
+  await db.execute(sql`
+    ALTER TABLE ${sql.identifier(TRACKING_TABLE)}
+    ADD COLUMN IF NOT EXISTS "moved_article_ids" text
   `)
 
   // Look up by slug so manual categories with another case or punctuation (« robes », « Vestes manteaux ») are reused.
@@ -33,14 +44,32 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   const existingOther = await findBySlug('Autres vêtements')
   if (old) {
     if (existingOther) {
-      // « Autres vêtements » already exists: move articles from « Vêtements » to it and leave « Vêtements » untouched.
-      await payload.update({
+      // « Autres vêtements » already exists: move articles to it, remember their ids, then delete « Vêtements ».
+      const { docs: toMove } = await payload.find({
         collection: 'articles',
         where: { category: { equals: old.id } },
-        data: { category: existingOther.id },
+        depth: 0,
+        pagination: false,
         overrideAccess: true,
         req,
       })
+      const movedIds = toMove.map((a) => a.id)
+      if (movedIds.length > 0) {
+        const res = await payload.update({
+          collection: 'articles',
+          where: { id: { in: movedIds } },
+          data: { category: existingOther.id },
+          overrideAccess: true,
+          req,
+        })
+        assertNoErrors(res.errors, 'Déplacement vers « Autres vêtements »')
+      }
+      await db.execute(sql`
+        INSERT INTO ${sql.identifier(TRACKING_TABLE)} ("category_id", "action", "prev_name", "prev_has_size", "prev_order", "moved_article_ids")
+        VALUES (${old.id}, 'deleted', ${old.name}, ${Boolean(old.hasSize)}, ${old.order ?? 10}, ${JSON.stringify(movedIds)})
+        ON CONFLICT ("category_id") DO NOTHING
+      `)
+      await payload.delete({ collection: 'categories', id: old.id, req })
     } else {
       await db.execute(sql`
         INSERT INTO ${sql.identifier(TRACKING_TABLE)} ("category_id", "action", "prev_name", "prev_has_size", "prev_order")
@@ -87,7 +116,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   if (!rows[0]?.tbl) return
 
   const tracked = await db.execute(sql`
-    SELECT "category_id", "action", "prev_name", "prev_has_size", "prev_order"
+    SELECT "category_id", "action", "prev_name", "prev_has_size", "prev_order", "moved_article_ids"
     FROM ${sql.identifier(TRACKING_TABLE)}
   `)
 
@@ -97,7 +126,42 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
     prev_name: string | null
     prev_has_size: boolean | null
     prev_order: string | number | null
+    moved_article_ids: string | null
   }[]) {
+    if (row.action === 'deleted' && row.prev_name) {
+      const existingBySlug = (
+        await payload.find({
+          collection: 'categories',
+          where: { slug: { equals: slugify(row.prev_name) } },
+          limit: 1,
+          req,
+        })
+      ).docs[0]
+      const restored =
+        existingBySlug ??
+        (await payload.create({
+          collection: 'categories',
+          data: {
+            name: row.prev_name,
+            hasSize: Boolean(row.prev_has_size),
+            order: row.prev_order === null ? 10 : Number(row.prev_order),
+          },
+          req,
+        }))
+      const movedIds: number[] = row.moved_article_ids ? JSON.parse(row.moved_article_ids) : []
+      if (movedIds.length > 0) {
+        const res = await payload.update({
+          collection: 'articles',
+          where: { id: { in: movedIds } },
+          data: { category: restored.id },
+          overrideAccess: true,
+          req,
+        })
+        assertNoErrors(res.errors, 'Restauration des articles vers « Vêtements »')
+      }
+      continue
+    }
+
     const existing = (
       await payload.find({
         collection: 'categories',

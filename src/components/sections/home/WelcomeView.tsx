@@ -33,12 +33,11 @@ export function WelcomeView({
     if (!sessionStorage.getItem(INTRO_SEEN_KEY)) router.replace('/bienvenue')
   }, [router])
 
-  const [highlight] = articles
-  const shown = articles.filter(
-    (a) =>
-      !pepiteIdSet.has(a.id) &&
-      (tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte')),
-  )
+  const matchesTab = (a: CatalogArticle) =>
+    tab === 'Tout' || a.audience === tab || (tab !== 'Enfant' && a.audience === 'Mixte')
+  const highlight = articles.find((a) => !pepiteIdSet.has(a.id))
+  const shown = articles.filter((a) => !pepiteIdSet.has(a.id) && matchesTab(a))
+  const tabHasPepites = pepites.some(matchesTab)
   // A category chip shows the photo of its newest article.
   const cats = categories.map((c) => ({
     name: c.name,
@@ -141,7 +140,7 @@ export function WelcomeView({
             />
           ))}
         </div>
-      ) : (
+      ) : tabHasPepites ? null : (
         <p className="mt-6 rounded-[22px] bg-white p-6 text-center text-sm text-[#6B6573]">
           Pas encore d’article ici. Reviens bientôt.
         </p>

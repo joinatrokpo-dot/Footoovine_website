@@ -16,6 +16,9 @@ import * as migration_20261210_111238_identity_listing_photo from './20261210_11
 import * as migration_20261215_223010_push_subscriptions from './20261215_223010_push_subscriptions';
 import * as migration_20261220_170128_payouts_paid_by_hand from './20261220_170128_payouts_paid_by_hand';
 import * as migration_20261221_104116_pepites_du_mois from './20261221_104116_pepites_du_mois';
+import * as migration_20261221_110824_seller_agreement from './20261221_110824_seller_agreement';
+import * as migration_20261221_113428_contracts from './20261221_113428_contracts';
+import * as migration_20261221_120000_clothing_categories from './20261221_120000_clothing_categories';
 
 export const migrations = [
   {
@@ -106,6 +109,21 @@ export const migrations = [
   {
     up: migration_20261221_104116_pepites_du_mois.up,
     down: migration_20261221_104116_pepites_du_mois.down,
-    name: '20261221_104116_pepites_du_mois'
+    name: '20261221_104116_pepites_du_mois',
+  },
+  {
+    up: migration_20261221_110824_seller_agreement.up,
+    down: migration_20261221_110824_seller_agreement.down,
+    name: '20261221_110824_seller_agreement',
+  },
+  {
+    up: migration_20261221_113428_contracts.up,
+    down: migration_20261221_113428_contracts.down,
+    name: '20261221_113428_contracts',
+  },
+  {
+    up: migration_20261221_120000_clothing_categories.up,
+    down: migration_20261221_120000_clothing_categories.down,
+    name: '20261221_120000_clothing_categories',
   },
 ];
