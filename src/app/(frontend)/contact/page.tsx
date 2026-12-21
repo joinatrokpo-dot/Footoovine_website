@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { MapPin, ShieldCheck } from 'lucide-react'
+import { Mail, MapPin, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 
 import {
@@ -7,49 +7,42 @@ import {
   InstagramLogo,
   SnapchatLogo,
   TikTokLogo,
-  WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
-import { SOCIAL_URLS } from '@/lib/socials'
+import { CONTACT_EMAIL, SOCIAL_URLS } from '@/lib/socials'
 
 export const metadata: Metadata = {
   title: 'Contact — Footoovine',
-  description: 'Une question sur une commande ou une vente ? Contacte l’équipe Footoovine sur WhatsApp et nos réseaux.',
+  description: 'Une question sur une commande ou une vente ? Contacte l’équipe Footoovine par e-mail ou sur nos réseaux.',
 }
 
 const CHANNELS = [
   {
-    name: 'WhatsApp',
-    handle: 'footoovine.bj',
-    desc: 'Suivi et questions rapides',
-    Logo: WhatsAppLogo,
-  },
-  {
     name: 'Instagram',
-    handle: '@footoovine.bj',
+    handle: 'footoo.vine',
     desc: 'Nouveautés et coups de cœur',
     Logo: InstagramLogo,
     href: SOCIAL_URLS.instagram,
   },
   {
-    name: 'Snapchat',
-    handle: 'footoovine.bj',
-    desc: 'Coulisses et arrivages du jour',
-    Logo: SnapchatLogo,
-    href: SOCIAL_URLS.snapchat,
+    name: 'Facebook',
+    handle: 'footoo.vine',
+    desc: 'Actus et nouveautés de la communauté',
+    Logo: FacebookLogo,
+    href: SOCIAL_URLS.facebook,
   },
   {
     name: 'TikTok',
-    handle: '@footoovine.bj',
+    handle: 'footoo.vine',
     desc: 'Astuces tri et sélections',
     Logo: TikTokLogo,
     href: SOCIAL_URLS.tiktok,
   },
   {
-    name: 'Facebook',
-    handle: 'Footoovine',
-    desc: 'Actus et nouveautés de la communauté',
-    Logo: FacebookLogo,
-    href: SOCIAL_URLS.facebook,
+    name: 'Snapchat',
+    handle: 'footoo.vine',
+    desc: 'Coulisses et arrivages du jour',
+    Logo: SnapchatLogo,
+    href: SOCIAL_URLS.snapchat,
   },
 ]
 
@@ -75,23 +68,34 @@ export default function ContactPage() {
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {CHANNELS.map(({ name, handle, desc, Logo, href }) => {
-              const Tag = href ? 'a' : 'div'
-              return (
-                <Tag
-                  key={name}
-                  {...(href ? { href, target: '_blank', rel: 'noreferrer' } : {})}
-                  className="flex items-center gap-4 rounded-[24px] border border-[#DCD6E3] bg-[#F4F1F6] p-4 transition hover:border-[#4B4163]"
-                >
-                  <Logo className="h-10 w-10 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-[#6B6573]">{name}</p>
-                    <p className="text-base font-extrabold text-[#1E1A24]">{handle}</p>
-                    <p className="text-xs text-[#6B6573]">{desc}</p>
-                  </div>
-                </Tag>
-              )
-            })}
+            {CHANNELS.map(({ name, handle, desc, Logo, href }) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-4 rounded-[24px] border border-[#DCD6E3] bg-[#F4F1F6] p-4 transition hover:border-[#4B4163]"
+              >
+                <Logo className="h-10 w-10 shrink-0" />
+                <div>
+                  <p className="text-xs font-semibold text-[#6B6573]">{name}</p>
+                  <p className="text-base font-extrabold text-[#1E1A24]">{handle}</p>
+                  <p className="text-xs text-[#6B6573]">{desc}</p>
+                </div>
+              </a>
+            ))}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex items-center gap-4 rounded-[24px] bg-[#4B4163] p-4 text-white transition hover:bg-[#3A3150] sm:col-span-2"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+                <Mail aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#F2C4D2]">E-mail</p>
+                <p className="truncate text-base font-extrabold">{CONTACT_EMAIL}</p>
+              </div>
+            </a>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

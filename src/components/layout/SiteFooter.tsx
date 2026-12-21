@@ -1,5 +1,6 @@
 'use client'
 
+import { Mail } from 'lucide-react'
 import Link from 'next/link'
 
 import { BrandLogo } from '@/components/layout/BrandLogo'
@@ -8,10 +9,9 @@ import {
   InstagramLogo,
   SnapchatLogo,
   TikTokLogo,
-  WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
 import { useFootoovine } from '@/context/FootoovineContext'
-import { SOCIAL_URLS } from '@/lib/socials'
+import { CONTACT_EMAIL, SOCIAL_URLS } from '@/lib/socials'
 
 const SOCIALS = [
   {
@@ -21,16 +21,10 @@ const SOCIALS = [
     Logo: InstagramLogo,
   },
   {
-    name: 'Snapchat',
-    href: SOCIAL_URLS.snapchat,
+    name: 'Facebook',
+    href: SOCIAL_URLS.facebook,
     external: true,
-    Logo: SnapchatLogo,
-  },
-  {
-    name: 'WhatsApp',
-    href: '/contact',
-    external: false,
-    Logo: WhatsAppLogo,
+    Logo: FacebookLogo,
   },
   {
     name: 'TikTok',
@@ -39,10 +33,16 @@ const SOCIALS = [
     Logo: TikTokLogo,
   },
   {
-    name: 'Facebook',
-    href: SOCIAL_URLS.facebook,
+    name: 'Snapchat',
+    href: SOCIAL_URLS.snapchat,
     external: true,
-    Logo: FacebookLogo,
+    Logo: SnapchatLogo,
+  },
+  {
+    name: 'E-mail',
+    href: `mailto:${CONTACT_EMAIL}`,
+    external: false,
+    Logo: Mail,
   },
 ]
 
@@ -102,6 +102,10 @@ export function SiteFooter() {
                           aria-label={name}
                           className={cls}
                         >
+                          <Logo className="h-5 w-5" />
+                        </a>
+                      ) : href.startsWith('mailto:') ? (
+                        <a href={href} aria-label={name} className={cls}>
                           <Logo className="h-5 w-5" />
                         </a>
                       ) : (

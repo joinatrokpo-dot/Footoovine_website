@@ -4,6 +4,8 @@ import path from 'node:path'
 import fontkit from '@pdf-lib/fontkit'
 import { type PDFFont, type PDFImage, type PDFPage, PDFDocument, type RGB, rgb } from 'pdf-lib'
 
+import { CONTACT_EMAIL } from '@/lib/socials'
+
 export type ContractPdfInput = {
   version: string
   // A point may hold **highlighted** parts (commission, 48 h), drawn as badges.
@@ -309,11 +311,10 @@ export async function contractPdf(input: ContractPdfInput): Promise<Uint8Array> 
     ['Signé par :', `« ${input.signedName} »`],
     ['Date :', when({ dateStyle: 'long' })],
     ['Heure :', `${when({ timeStyle: 'short' })} (heure du Bénin)`],
-    ['Adresse IP :', input.signedIp ?? 'inconnue'],
     ['Pièce d’identité :', 'fournie à Footoovine', C.green],
   ]
   proof.forEach(([label, value, color], i) => {
-    const py = y - 38 - i * 12
+    const py = y - 40 - i * 13
     page.drawText(label, { x: x0 + 16, y: py, size: 8, font: regular, color: C.muted })
     let v = safe(medium, value)
     while (v.length > 1 && medium.widthOfTextAtSize(v, 8) > leftW - 82) v = `${v.slice(0, -2)}…`
@@ -339,7 +340,7 @@ export async function contractPdf(input: ContractPdfInput): Promise<Uint8Array> 
   // Footer on every page.
   for (const p of pdf.getPages()) {
     p.drawLine({ start: { x: x0, y: M.bottom + 14 }, end: { x: x0 + W, y: M.bottom + 14 }, thickness: 1, color: C.line })
-    p.drawText('Footoovine · footoovine@gmail.com · Cotonou, Bénin', { x: x0, y: M.bottom, size: 7.5, font: medium, color: C.muted })
+    p.drawText(`Footoovine · ${CONTACT_EMAIL} · Cotonou, Bénin`, { x: x0, y: M.bottom, size: 7.5, font: medium, color: C.muted })
     const right = 'Document généré automatiquement'
     p.drawText(right, { x: x0 + W - regular.widthOfTextAtSize(right, 7.5), y: M.bottom, size: 7.5, font: regular, color: C.muted })
   }
