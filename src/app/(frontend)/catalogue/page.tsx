@@ -1,9 +1,17 @@
 import type { Metadata } from 'next'
 
-import { CatalogSection, type CatalogFilterState, type SortOption } from '@/components/sections/home/CatalogSection'
-import { getCatalogArticlesWith, getCategoriesWith, getPepitesWith } from '@/lib/data/catalog'
+import {
+  CatalogSection,
+  type CatalogFilterState,
+  type SortOption,
+} from '@/components/sections/home/CatalogSection'
+import { getCatalogArticlesWith, getCategoriesWith } from '@/lib/data/catalog'
 import { getPayloadClient } from '@/lib/payload'
-import { ARTICLE_AUDIENCES, type ArticleAudience, type ArticleCondition } from '@/lib/prototype-data'
+import {
+  ARTICLE_AUDIENCES,
+  type ArticleAudience,
+  type ArticleCondition,
+} from '@/lib/prototype-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,8 +22,7 @@ export const metadata: Metadata = {
 }
 
 const str = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '')
-const validSort = (v: string): SortOption =>
-  v === 'prix_asc' || v === 'prix_desc' ? v : 'recents'
+const validSort = (v: string): SortOption => (v === 'prix_asc' || v === 'prix_desc' ? v : 'recents')
 const validCondition = (v: string): ArticleCondition | 'Tout' =>
   v === 'Neuf' || v === 'Seconde vie' ? v : 'Tout'
 const validAudience = (v: string): ArticleAudience | 'Tout' =>
@@ -43,7 +50,7 @@ export default async function CataloguePage({
   const maxNum = initialFilters.maxPrice ? Number(initialFilters.maxPrice) : undefined
 
   const payload = await getPayloadClient()
-  const [articles, categories, pepites] = await Promise.all([
+  const [articles, categories] = await Promise.all([
     getCatalogArticlesWith(payload, {
       query: initialFilters.query || undefined,
       category: initialFilters.category !== 'Toutes' ? initialFilters.category : undefined,
@@ -55,10 +62,6 @@ export default async function CataloguePage({
       sort: initialFilters.sort,
     }),
     getCategoriesWith(payload),
-    getPepitesWith(payload).catch((err) => {
-      console.error('Pépites du mois illisibles', err)
-      return []
-    }),
   ])
 
   return (
@@ -68,7 +71,6 @@ export default async function CataloguePage({
         articles={articles}
         categories={categories}
         initialFilters={initialFilters}
-        pepiteIds={pepites.map((p) => p.id)}
       />
     </>
   )

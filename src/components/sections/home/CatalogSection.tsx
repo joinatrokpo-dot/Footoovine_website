@@ -7,7 +7,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 
 import { ArticleCard } from '@/components/sections/home/ArticleCard'
 import { useFootoovine } from '@/context/FootoovineContext'
-import { type ArticleAudience, type ArticleCondition, type CatalogArticle } from '@/lib/prototype-data'
+import {
+  type ArticleAudience,
+  type ArticleCondition,
+  type CatalogArticle,
+} from '@/lib/prototype-data'
 
 export type SortOption = 'recents' | 'prix_asc' | 'prix_desc'
 
@@ -27,7 +31,6 @@ interface CatalogSectionProps {
   articles: CatalogArticle[]
   categories: { name: string; hasSize: boolean }[]
   initialFilters: CatalogFilterState
-  pepiteIds?: string[]
 }
 
 interface ActiveFilterPill {
@@ -36,7 +39,21 @@ interface ActiveFilterPill {
   onRemove: () => void
 }
 
-const STANDARD_SIZES = ['Toutes', 'XS', 'S', 'M', 'M (38)', 'L', 'XL', '36', '38', '39', '40', '42', 'Unique']
+const STANDARD_SIZES = [
+  'Toutes',
+  'XS',
+  'S',
+  'M',
+  'M (38)',
+  'L',
+  'XL',
+  '36',
+  '38',
+  '39',
+  '40',
+  '42',
+  'Unique',
+]
 
 const DEFAULT_CATALOG_FILTER_STATE: CatalogFilterState = {
   query: '',
@@ -72,9 +89,7 @@ function FilterFields({
 }) {
   return (
     <div
-      className={`grid gap-5 sm:grid-cols-2 ${
-        draftHasSize ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
-      }`}
+      className={`grid gap-5 sm:grid-cols-2 ${draftHasSize ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
     >
       <div>
         <label htmlFor={`${idPrefix}-category`} className="block text-xs font-bold text-[#1E1A24]">
@@ -198,13 +213,7 @@ function FilterFields({
   )
 }
 
-export function CatalogSection({
-  articles,
-  categories,
-  initialFilters,
-  pepiteIds = [],
-}: CatalogSectionProps) {
-  const pepiteIdSet = useMemo(() => new Set(pepiteIds), [pepiteIds])
+export function CatalogSection({ articles, categories, initialFilters }: CatalogSectionProps) {
   const router = useRouter()
   const { favorites } = useFootoovine()
   const [isPending, startTransition] = useTransition()
@@ -278,7 +287,8 @@ export function CatalogSection({
       return
     }
     setDraft(applied)
-    const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+    const isMobile =
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
     if (isMobile) {
       window.history.pushState({ ...(window.history.state ?? {}), ftvFilterDrawer: true }, '')
       pushedHistoryRef.current = true
@@ -459,7 +469,10 @@ export function CatalogSection({
         </h1>
 
         <div className="flex flex-wrap items-center gap-3">
-          <form onSubmit={handleSearchSubmit} className="relative min-w-[240px] flex-1 sm:w-80 sm:flex-none">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative min-w-[240px] flex-1 sm:w-80 sm:flex-none"
+          >
             <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
             <input
               type="search"
@@ -527,9 +540,7 @@ export function CatalogSection({
             type="button"
             onClick={() => handleCategoryQuickClick(cat.name)}
             className={`inline-flex min-h-11 shrink-0 items-center rounded-[14px] px-4 text-sm font-medium transition cursor-pointer ${
-              applied.category === cat.name
-                ? 'bg-[#1E1A24] text-white'
-                : 'bg-white text-[#1E1A24]'
+              applied.category === cat.name ? 'bg-[#1E1A24] text-white' : 'bg-white text-[#1E1A24]'
             }`}
           >
             {cat.name}
@@ -713,12 +724,7 @@ export function CatalogSection({
           }`}
         >
           {visibleArticles.map((article, idx) => (
-            <ArticleCard
-              key={article.id}
-              article={article}
-              eager={idx < 2}
-              isPepite={pepiteIdSet.has(article.id)}
-            />
+            <ArticleCard key={article.id} article={article} eager={idx < 2} />
           ))}
         </div>
       )}
