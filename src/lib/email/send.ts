@@ -14,10 +14,11 @@ type Mail = {
   paragraphs: string[]
   button: { label: string; path: string }
   footer?: string
+  attachments?: { filename: string; content: Buffer; contentType: string }[]
 }
 
 // Same look as the team e-mail (notifyAdminGranted). Paragraphs are HTML: escape user text before passing it.
-export function mailHtml({ firstName, paragraphs, button, footer }: Omit<Mail, 'to' | 'subject'>) {
+export function mailHtml({ firstName, paragraphs, button, footer }: Omit<Mail, 'to' | 'subject' | 'attachments'>) {
   const name = firstName ? ` ${escape(firstName)}` : ''
   return `<!doctype html><html lang="fr"><body style="font-family:Arial,sans-serif;color:#1E1A24;line-height:1.5">
 <p>Bonjour${name},</p>
@@ -30,7 +31,7 @@ ${paragraphs.map((p) => `<p>${p}</p>`).join('\n')}
 // A mail failure is logged and never undoes what caused it (login, publication, order).
 export async function sendMail(payload: Payload, mail: Mail) {
   try {
-    await payload.sendEmail({ to: mail.to, subject: mail.subject, html: mailHtml(mail) })
+    await payload.sendEmail({ to: mail.to, subject: mail.subject, html: mailHtml(mail), attachments: mail.attachments })
   } catch (err) {
     payload.logger.error({ err }, `E-mail « ${mail.subject} » non envoyé à ${mail.to}`)
   }

@@ -65,6 +65,7 @@ export const Users: CollectionConfig = {
     { name: 'lastName', label: 'Nom', type: 'text' },
     { name: 'phone', label: 'Téléphone', type: 'text' },
     { name: 'city', label: 'Ville', type: 'text' },
+    { name: 'address', label: 'Adresse', type: 'text' },
     {
       // Where the seller is paid. Changed only through updatePayoutDetails, which re-checks the password.
       name: 'payoutMobileMoney',
@@ -111,6 +112,25 @@ export const Users: CollectionConfig = {
           },
           admin: { readOnly: true },
         },
+      ],
+    },
+    {
+      // Signed on the site before the first article (lib/sellerAgreement.ts). Written only by the server.
+      name: 'sellerAgreement',
+      label: 'Engagement vendeur',
+      type: 'group',
+      access: {
+        read: ({ req: { user }, doc }) =>
+          Boolean(user && (user.id === doc?.id || userHasPermission(user, 'articles'))),
+        create: () => false,
+        update: () => false,
+      },
+      admin: { readOnly: true },
+      fields: [
+        { name: 'version', label: 'Version signée', type: 'text' },
+        { name: 'signedAt', label: 'Signé le', type: 'date', admin: { date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'signedName', label: 'Nom tapé à la signature', type: 'text' },
+        { name: 'signedIp', label: 'Adresse IP', type: 'text' },
       ],
     },
     {

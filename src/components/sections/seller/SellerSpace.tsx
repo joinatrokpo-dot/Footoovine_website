@@ -40,6 +40,8 @@ interface SellerSpaceProps {
   commissionRate: number
   initialMobileMoney?: string
   identityStatus?: IdentityStatus | null
+  // Seller path done (information, ID, signed commitment): needed before proposing an article.
+  onboarded?: boolean
   highlightedArticleId?: string
   highlightedOrderId?: string
 }
@@ -51,6 +53,7 @@ export function SellerSpace({
   commissionRate,
   initialMobileMoney,
   identityStatus,
+  onboarded = false,
   highlightedArticleId,
   highlightedOrderId,
 }: SellerSpaceProps) {
@@ -92,8 +95,14 @@ export function SellerSpace({
   const soldCount = submissions.filter((s) => s.sold).length
   const onlineCount = submissions.filter((s) => s.status === 'Publié' && !s.sold).length
   const toShipCount = sales.filter((s) => s.statusLabel === 'Payée').length
-  // First-seller path: shown until the payout number is saved and a first piece is proposed.
+  // First-seller path: shown until every step is done.
   const steps = [
+    {
+      done: onboarded,
+      label: 'Deviens vendeur',
+      hint: 'Tes informations, ta pièce d’identité et ton engagement signé.',
+      href: '/compte/vendeur/devenir',
+    },
     {
       done: Boolean(initialMobileMoney?.trim()),
       label: 'Ajoute ton numéro Mobile Money',

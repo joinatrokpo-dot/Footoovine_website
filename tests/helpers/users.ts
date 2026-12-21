@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { AGREEMENT_VERSION } from '@/lib/sellerAgreement'
 import type { User } from '@/payload-types'
 
 // Creates the bootstrap admin (first account) plus helpers to create members / limited admins.
@@ -21,5 +22,20 @@ export async function makeUsers(payload: Payload) {
       id: (await create(email)).id,
       data: { roles: ['membre', 'admin'], adminPermissions },
     })
-  return { chef, member, payable, adminWith }
+  // A seller who finished the seller path (information, ID sent, commitment signed): she may propose articles.
+  const seller = async (email: string): Promise<User> =>
+    payload.update({
+      collection: 'users',
+      id: (await create(email)).id,
+      data: {
+        firstName: 'Awa',
+        lastName: 'Dossou',
+        phone: '+229 97 00 00 00',
+        address: 'Haie Vive, Cotonou',
+        identityStatus: 'à vérifier',
+        sellerAgreement: { version: AGREEMENT_VERSION, signedAt: new Date().toISOString(), signedName: 'Awa Dossou' },
+      },
+      overrideAccess: true,
+    })
+  return { chef, member, payable, adminWith, seller }
 }

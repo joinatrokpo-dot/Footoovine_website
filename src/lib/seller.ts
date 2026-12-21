@@ -1,6 +1,7 @@
 import { APIError, type Payload } from 'payload'
 
 import { ARTICLE_AUDIENCES, type ArticleAudience } from '@/lib/prototype-data'
+import { sellerSteps } from '@/lib/sellerAgreement'
 import type { Article, User } from '@/payload-types'
 
 type Result = { ok: true; id: string } | { ok: false; error: string }
@@ -94,6 +95,7 @@ export async function submitArticleAs(
   form: FormData,
 ): Promise<Result> {
   if (!user) return { ok: false, error: 'Connectez-vous pour vendre.' }
+  if (!sellerSteps(user).ready) return { ok: false, error: 'Termine d’abord les étapes « Devenir vendeur ».' }
   const data = await readListing(payload, form)
   if ('error' in data) return { ok: false, error: data.error as string }
   for (const key of ['title', 'priceFcfa', 'condition', 'category'] as const) {

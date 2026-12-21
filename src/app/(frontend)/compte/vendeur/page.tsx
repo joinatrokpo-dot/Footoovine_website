@@ -5,6 +5,7 @@ import { SellerSpace } from '@/components/sections/seller/SellerSpace'
 import { getCategoriesWith } from '@/lib/data/catalog'
 import { getMyEarningsAs, getMySalesAs, getMySubmissionsAs } from '@/lib/data/seller'
 import { getSession } from '@/lib/payload'
+import { sellerSteps } from '@/lib/sellerAgreement'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
@@ -35,6 +36,7 @@ export default async function SellerAccountPage() {
       commissionRate={commissionRate}
       initialMobileMoney={user.payoutMobileMoney ?? undefined}
       identityStatus={user.identityStatus}
+      onboarded={sellerSteps(user).ready}
     />
   )
 }

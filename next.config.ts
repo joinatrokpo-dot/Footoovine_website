@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '*': ['./*.md', './*.pdf', './tests/**', './seed/**', './docs/**', './Dockerfile', './docker-compose.yml'],
   },
+  // Fonts and logo of the signed seller contract, read from disk by lib/contractPdf.ts.
+  outputFileTracingIncludes: { '/*': ['./src/lib/pdf-assets/**/*'] },
   // Photos are shrunk in the browser (shrinkPhoto) and must stay under Vercel's 4.5 MB request cap.
   experimental: { serverActions: { bodySizeLimit: '4mb' } },
   images: {

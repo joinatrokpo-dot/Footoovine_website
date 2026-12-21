@@ -6,6 +6,7 @@ import { IdentityVerificationBanner } from '@/components/sections/seller/Identit
 import { SellerSubmissionForm } from '@/components/sections/seller/SellerSubmissionForm'
 import { getCategoriesWith } from '@/lib/data/catalog'
 import { getSession } from '@/lib/payload'
+import { sellerSteps } from '@/lib/sellerAgreement'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 export default async function ProposerArticlePage() {
   const { payload, user } = await getSession()
   if (!user) redirect('/connexion?next=/compte/vendeur/proposer')
+  if (!sellerSteps(user).ready) redirect('/compte/vendeur/devenir')
 
   const [categories, { commissionRate }] = await Promise.all([
     getCategoriesWith(payload),

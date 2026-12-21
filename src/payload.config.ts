@@ -10,6 +10,7 @@ import { userIsAdmin } from './access/isAdmin'
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
 import { Claims } from './collections/Claims'
+import { Contracts } from './collections/Contracts'
 import { Favorites } from './collections/Favorites'
 import { Logins } from './collections/Logins'
 import { Media } from './collections/Media'
@@ -38,7 +39,7 @@ export default buildConfig({
     meta: { titleSuffix: ' — Footoovine CMS' },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications, Favorites, Logins, PushSubscriptions],
+  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications, Favorites, Logins, PushSubscriptions, Contracts],
   globals: [Settings],
   jobs: {
     tasks: [processReturnTimersTask],
@@ -77,7 +78,7 @@ export default buildConfig({
       enabled: Boolean(process.env.S3_BUCKET),
       // Same schema (the _objectKey column) with or without S3, so one set of migrations fits both.
       alwaysInsertFields: true,
-      collections: { media: true },
+      collections: { media: true, contracts: { prefix: 'contrats' } },
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,

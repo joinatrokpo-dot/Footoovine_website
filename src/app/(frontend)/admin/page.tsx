@@ -14,6 +14,7 @@ import {
 } from '@/lib/data/admin'
 import { getCatalogArticlesWith, getCategoriesWith, getPepitesWith } from '@/lib/data/catalog'
 import { getPayloadClient, requireAdmin } from '@/lib/payload'
+import { getSellerContractsAs } from '@/lib/sellerAgreement'
 import { getSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
@@ -28,9 +29,13 @@ export default async function AdminPage() {
   const payload = await getPayloadClient()
 
   const canPick = userHasPermission(user, 'articles')
-  const [published, pepites] = canPick
-    ? await Promise.all([getCatalogArticlesWith(payload, { sort: 'recents' }), getPepitesWith(payload)])
-    : [[], []]
+  const [published, pepites, contracts] = canPick
+    ? await Promise.all([
+        getCatalogArticlesWith(payload, { sort: 'recents' }),
+        getPepitesWith(payload),
+        getSellerContractsAs(payload, user),
+      ])
+    : [[], [], []]
   const [submissions, identities, orders, claims, reports, finance, payoutsDue, trends, categories, settings] =
     await Promise.all([
       userHasPermission(user, 'articles')
@@ -69,6 +74,7 @@ export default async function AdminPage() {
       // The chosen ones first, even one older than the newest 200: easy to find and untick.
       publishedArticles={[...pepites, ...published.filter((a) => !pepites.some((p) => p.id === a.id))]}
       pepites={pepites.map((p) => p.id)}
+      contracts={contracts}
     />
   )
 }

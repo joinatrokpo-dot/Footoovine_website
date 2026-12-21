@@ -37,7 +37,7 @@ export function SellerSubmissionForm({
   const router = useRouter()
   const { showToast } = useFootoovine()
 
-  const defaultCategory = categories[0]?.name ?? 'Vêtements'
+  const defaultCategory = categories[0]?.name ?? 'Autres vêtements'
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState(defaultCategory)
   const [price, setPrice] = useState('5000')

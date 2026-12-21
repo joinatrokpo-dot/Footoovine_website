@@ -79,6 +79,7 @@ export interface Config {
     favorites: Favorite;
     logins: Login;
     'push-subscriptions': PushSubscription;
+    contracts: Contract;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -99,6 +100,7 @@ export interface Config {
     favorites: FavoritesSelect<false> | FavoritesSelect<true>;
     logins: LoginsSelect<false> | LoginsSelect<true>;
     'push-subscriptions': PushSubscriptionsSelect<false> | PushSubscriptionsSelect<true>;
+    contracts: ContractsSelect<false> | ContractsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -161,9 +163,16 @@ export interface User {
   lastName?: string | null;
   phone?: string | null;
   city?: string | null;
+  address?: string | null;
   payoutMobileMoney?: string | null;
   identityStatus?: ('à fournir' | 'à vérifier' | 'vérifiée' | 'refusée') | null;
   identityDocument?: (number | null) | Media;
+  sellerAgreement?: {
+    version?: string | null;
+    signedAt?: string | null;
+    signedName?: string | null;
+    signedIp?: string | null;
+  };
   /**
    * Affiché sur les annonces, ex. « Vendeuse Cotonou-01 ».
    */
@@ -406,6 +415,31 @@ export interface PushSubscription {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contracts".
+ */
+export interface Contract {
+  id: number;
+  owner?: (number | null) | User;
+  version: string;
+  signedAt: string;
+  signedName: string;
+  signedIp?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -576,6 +610,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'push-subscriptions';
         value: number | PushSubscription;
+      } | null)
+    | ({
+        relationTo: 'contracts';
+        value: number | Contract;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -628,9 +666,18 @@ export interface UsersSelect<T extends boolean = true> {
   lastName?: T;
   phone?: T;
   city?: T;
+  address?: T;
   payoutMobileMoney?: T;
   identityStatus?: T;
   identityDocument?: T;
+  sellerAgreement?:
+    | T
+    | {
+        version?: T;
+        signedAt?: T;
+        signedName?: T;
+        signedIp?: T;
+      };
   sellerLabel?: T;
   roles?: T;
   adminPermissions?: T;
@@ -834,6 +881,30 @@ export interface PushSubscriptionsSelect<T extends boolean = true> {
   auth?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contracts_select".
+ */
+export interface ContractsSelect<T extends boolean = true> {
+  owner?: T;
+  version?: T;
+  signedAt?: T;
+  signedName?: T;
+  signedIp?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

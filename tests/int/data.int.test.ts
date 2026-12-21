@@ -40,9 +40,9 @@ const delivery = {
 }
 
 async function setup() {
-  const { chef, member, adminWith } = await makeUsers(payload)
+  const { chef, member, adminWith, seller } = await makeUsers(payload)
   const admin = await adminWith('art@test.bj', ['articles'])
-  const vendeur = await member('v@test.bj')
+  const vendeur = await seller('v@test.bj')
   const acheteur = await member('a@test.bj')
   const publish = async (data: Partial<Article>) =>
     publishArticle(payload, await createArticle(payload, vendeur, data), vendeur, admin)
@@ -79,14 +79,14 @@ describe('Fonctions serveur pour le front', () => {
       sort: 'prix_asc',
     })
     expect(found.map((a) => a.title)).toEqual(['Foulard neuf', 'Sac neuf'])
-    expect(found[0]).toMatchObject({ category: 'Vêtements', priceFcfa: 4000 })
+    expect(found[0]).toMatchObject({ category: 'Autres vêtements', priceFcfa: 4000 })
     expect(found[0].image).toMatch(/photo/)
     expect(found[0].photos).toEqual([found[0].image])
     expect(
       (await getCatalogArticlesWith(payload, { query: 'CHEMISE' })).map((a) => a.title),
     ).toEqual(['Chemise portée'])
     expect(await getCatalogArticlesWith(payload, { category: 'Livres' })).toHaveLength(0)
-    expect((await getCategoriesWith(payload)).find((c) => c.name === 'Vêtements')).toMatchObject({
+    expect((await getCategoriesWith(payload)).find((c) => c.name === 'Autres vêtements')).toMatchObject({
       id: expect.stringMatching(/^\d+$/),
     })
   })
@@ -126,7 +126,7 @@ describe('Fonctions serveur pour le front', () => {
     const { vendeur, admin } = await setup()
     const fields = {
       title: 'Robe lilas',
-      category: 'Vêtements',
+      category: 'Autres vêtements',
       priceFcfa: '6500',
       condition: 'Seconde vie',
       size: 'S',
@@ -176,16 +176,16 @@ describe('Fonctions serveur pour le front', () => {
   it('« Pour qui » est demandé pour les catégories à taille, la description est facultative', async () => {
     const { vendeur } = await setup()
     const base = { title: 'Pagne', priceFcfa: '4000', condition: 'Neuf', size: 'M', description: '' }
-    const noAudience = await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Vêtements' }))
+    const noAudience = await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Autres vêtements' }))
     expect(noAudience).toMatchObject({ ok: false })
     const wrong = await submitArticleAs(
       payload,
       vendeur,
-      await photoForm({ ...base, category: 'Vêtements', audience: 'Chat' }),
+      await photoForm({ ...base, category: 'Autres vêtements', audience: 'Chat' }),
     )
     expect(wrong).toMatchObject({ ok: false })
     expect(
-      (await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Vêtements', audience: 'Enfant' }))).ok,
+      (await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Autres vêtements', audience: 'Enfant' }))).ok,
     ).toBe(true)
     // No size in this category: neither the audience nor the description is needed.
     const sac = await submitArticleAs(payload, vendeur, await photoForm({ ...base, category: 'Accessoires', size: '' }))
