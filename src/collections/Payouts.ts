@@ -28,7 +28,7 @@ export const Payouts: CollectionConfig = {
       type: 'select',
       required: true,
       options: [
-        { label: "Confirmation de l'acheteur", value: 'acheteur' },
+        { label: "Confirmation du/de la client(e)", value: 'acheteur' },
         { label: 'Délai de 48 h écoulé', value: 'automatique' },
         { label: "Décision de l'équipe", value: 'admin' },
       ],

@@ -138,8 +138,8 @@ export async function processLateShipments(payload: Payload, now = new Date()) {
               firstName: seller.firstName,
               subject: `Ta commande ${order.number} attend le livreur`,
               paragraphs: [
-                `L’acheteur a payé la commande <strong>${order.number}</strong> il y a ${waitedH} h, et le colis n’est pas encore parti.`,
-                'Remets-le au livreur dès que possible, puis clique sur « Livraison envoyée » dans ton espace vendeur. Tu es payé une fois que l’acheteur l’a reçu.',
+                `Le/la client(e) a payé la commande <strong>${order.number}</strong> il y a ${waitedH} h, et le colis n’est pas encore parti.`,
+                'Remets-le au livreur dès que possible, puis clique sur « Livraison envoyée » dans ton espace vendeur(se). Tu es payé(e) une fois que le/la client(e) l’a reçu.',
               ],
               button: { label: 'Voir la commande', path: `/compte/vendeur/commandes/${order.id}` },
             }).catch((err) => payload.logger.error({ err, orderId: order.id }, 'E-mail de relance vendeur non envoyé'))
@@ -173,7 +173,7 @@ export async function processLateShipments(payload: Payload, now = new Date()) {
 
 export const processReturnTimersTask: TaskConfig = {
   slug: 'processReturnTimers',
-  label: 'Commandes : relance des vendeurs, retour acheteur, rappels et délais',
+  label: 'Commandes : relance des vendeurs, retour client(e), rappels et délais',
   schedule: [{ cron: '0 */15 * * * *', queue: 'default' }],
   // Both passes run even if one fails; the task still fails afterwards so the error shows in the job log.
   handler: async ({ req }) => {

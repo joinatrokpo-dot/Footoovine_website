@@ -12,7 +12,7 @@ import { isAdultBirthDate, isBirthDateOfAdult } from '@/lib/birthDate'
 type Result = { ok: true } | { ok: false; error: string }
 
 // Change the version whenever the text changes: every seller then signs the new one before selling again.
-export const AGREEMENT_VERSION = '2026-12-22'
+export const AGREEMENT_VERSION = '2026-12-22b'
 
 // Parts between ** are highlighted (badges in the PDF, bold on the site).
 // shortcut: first draft written from the sales policy, to be reviewed by the owner (and a lawyer later).
@@ -24,8 +24,8 @@ export function agreementText(commissionRate: number): { title: string; points: 
       'Mes photos montrent l’article réel, défauts compris. Footoovine garde les photos validées comme preuve.',
       'La photo d’identité envoyée est bien la mienne et mes informations (nom, numéro, adresse) sont exactes.',
       'Dès qu’une commande est payée, je remets le colis au livreur rapidement et je clique sur « Livraison envoyée ».',
-      `J’accepte la commission de Footoovine : **${commissionRate} % du prix de l’article**. Je reçois ma part sur mon numéro Mobile Money une fois la vente confirmée par l’acheteur, ou **48 h après la livraison** sans réclamation.`,
-      'En cas de réclamation justifiée (article non conforme ou non reçu), l’acheteur est remboursé et je ne reçois pas de reversement.',
+      `J’accepte la commission de Footoovine : **${commissionRate} % du prix de l’article**. Je reçois ma part sur mon numéro Mobile Money une fois la vente confirmée par le/la client(e), ou **48 h après la livraison** sans réclamation.`,
+      'En cas de réclamation justifiée (article non conforme ou non reçu), le/la client(e) est remboursé(e) et je ne reçois pas de reversement.',
       'Footoovine peut refuser ou retirer un article, et suspendre mon compte, si je ne respecte pas cet engagement ou la politique de vente.',
       'Cet engagement s’applique à toutes mes ventes sur Footoovine, tant que j’y vends.',
     ],

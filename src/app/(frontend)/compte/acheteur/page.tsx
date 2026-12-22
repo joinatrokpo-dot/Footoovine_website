@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Mes achats — Footoovine',
-  description: 'Suis tes commandes, livraisons et retours acheteur sur Footoovine.',
+  description: 'Suis tes commandes, livraisons et retours client(e) sur Footoovine.',
 }
 
 export default async function BuyerAccountPage() {

@@ -127,7 +127,7 @@ export function OrderTrackingPanel({
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="ftv-legende text-[#4B4163]">Espace acheteur</p>
+          <p className="ftv-legende text-[#4B4163]">Espace client(e)</p>
           <h1 className="mt-1 ftv-titre-1 text-[#1E1A24]">Mes achats et livraisons</h1>
           <p className="mt-1 text-sm text-[#6B6573]">
             6 h après l’envoi du colis, tu reçois une notification pour confirmer la réception
@@ -230,7 +230,7 @@ export function OrderTrackingPanel({
                     {order.statusLabel === 'Remise au livreur' &&
                       order.deliverySentHoursAgo < 6 &&
                       !order.buyerReturnChoice && (
-                        <span>· Retour acheteur ouvert dans {6 - order.deliverySentHoursAgo} h</span>
+                        <span>· Retour client(e) ouvert dans {6 - order.deliverySentHoursAgo} h</span>
                       )}
                   </div>
 

@@ -141,7 +141,7 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
   await expect(seller.getByText('Vente confirmée', { exact: true })).toBeVisible()
 })
 
-test('colis non reçu → reversement suspendu → l’admin rembourse l’acheteur', async ({ page, browser }) => {
+test('colis non reçu → reversement suspendu → l’admin rembourse le/la client(e)', async ({ page, browser }) => {
   const orderId = await buy(page, 'Robe longue noire')
   await sendAndWait6Hours(browser, 'Vendeur Cotonou-08', orderId)
 
@@ -152,8 +152,8 @@ test('colis non reçu → reversement suspendu → l’admin rembourse l’achet
 
   const admin = await login(browser, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, '/admin')
   await admin.getByRole('button', { name: /Réclamations & alertes/ }).click()
-  await admin.getByRole('button', { name: 'Rembourser l’acheteur' }).click()
-  await expect(admin.getByText('Réclamation clôturée : acheteur remboursé.')).toBeVisible()
+  await admin.getByRole('button', { name: 'Rembourser le/la client(e)' }).click()
+  await expect(admin.getByText('Réclamation clôturée : client(e) remboursé(e).')).toBeVisible()
 
   const order = await (await db()).findByID({ collection: 'orders', id: orderId, depth: 0 })
   expect(order.status).toBe('Annulée')

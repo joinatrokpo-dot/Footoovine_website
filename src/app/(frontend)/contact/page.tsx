@@ -112,7 +112,7 @@ export default function ContactPage() {
             <div className="flex items-center gap-2.5 text-xs font-semibold text-[#4B4163]">
               <ShieldCheck className="h-4 w-4 text-[#4B4163]" />
               <span>
-                Un souci sur une commande livrée ? Ouvre une réclamation depuis ton compte acheteur.
+                Un souci sur une commande livrée ? Ouvre une réclamation depuis ton compte client(e).
               </span>
             </div>
             <Link

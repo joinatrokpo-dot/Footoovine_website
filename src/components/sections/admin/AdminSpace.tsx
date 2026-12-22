@@ -479,7 +479,7 @@ export function AdminSpace({
                               onClick={async () => {
                                 await runAction(
                                   () => cancelUnavailableOrder(order.id),
-                                  'Commande annulée et acheteur remboursé intégralement.',
+                                  'Commande annulée et client(e) remboursé(e) intégralement.',
                                 )
                                 setConfirmingCancelOrderId(null)
                               }}
@@ -583,12 +583,12 @@ export function AdminSpace({
                               onClick={() =>
                                 runAction(
                                   () => resolveClaim(c.id, 'remboursement', claimNoteById[c.id]),
-                                  'Réclamation clôturée : acheteur remboursé.',
+                                  'Réclamation clôturée : client(e) remboursé(e).',
                                 )
                               }
                               className="h-11 rounded-full border border-[#4B4163] bg-white px-4 text-xs font-bold text-[#4B4163] hover:bg-[#EEEAF4] cursor-pointer disabled:opacity-60"
                             >
-                              Rembourser l’acheteur
+                              Rembourser le/la client(e)
                             </button>
                           </div>
                         </div>

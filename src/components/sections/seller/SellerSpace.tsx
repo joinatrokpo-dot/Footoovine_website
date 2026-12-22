@@ -223,7 +223,7 @@ export function SellerSpace({
         showToast(res.error)
         return
       }
-      showToast('Remise au coursier confirmée. L’acheteur sera notifié dans 6 h.')
+      showToast('Remise au coursier confirmée. Le/la client(e) sera notifié(e) dans 6 h.')
       router.refresh()
     } finally {
       sendingOrderRef.current = false

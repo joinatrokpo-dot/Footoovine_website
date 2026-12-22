@@ -76,7 +76,7 @@ export function SalesPolicyContent({ commissionRate }: { commissionRate: number 
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[#6B6573]">
             Dès qu’une commande est payée, tu remets le colis au livreur et cliques sur « Livraison
-            envoyée ». L’acheteur reçoit une demande de confirmation 6 h plus tard et dispose d’un
+            envoyée ». Le/la client(e) reçoit une demande de confirmation 6 h plus tard et dispose d’un
             délai de <strong className="text-[#1E1A24]">48 h</strong> pour répondre. La vente
             est confirmée dès qu’il répond que tout est conforme, ou{' '}
             <strong className="text-[#1E1A24]">automatiquement passé le délai de 48 h</strong> sans

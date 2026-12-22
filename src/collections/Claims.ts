@@ -22,7 +22,7 @@ export const Claims: CollectionConfig = {
   },
   fields: [
     { name: 'order', label: 'Commande', type: 'relationship', relationTo: 'orders', required: true, index: true },
-    { name: 'buyer', label: 'Acheteur', type: 'relationship', relationTo: 'users', required: true, index: true },
+    { name: 'buyer', label: 'Client(e)', type: 'relationship', relationTo: 'users', required: true, index: true },
     {
       name: 'type',
       type: 'select',
@@ -45,7 +45,7 @@ export const Claims: CollectionConfig = {
       options: [
         { label: 'Ouverte', value: 'ouverte' },
         { label: 'Résolue : reversement au vendeur', value: 'résolue_reversement' },
-        { label: "Résolue : remboursement de l'acheteur", value: 'résolue_remboursement' },
+        { label: "Résolue : remboursement du/de la client(e)", value: 'résolue_remboursement' },
       ],
     },
     { name: 'adminNote', label: "Note de l'équipe", type: 'textarea' },

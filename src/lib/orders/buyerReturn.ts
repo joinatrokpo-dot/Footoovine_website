@@ -181,7 +181,7 @@ export async function resolveClaimAs(
     if (orderRes.rows.length !== 1) throw new Error('Paiement déjà réglé')
     // shortcut: simulated provider; with a real one, refund after commit (or idempotently keyed by order id).
     await refund(order.id, total)
-    const message = `Commande ${order.number} annulée : l’acheteur est remboursé de ${total} FCFA.`
+    const message = `Commande ${order.number} annulée : le/la client(e) est remboursé(e) de ${total} FCFA.`
     await notifyUser(req, idOf(order.buyer) as number, { kind: 'reclamation', message, order: order.id })
     await notifyUser(req, idOf(order.seller) as number, { kind: 'reclamation', message, order: order.id })
     return true

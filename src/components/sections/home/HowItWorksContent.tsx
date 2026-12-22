@@ -65,12 +65,12 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
     {
       Icon: Store,
       title: '3. Remets le colis au livreur',
-      desc: 'Dès qu’un acheteur commande, confie le colis au coursier et clique sur « Livraison envoyée ».',
+      desc: 'Dès qu’un(e) client(e) commande, confie le colis au coursier et clique sur « Livraison envoyée ».',
     },
     {
       Icon: Coins,
       title: `4. Encaisse ${split.sellerRatePercent} % sur Mobile Money`,
-      desc: `Ex. sur 5 000 FCFA, tu reçois ${formatFcfa(split.sellerShareFcfa)} dès confirmation acheteur ou automatiquement après 48 h.`,
+      desc: `Ex. sur 5 000 FCFA, tu reçois ${formatFcfa(split.sellerShareFcfa)} dès confirmation du/de la client(e) ou automatiquement après 48 h.`,
     },
   ]
 
@@ -102,7 +102,7 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-[32px] border border-[#DCD6E3] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)] sm:p-8">
-          <p className="ftv-legende text-[#4B4163]">Parcours acheteur</p>
+          <p className="ftv-legende text-[#4B4163]">Parcours client(e)</p>
           <h2 className="mt-1 ftv-titre-2 text-[#1E1A24]">Comment acheter sur Footoovine</h2>
 
           <ol className="mt-6 space-y-4">
@@ -130,7 +130,7 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
         </section>
 
         <section className="rounded-[32px] border border-[#DCD6E3] bg-[#1E1A24] p-6 text-white shadow-[0_24px_54px_-20px_rgba(30,26,36,0.45)] sm:p-8">
-          <p className="ftv-legende text-[#F2C4D2]">Parcours vendeur</p>
+          <p className="ftv-legende text-[#F2C4D2]">Parcours vendeur(se)</p>
           <h2 className="mt-1 ftv-titre-2 text-white">Comment vendre sur Footoovine</h2>
 
           <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4">

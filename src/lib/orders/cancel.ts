@@ -26,7 +26,7 @@ export async function cancelUnavailableOrderAs(payload: Payload, user: User | nu
     if (res.rows.length !== 1) return false
     // shortcut: simulated provider; with a real one, refund after commit (or idempotently keyed by order id).
     await refund(order.id, total)
-    const message = `Commande ${order.number} annulée : article indisponible. L’acheteur est remboursé de ${total} FCFA.`
+    const message = `Commande ${order.number} annulée : article indisponible. Le/la client(e) est remboursé(e) de ${total} FCFA.`
     await notifyUser(req, idOf(order.buyer) as number, { kind: 'commande', message, order: order.id })
     await notifyUser(req, idOf(order.seller) as number, { kind: 'commande', message, order: order.id })
     return true

@@ -41,7 +41,7 @@ export const Orders: CollectionConfig = {
   fields: [
     { name: 'number', label: 'Numéro', type: 'text', unique: true, admin: { readOnly: true } },
     { name: 'checkoutId', label: 'Panier', type: 'text', required: true, index: true },
-    { name: 'buyer', label: 'Acheteur', type: 'relationship', relationTo: 'users', required: true, index: true },
+    { name: 'buyer', label: 'Client(e)', type: 'relationship', relationTo: 'users', required: true, index: true },
     { name: 'seller', label: 'Vendeur', type: 'relationship', relationTo: 'users', required: true, index: true },
     { name: 'articles', label: 'Articles', type: 'relationship', relationTo: 'articles', hasMany: true, required: true },
     // Amounts are frozen at checkout: a later change of the commission rate never touches past orders.
@@ -87,7 +87,7 @@ export const Orders: CollectionConfig = {
     { name: 'teamAlertedAt', label: 'Équipe alertée (envoi en retard) le', type: 'date' },
     {
       name: 'buyerReturnChoice',
-      label: "Réponse de l'acheteur",
+      label: "Réponse du/de la client(e)",
       type: 'select',
       options: [
         { label: "Oui, j'ai reçu mon colis, tout est bon.", value: 'ok' },
