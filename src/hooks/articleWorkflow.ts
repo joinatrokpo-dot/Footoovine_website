@@ -71,7 +71,7 @@ export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async
         req,
       })
       if (seller.identityStatus !== 'vérifiée')
-        throw new APIError('La pièce d’identité de la vendeuse n’est pas encore vérifiée.', 400)
+        throw new APIError('L’identité de la vendeuse n’est pas encore vérifiée.', 400)
       data.publishedAt = new Date().toISOString()
     }
   }

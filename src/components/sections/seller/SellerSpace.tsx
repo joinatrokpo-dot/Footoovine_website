@@ -100,7 +100,7 @@ export function SellerSpace({
     {
       done: onboarded,
       label: 'Deviens vendeur',
-      hint: 'Tes informations, ta pièce d’identité et ton engagement signé.',
+      hint: 'Tes informations, ta photo d’identité et ton engagement signé.',
       href: '/compte/vendeur/devenir',
     },
     {

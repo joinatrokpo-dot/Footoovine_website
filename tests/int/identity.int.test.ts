@@ -26,7 +26,7 @@ const pdf = async () => {
 }
 const reload = (u: User) => payload.findByID({ collection: 'users', id: u.id, depth: 0 })
 
-describe('Pièce d’identité et photos de l’annonce', () => {
+describe('Photo d’identité et photos de l’annonce', () => {
   let vendeuse: User, autre: User, moderatrice: User, compta: User
   beforeEach(async () => {
     payload ??= await getTestPayload()
@@ -38,29 +38,25 @@ describe('Pièce d’identité et photos de l’annonce', () => {
     compta = await u.adminWith('compta@test.bj', ['reversements', 'reclamations'])
   })
 
-  it('la pièce peut être un fichier PDF, visible comme tel par la modération', async () => {
-    expect(await submitIdentityAs(payload, vendeuse, await pdf())).toEqual({ ok: true })
-    const [pending] = await getPendingIdentitiesAs(payload, moderatrice)
-    expect(pending).toMatchObject({ documentIsPdf: true })
-    expect(pending.documentUrl).toContain('.pdf')
-    const big = new File([Buffer.alloc(4 * 1024 * 1024)], 'gros.pdf', { type: 'application/pdf' })
-    expect(await submitIdentityAs(payload, autre, big)).toMatchObject({ ok: false })
+  it('seule une photo est acceptée : ni PDF ni autre fichier', async () => {
+    expect(await submitIdentityAs(payload, vendeuse, await pdf())).toEqual({ ok: false, error: 'Envoie une photo (JPEG, PNG, WebP ou HEIC).' })
     const text = new File(['bonjour'], 'cni.txt', { type: 'text/plain' })
-    expect(await submitIdentityAs(payload, autre, text)).toMatchObject({ ok: false })
+    expect(await submitIdentityAs(payload, vendeuse, text)).toMatchObject({ ok: false })
+    expect(await getPendingIdentitiesAs(payload, moderatrice)).toEqual([])
   })
 
-  it('un PDF ne peut pas servir de photo d’article, même déclaré comme image', async () => {
+  it('aucun PDF n’entre dans les photos, même déclaré comme image', async () => {
     const data = Buffer.from(await (await pdf()).arrayBuffer())
-    for (const [name, mimetype] of [['robe.pdf', 'application/pdf'], ['robe.png', 'image/png']]) {
+    for (const [name, mimetype, usage] of [['cni.pdf', 'application/pdf', 'identite'], ['robe.png', 'image/png', 'article']]) {
       await expect(
         payload.create({
           collection: 'media',
-          data: { alt: 'Robe', usage: 'article' },
+          data: { alt: 'Fichier', usage: usage as 'identite' | 'article' },
           file: { data, name, mimetype, size: data.length },
           user: vendeuse,
           overrideAccess: false,
         }),
-      ).rejects.toThrow('Seule une pièce d’identité peut être envoyée en PDF.')
+      ).rejects.toMatchObject({ data: { errors: [{ path: 'file', message: expect.stringMatching(/pdf/i) }] } })
     }
   })
 
@@ -123,7 +119,7 @@ describe('Pièce d’identité et photos de l’annonce', () => {
     expect(firstId(final.photos[0])).toBe(firstId(article.photos[0]))
     expect(final.listingPhoto).toBeTruthy()
 
-    await expect(as(moderatrice, { status: 'Publié' })).rejects.toThrow(/pièce d’identité/)
+    await expect(as(moderatrice, { status: 'Publié' })).rejects.toThrow(/identité de la vendeuse/)
 
     await submitIdentityAs(payload, vendeuse, await png('#111111'))
     await reviewIdentityAs(payload, moderatrice, vendeuse.id, 'vérifiée')

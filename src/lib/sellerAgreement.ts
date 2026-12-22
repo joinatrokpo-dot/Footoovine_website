@@ -11,7 +11,7 @@ import type { User } from '@/payload-types'
 type Result = { ok: true } | { ok: false; error: string }
 
 // Change the version whenever the text changes: every seller then signs the new one before selling again.
-export const AGREEMENT_VERSION = '2026-12-21'
+export const AGREEMENT_VERSION = '2026-12-22'
 
 // Parts between ** are highlighted (badges in the PDF, bold on the site).
 // shortcut: first draft written from the sales policy, to be reviewed by the owner (and a lawyer later).
@@ -21,7 +21,7 @@ export function agreementText(commissionRate: number): { title: string; points: 
     points: [
       'Je vends uniquement des articles qui m’appartiennent, authentiques et en bon état, décrits honnêtement.',
       'Mes photos montrent l’article réel, défauts compris. Footoovine garde les photos validées comme preuve.',
-      'Ma pièce d’identité est la mienne et mes informations (nom, numéro, adresse) sont exactes.',
+      'La photo d’identité envoyée est bien la mienne et mes informations (nom, numéro, adresse) sont exactes.',
       'Dès qu’une commande est payée, je remets le colis au livreur rapidement et je clique sur « Livraison envoyée ».',
       `J’accepte la commission de Footoovine : **${commissionRate} % du prix de l’article**. Je reçois ma part sur mon numéro Mobile Money une fois la vente confirmée par l’acheteur, ou **48 h après la livraison** sans réclamation.`,
       'En cas de réclamation justifiée (article non conforme ou non reçu), l’acheteur est remboursé et je ne reçois pas de reversement.',
@@ -87,7 +87,7 @@ export async function signSellerAgreementAs(
   if (!user) return { ok: false, error: 'Connecte-toi.' }
   const steps = sellerSteps(user)
   if (!steps.profile) return { ok: false, error: 'Complète d’abord tes informations.' }
-  if (!steps.identity) return { ok: false, error: 'Envoie d’abord ta pièce d’identité.' }
+  if (!steps.identity) return { ok: false, error: 'Envoie d’abord ta photo d’identité.' }
   if (steps.agreement) return { ok: true }
   const signedName = text(input.signedName, 160)
   if (input.accepted !== true) return { ok: false, error: 'Coche la case pour accepter l’engagement.' }

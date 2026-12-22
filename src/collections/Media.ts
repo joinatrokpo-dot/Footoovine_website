@@ -1,4 +1,4 @@
-import { type Access, APIError, type CollectionConfig, type Where } from 'payload'
+import { type Access, type CollectionConfig, type Where } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
 
@@ -35,12 +35,9 @@ export const Media: CollectionConfig = {
   admin: { useAsTitle: 'alt', defaultColumns: ['filename', 'alt', 'usage', 'owner'] },
   upload: {
     staticDir: process.env.MEDIA_DIR || 'media',
-    // PDF only for identity documents (scans): checked in the beforeValidate hook below.
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif', 'application/pdf'],
-    // A PDF sent by a seller could hold active content: it is downloaded, never shown on the site's domain.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'],
     modifyResponseHeaders: ({ headers }) => {
       headers.set('X-Content-Type-Options', 'nosniff')
-      if (headers.get('Content-Type')?.startsWith('application/pdf')) headers.set('Content-Disposition', 'attachment')
       return headers
     },
   },
@@ -51,15 +48,6 @@ export const Media: CollectionConfig = {
     delete: ownerOrAdmin,
   },
   hooks: {
-    beforeValidate: [
-      ({ data, originalDoc, req }) => {
-        const mimeType = req.file?.mimetype ?? data?.mimeType
-        if (mimeType === 'application/pdf' && (originalDoc?.usage ?? data?.usage) !== 'identite') {
-          throw new APIError('Seule une pièce d’identité peut être envoyée en PDF.', 400)
-        }
-        return data
-      },
-    ],
     beforeChange: [
       ({ data, operation, req }) => {
         // The uploader is always the owner, whatever the client sends.
@@ -79,7 +67,7 @@ export const Media: CollectionConfig = {
       options: [
         { label: "Photo d'article", value: 'article' },
         { label: 'Preuve de réclamation', value: 'reclamation' },
-        { label: "Pièce d'identité", value: 'identite' },
+        { label: "Photo d'identité (visage)", value: 'identite' },
       ],
       access: { update: () => false },
     },

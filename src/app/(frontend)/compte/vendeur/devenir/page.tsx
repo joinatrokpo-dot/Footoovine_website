@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Devenir vendeur — Footoovine',
-  description: 'Tes informations, ta pièce d’identité et ton engagement vendeur, avant ta première pièce.',
+  description: 'Tes informations, ta photo d’identité et ton engagement vendeur, avant ta première pièce.',
 }
 
 export default async function DevenirVendeurPage() {

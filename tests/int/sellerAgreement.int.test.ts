@@ -32,7 +32,7 @@ describe('Parcours vendeur et engagement signé', () => {
   const reload = async (id: number) => payload.findByID({ collection: 'users', id, overrideAccess: true })
   const profile = { firstName: 'Awa', lastName: 'Dossou', phone: '+229 01 97 00 00 00', address: 'Haie Vive, Cotonou' }
 
-  it('informations, pièce d’identité puis signature, avec copie par e-mail', async () => {
+  it('informations, photo d’identité puis signature, avec copie par e-mail', async () => {
     const { member, adminWith } = await makeUsers(payload)
     const awa = await member('awa@test.bj')
     const mail = vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
@@ -44,7 +44,7 @@ describe('Parcours vendeur et engagement signé', () => {
     expect(await sign(awa)).toMatchObject({ ok: false, error: 'Complète d’abord tes informations.' })
     expect((await saveSellerProfileAs(payload, awa, { ...profile, phone: 'abc' })).ok).toBe(false)
     expect((await saveSellerProfileAs(payload, awa, profile)).ok).toBe(true)
-    expect(await sign(await reload(awa.id))).toMatchObject({ ok: false, error: 'Envoie d’abord ta pièce d’identité.' })
+    expect(await sign(await reload(awa.id))).toMatchObject({ ok: false, error: 'Envoie d’abord ta photo d’identité.' })
 
     await payload.update({ collection: 'users', id: awa.id, data: { identityStatus: 'à vérifier' }, overrideAccess: true })
     const ready = await reload(awa.id)

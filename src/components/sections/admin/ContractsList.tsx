@@ -59,7 +59,7 @@ export function ContractsList({ contracts }: { contracts: SellerContract[] }) {
                     rel="noreferrer"
                     className="inline-flex min-h-11 items-center text-[13px] text-[#4B4163] underline"
                   >
-                    Voir la pièce d’identité
+                    Voir la photo d’identité
                   </a>
                 )}
               </div>

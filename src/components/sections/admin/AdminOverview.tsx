@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   Coins,
-  FileText,
   IdCard,
   Package,
   ShieldAlert,
@@ -139,7 +138,7 @@ export function AdminOverview({
 
           {has('articles') && (
             <div className="rounded-[24px] border border-[#DCD6E3] bg-white p-5">
-              <p className="text-xs font-semibold text-[#6B6573]">Pièces d’identité à vérifier</p>
+              <p className="text-xs font-semibold text-[#6B6573]">Photos d’identité à vérifier</p>
               <p className="mt-2 text-3xl font-extrabold text-[#1E1A24] tabular-nums">
                 {identities.length}
               </p>
@@ -214,7 +213,7 @@ export function AdminOverview({
         </div>
       )}
 
-      {/* Pièces d'identité à vérifier (permission articles) */}
+      {/* Photos d'identité à vérifier (permission articles) */}
       {has('articles') && (
         <section
           aria-labelledby="overview-identities"
@@ -224,7 +223,7 @@ export function AdminOverview({
             <div className="flex items-center gap-2">
               <IdCard aria-hidden="true" className="h-5 w-5 text-[#4B4163]" />
               <h2 id="overview-identities" className="ftv-titre-2 text-[#1E1A24]">
-                Pièces d’identité à vérifier
+                Photos d’identité à vérifier
               </h2>
             </div>
             <span className="rounded-full bg-[#EEEAF4] px-3 py-1 text-xs font-bold text-[#4B4163] tabular-nums">
@@ -232,7 +231,7 @@ export function AdminOverview({
             </span>
           </div>
           <p className="mt-1 text-xs text-[#6B6573]">
-            Clique sur la photo pour l’agrandir, ou sur « PDF » pour télécharger le fichier. Les articles d’une vendeuse ne sont publiés qu’une
+            Clique sur la photo pour l’agrandir et vérifie que c’est bien le visage de la vendeuse. Les articles d’une vendeuse ne sont publiés qu’une
             fois son identité validée.
           </p>
 
@@ -248,26 +247,16 @@ export function AdminOverview({
                   className="flex flex-col gap-4 rounded-2xl border border-[#DCD6E3] p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-3.5">
-                    {item.documentUrl && item.documentIsPdf ? (
-                      <a
-                        href={item.documentUrl}
-                        download
-                        aria-label={`Télécharger le PDF de la pièce d’identité de ${item.label}`}
-                        className="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-[#DCD6E3] bg-[#EEEAF4] text-xs font-semibold text-[#4B4163] transition hover:border-[#4B4163]"
-                      >
-                        <FileText aria-hidden="true" className="h-6 w-6" />
-                        PDF
-                      </a>
-                    ) : item.documentUrl ? (
+                    {item.documentUrl ? (
                       <button
                         type="button"
                         onClick={() => setEnlargedIdentity(item)}
-                        aria-label={`Agrandir la pièce d’identité de ${item.label}`}
+                        aria-label={`Agrandir la photo d’identité de ${item.label}`}
                         className="relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#DCD6E3] bg-[#EEEAF4] transition hover:border-[#4B4163]"
                       >
                         <Image
                           src={item.documentUrl}
-                          alt={`Pièce d’identité de ${item.label}`}
+                          alt={`Photo d’identité de ${item.label}`}
                           fill
                           unoptimized
                           sizes="80px"
@@ -292,7 +281,7 @@ export function AdminOverview({
                   {confirmRefuseId === item.userId ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#F2C4D2] bg-[#F7E6EC] px-3.5 py-2.5">
                       <span className="text-xs font-semibold text-[#1E1A24]">
-                        Refuser cette pièce ?
+                        Refuser cette photo ?
                       </span>
                       <button
                         type="button"
@@ -300,7 +289,7 @@ export function AdminOverview({
                         onClick={async () => {
                           await onRunAction(
                             () => reviewIdentity(item.userId, 'refusée'),
-                            'Pièce d’identité refusée.',
+                            'Photo d’identité refusée.',
                           )
                           setConfirmRefuseId(null)
                         }}
@@ -325,7 +314,7 @@ export function AdminOverview({
                         onClick={() =>
                           onRunAction(
                             () => reviewIdentity(item.userId, 'vérifiée'),
-                            'Pièce d’identité validée.',
+                            'Photo d’identité validée.',
                           )
                         }
                         className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white disabled:opacity-60"
@@ -498,12 +487,12 @@ export function AdminOverview({
       {/* Tendances admin principale (permission comptes) */}
       {has('comptes') && trends && <OwnerTrendsSection trends={trends} />}
 
-      {/* Lightbox pour agrandir la pièce d'identité */}
+      {/* Lightbox pour agrandir la photo d'identité */}
       {enlargedIdentity && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Pièce d’identité de ${enlargedIdentity.label}`}
+          aria-label={`Photo d’identité de ${enlargedIdentity.label}`}
           onClick={() => setEnlargedIdentity(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1A24]/70 p-4 backdrop-blur-sm"
         >
@@ -531,7 +520,7 @@ export function AdminOverview({
             <div className="relative mt-4 h-[60dvh] w-full overflow-hidden rounded-2xl bg-[#F4F1F6]">
               <Image
                 src={enlargedIdentity.documentUrl}
-                alt={`Pièce d’identité de ${enlargedIdentity.label}`}
+                alt={`Photo d’identité de ${enlargedIdentity.label}`}
                 fill
                 unoptimized
                 sizes="(max-width: 768px) 100vw, 640px"

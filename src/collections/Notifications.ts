@@ -37,7 +37,7 @@ export const Notifications: CollectionConfig = {
         { label: 'Alerte', value: 'alerte' },
         { label: 'Reversement', value: 'reversement' },
         { label: 'Signalement', value: 'signalement' },
-        { label: "Pièce d'identité", value: 'identite' },
+        { label: "Photo d'identité", value: 'identite' },
       ],
       access: { update: () => false },
     },

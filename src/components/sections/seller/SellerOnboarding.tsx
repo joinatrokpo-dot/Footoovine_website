@@ -138,7 +138,7 @@ export function SellerOnboarding({ profile, identityStatus, steps, agreement, co
 
       <section aria-labelledby="etape-identite" className={card}>
         <StepTitle n={2} done={steps.identity} id="etape-identite">
-          Ta pièce d’identité
+          Ta photo d’identité
         </StepTitle>
         <div className="mt-4">
           <IdentityVerificationBanner status={identityStatus} />
@@ -173,7 +173,7 @@ export function SellerOnboarding({ profile, identityStatus, steps, agreement, co
           </div>
         ) : !steps.profile || !steps.identity ? (
           <p className="mt-3 text-[13px] text-[#6B6573]">
-            Complète d’abord tes informations et envoie ta pièce d’identité pour signer.
+            Complète d’abord tes informations et envoie ta photo d’identité pour signer.
           </p>
         ) : (
           <form

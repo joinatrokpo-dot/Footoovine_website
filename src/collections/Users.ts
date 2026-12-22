@@ -82,7 +82,7 @@ export const Users: CollectionConfig = {
       // Checked by an 'articles' admin before the seller's articles can be published.
       // Both fields change only through lib/identity.ts, never directly over the API.
       type: 'collapsible',
-      label: "Pièce d'identité (vendeuse)",
+      label: "Photo d'identité (vendeuse)",
       fields: [
         {
           name: 'identityStatus',
@@ -101,7 +101,7 @@ export const Users: CollectionConfig = {
         },
         {
           name: 'identityDocument',
-          label: "Photo de la pièce d'identité",
+          label: "Photo du visage",
           type: 'upload',
           relationTo: 'media',
           access: {

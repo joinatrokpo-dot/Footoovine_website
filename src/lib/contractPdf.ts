@@ -311,7 +311,7 @@ export async function contractPdf(input: ContractPdfInput): Promise<Uint8Array> 
     ['Signé par :', `« ${input.signedName} »`],
     ['Date :', when({ dateStyle: 'long' })],
     ['Heure :', `${when({ timeStyle: 'short' })} (heure du Bénin)`],
-    ['Pièce d’identité :', 'fournie à Footoovine', C.green],
+    ['Photo d’identité :', 'fournie à Footoovine', C.green],
   ]
   proof.forEach(([label, value, color], i) => {
     const py = y - 40 - i * 13
