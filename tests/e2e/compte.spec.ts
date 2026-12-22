@@ -8,7 +8,7 @@ const ARTICLE = 'Duo de vases peints à la main' // Neuf, and no other test buys
 
 async function fillLogin(page: Page, email: string) {
   await page.getByLabel('Adresse e-mail').fill(email)
-  await page.getByLabel('Mot de passe').fill(E2E_DEMO_PASSWORD)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(E2E_DEMO_PASSWORD)
   await page.getByRole('button', { name: 'Se connecter' }).click()
 }
 
@@ -18,7 +18,8 @@ async function register(page: Page, email: string) {
   await page.getByLabel('Nom', { exact: true }).fill('Dossou')
   await page.getByLabel('Adresse e-mail').fill(email)
   await page.getByLabel('Téléphone').fill('+229 97 11 22 33')
-  await page.getByLabel(/Mot de passe/).fill(E2E_DEMO_PASSWORD)
+  await page.getByLabel(/^Mot de passe \(/).fill(E2E_DEMO_PASSWORD)
+  await page.getByLabel('Confirme le mot de passe').fill(E2E_DEMO_PASSWORD)
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
   await expect(page).toHaveURL(/\/(bienvenue)?$/)
 }

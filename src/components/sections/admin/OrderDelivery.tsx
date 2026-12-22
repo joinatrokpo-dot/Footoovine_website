@@ -4,11 +4,11 @@ const day = (iso: string) =>
   new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Porto-Novo' })
 
 function buyerStep(order: AdminOrder) {
-  if (order.buyerReturnChoice === 'ok') return 'Réception confirmée par l’acheteuse'
+  if (order.buyerReturnChoice === 'ok') return 'Réception confirmée par le/la client(e)'
   if (order.buyerReturnChoice === 'issue') return 'Reçu, avec une réclamation'
   if (order.buyerReturnChoice === 'not_received') return 'Colis signalé non reçu'
-  if (order.payoutStatus === 'Reversement déclenché') return 'Vente confirmée sans réponse de l’acheteuse'
-  return order.deliverySentAt ? 'Réponse de l’acheteuse attendue' : null
+  if (order.payoutStatus === 'Reversement déclenché') return 'Vente confirmée sans réponse du/de la client(e)'
+  return order.deliverySentAt ? 'Réponse du/de la client(e) attendue' : null
 }
 
 // Where a parcel is and whom to call about it, for the team.

@@ -1,10 +1,11 @@
 'use client'
 
-import { Lock, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type ReactNode } from 'react'
 
+import { PasswordField } from '@/components/ui/PasswordField'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { requestPasswordReset, resetPassword } from '@/lib/actions/auth'
 
@@ -113,6 +114,8 @@ export function NewPasswordForm({ token }: { token: string }) {
   const router = useRouter()
   const { showToast } = useFootoovine()
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [mismatch, setMismatch] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
@@ -120,13 +123,15 @@ export function NewPasswordForm({ token }: { token: string }) {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (busyRef.current) return
+    setMismatch(password !== confirm)
+    if (password !== confirm) return
     busyRef.current = true
     setBusy(true)
     setError(null)
     try {
       const res = await resetPassword({ token, password })
       if (!res.ok) return setError(res.error)
-      showToast('Mot de passe enregistré, tu es connectée.')
+      showToast('Mot de passe enregistré, tu es connecté(e).')
       router.push('/compte/acheteur')
       router.refresh()
     } finally {
@@ -138,32 +143,36 @@ export function NewPasswordForm({ token }: { token: string }) {
   return (
     <Card
       title="Nouveau mot de passe"
-      intro="8 caractères minimum. Tu seras connectée juste après."
+      intro="8 caractères minimum. Tu seras connecté(e) juste après."
     >
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
-        <div>
-          <label htmlFor="new-password" className="block text-xs font-bold text-[#1E1A24]">
-            Mot de passe
-          </label>
-          <div className="relative mt-1.5">
-            <Lock
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]"
-            />
-            <input
-              id="new-password"
-              type="password"
-              required
-              minLength={8}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'new-password-error' : undefined}
-              className={input}
-            />
-          </div>
-        </div>
+        <PasswordField
+          id="new-password"
+          label="Mot de passe"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'new-password-error' : undefined}
+        />
+        <PasswordField
+          id="new-password-confirm"
+          label="Confirme le mot de passe"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          aria-invalid={mismatch}
+          aria-describedby={mismatch ? 'new-password-mismatch' : undefined}
+        />
+        {mismatch && (
+          <p id="new-password-mismatch" role="alert" className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C]">
+            Les deux mots de passe ne sont pas identiques.
+          </p>
+        )}
         {error && (
           <p
             id="new-password-error"

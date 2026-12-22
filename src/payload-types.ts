@@ -175,7 +175,7 @@ export interface User {
     signedIp?: string | null;
   };
   /**
-   * Affiché sur les annonces, ex. « Vendeuse Cotonou-01 ».
+   * Affiché sur les annonces, ex. « Vendeur(se) Cotonou-01 ».
    */
   sellerLabel?: string | null;
   roles: ('membre' | 'admin')[];

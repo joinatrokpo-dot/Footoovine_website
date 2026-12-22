@@ -570,12 +570,12 @@ export function AdminSpace({
                               onClick={() =>
                                 runAction(
                                   () => resolveClaim(c.id, 'reversement', claimNoteById[c.id]),
-                                  'Réclamation clôturée : vendeuse à payer.',
+                                  'Réclamation clôturée : vendeur(se) à payer.',
                                 )
                               }
                               className="h-11 rounded-full bg-[#4B4163] px-4 text-xs font-bold text-white hover:bg-[#4B4163] cursor-pointer disabled:opacity-60"
                             >
-                              Payer la vendeuse
+                              Payer le/la vendeur(se)
                             </button>
                             <button
                               type="button"

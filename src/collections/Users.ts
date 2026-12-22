@@ -91,7 +91,7 @@ export const Users: CollectionConfig = {
       // Checked by an 'articles' admin before the seller's articles can be published.
       // Both fields change only through lib/identity.ts, never directly over the API.
       type: 'collapsible',
-      label: "Photo d'identité (vendeuse)",
+      label: "Photo d'identité (vendeur(se))",
       fields: [
         {
           name: 'identityStatus',
@@ -146,7 +146,7 @@ export const Users: CollectionConfig = {
       name: 'sellerLabel',
       label: 'Pseudonyme vendeur (public)',
       type: 'text',
-      admin: { description: 'Affiché sur les annonces, ex. « Vendeuse Cotonou-01 ».' },
+      admin: { description: 'Affiché sur les annonces, ex. « Vendeur(se) Cotonou-01 ».' },
     },
     {
       name: 'roles',

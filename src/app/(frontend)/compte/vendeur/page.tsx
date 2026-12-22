@@ -11,7 +11,7 @@ import { getSettings } from '@/lib/settings'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Espace vendeuse — Footoovine',
+  title: 'Espace vendeur(se) — Footoovine',
   description: 'Gère tes articles proposés, tes ventes et tes reversements Mobile Money.',
 }
 

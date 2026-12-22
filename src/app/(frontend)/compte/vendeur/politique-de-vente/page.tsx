@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Politique de vente — Footoovine',
-  description: 'Règles de vente, validation et reversement pour les vendeuses Footoovine.',
+  description: 'Règles de vente, validation et reversement pour les vendeur(se)s Footoovine.',
 }
 
 export default async function PolitiqueDeVentePage() {

@@ -272,10 +272,10 @@ export function SellerSpace({
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-5 pt-6 pb-10">
       <header className="px-1">
-        <p className="ftv-legende text-[#4B4163]">Espace vendeuse</p>
+        <p className="ftv-legende text-[#4B4163]">Espace vendeur(se)</p>
         <h1 className="mt-1 text-[28px] leading-[34px] text-[#1E1A24]">Vide ton dressing</h1>
         <p className="mt-1.5 text-sm leading-5 text-[#6B6573]">
-          Tu proposes, l’équipe valide, l’acheteuse paie, tu remets au livreur.
+          Tu proposes, l’équipe valide, le/la client(e) paie, tu remets au livreur.
         </p>
       </header>
 
@@ -361,7 +361,7 @@ export function SellerSpace({
             {formatFcfa(earnings.paidFcfa)}
           </p>
           <p className="mt-1 text-xs text-[#DCD6E3] tabular-nums">
-            En attente de l’acheteuse : {formatFcfa(earnings.pendingFcfa)} · tu gardes{' '}
+            En attente du/de la client(e) : {formatFcfa(earnings.pendingFcfa)} · tu gardes{' '}
             {100 - commissionRate} %
           </p>
           {earnings.missingNumberFcfa > 0 && (
@@ -766,7 +766,7 @@ export function SellerSpace({
           Reversements
         </h2>
         <p className="mt-1 text-[13px] leading-[18px] text-[#6B6573]">
-          Dès que l’acheteuse confirme, ou 48 h après la première notification, Footoovine t’envoie
+          Dès que le/la client(e) confirme, ou 48 h après la première notification, Footoovine t’envoie
           ton argent sur ton Mobile Money.
         </p>
 

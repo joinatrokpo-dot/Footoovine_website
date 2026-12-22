@@ -286,7 +286,7 @@ describe('Réponse de l’acheteur, réclamations et reversements', () => {
         })
       ).docs.map((n) => n.message)
     expect(await told(vendeur.id)).toEqual([expect.stringContaining('Footoovine va t’envoyer 3500 FCFA')])
-    expect(await told(compta.id)).toEqual([expect.stringContaining('Vendeuse à payer : 3500 FCFA')])
+    expect(await told(compta.id)).toEqual([expect.stringContaining('Vendeur(se) à payer : 3500 FCFA')])
 
     const [due] = await getPayoutsDueAs(payload, compta)
     expect(due).toMatchObject({ mobileMoney: '+229 97 00 00 00', amountFcfa: 3500, test: false })

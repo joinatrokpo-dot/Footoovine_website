@@ -59,7 +59,9 @@ export async function saveSellerProfileAs(
     address: text(input.address, 200),
   }
   if (!data.firstName || !data.lastName) return { ok: false, error: 'Indique ton prénom et ton nom.' }
-  if (!isAdultBirthDate(data.birthDate)) return { ok: false, error: 'Indique ta date de naissance (tu dois avoir au moins 18 ans).' }
+  // The 100-year cap only catches typing mistakes in a new date; a saved one stays valid.
+  const birthDateOk = data.birthDate === user.birthDate ? isBirthDateOfAdult(data.birthDate) : isAdultBirthDate(data.birthDate)
+  if (!birthDateOk) return { ok: false, error: 'Indique ta date de naissance (tu dois avoir au moins 18 ans).' }
   if (!PHONE.test(data.phone)) return { ok: false, error: 'Indique un numéro de téléphone valide.' }
   if (data.address.length < 5) return { ok: false, error: 'Indique ton adresse (quartier, rue, repère).' }
   await payload.update({ collection: 'users', id: user.id, data, overrideAccess: true })

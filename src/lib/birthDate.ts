@@ -27,8 +27,10 @@ export function isAdultBirthDate(value: unknown, now = new Date()) {
   return age !== null && age >= 18 && age <= 100
 }
 
-// Latest birth date allowed today (18th birthday), for the date picker's max. 29 February becomes 1 March.
+// Latest birth date allowed today (18th birthday), for the date picker's max.
+// On 29 February, 18 years earlier has no such day: the last allowed day is 28 February.
 export function latestAdultBirthDate(now = new Date()) {
   const [y, m, d] = beninToday(now)
-  return new Date(Date.UTC(y - 18, m - 1, d)).toISOString().slice(0, 10)
+  const day = Math.min(d, new Date(Date.UTC(y - 18, m, 0)).getUTCDate())
+  return `${y - 18}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }

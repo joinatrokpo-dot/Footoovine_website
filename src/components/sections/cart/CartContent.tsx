@@ -165,7 +165,7 @@ export function CartContent({
           <path d="m9 12 2 2 4-4" />
         </svg>
         <p className="text-[13px] leading-[19px]">
-          Ton paiement est gardé par Footoovine. La vendeuse le reçoit quand tu as confirmé la réception.
+          Ton paiement est gardé par Footoovine. Le/la vendeur(se) le reçoit quand tu as confirmé la réception.
         </p>
       </div>
 

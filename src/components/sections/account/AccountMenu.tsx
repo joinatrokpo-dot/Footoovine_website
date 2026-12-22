@@ -15,7 +15,7 @@ export function AccountMenu() {
 
   const links = [
     { href: '/compte/vendeur/proposer', label: 'Vends ta pièce', strong: true },
-    { href: '/compte/vendeur', label: 'Mon espace vendeuse' },
+    { href: '/compte/vendeur', label: 'Mon espace vendeur(se)' },
     { href: '/favoris', label: 'Mes coups de cœur' },
     { href: '/notre-histoire', label: 'Notre histoire' },
     ...(user?.isAdmin ? [{ href: '/admin', label: 'Espace admin' }] : []),

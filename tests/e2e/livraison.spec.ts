@@ -37,7 +37,7 @@ async function login(browser: Browser, email: string, password: string, next: st
   const page = await (await browser.newContext()).newPage()
   await page.goto(`/connexion?next=${encodeURIComponent(next)}`)
   await page.getByLabel('Adresse e-mail').fill(email)
-  await page.getByLabel('Mot de passe').fill(password)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await expect(page).toHaveURL(new RegExp(`${next}$`))
   return page
@@ -50,7 +50,8 @@ async function buy(page: Page, title: string): Promise<number> {
   await page.getByLabel('Nom', { exact: true }).fill('Agossou')
   await page.getByLabel('Adresse e-mail').fill(`koffi.e2e.${Date.now()}@test.bj`)
   await page.getByLabel('Téléphone').fill('+229 97 44 55 66')
-  await page.getByLabel(/Mot de passe/).fill('MotDePasse123!')
+  await page.getByLabel(/^Mot de passe \(/).fill('MotDePasse123!')
+  await page.getByLabel('Confirme le mot de passe').fill('MotDePasse123!')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
   await expect(page).toHaveURL(/\/(bienvenue)?$/)
 
@@ -97,7 +98,7 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
 
   // 12 000 FCFA − 20 % de commission = 9 600 FCFA pour la vendeuse, en attente du retour.
   await seller.reload()
-  await expect(seller.getByText(/En attente de l’acheteuse : 9\s*600 FCFA/)).toBeVisible()
+  await expect(seller.getByText(/En attente du\/de la client\(e\) : 9\s*600 FCFA/)).toBeVisible()
 
   await page.reload()
   const card = orderCard(page, 'Veste en cuir marron')
@@ -117,7 +118,7 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
   await expect(admin).toHaveURL(/\/admin\?section=commandes$/)
   const tracked = admin.getByTestId(`commande-${orderId}`)
   await expect(tracked.getByText(/^Remise au livreur le/)).toBeVisible()
-  await expect(tracked.getByText('Réception confirmée par l’acheteuse')).toBeVisible()
+  await expect(tracked.getByText('Réception confirmée par le/la client(e)')).toBeVisible()
   await expect(tracked.getByText(/Fidjrossè, Cotonou/)).toBeVisible()
   await expect(tracked.getByRole('link', { name: '+229 97 44 55 66' })).toBeVisible()
 
@@ -136,7 +137,7 @@ test('livraison envoyée → « tout est bon » → reversement unique de la par
   expect((await payoutsOf(orderId))[0]).toMatchObject({ reference: 'MTN-E2E' })
 
   await seller.reload()
-  await expect(seller.getByText(/En attente de l’acheteuse : 0 FCFA/)).toBeVisible()
+  await expect(seller.getByText(/En attente du\/de la client\(e\) : 0 FCFA/)).toBeVisible()
   await expect(seller.getByText('Vente confirmée', { exact: true })).toBeVisible()
 })
 

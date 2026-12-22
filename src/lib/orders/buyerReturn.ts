@@ -156,7 +156,7 @@ export async function resolveClaimAs(
   if (decision === 'reverser' && (await awaitingMobileMoney(payload, order))) {
     return {
       ok: false,
-      error: 'La vendeuse n’a pas encore donné son numéro Mobile Money. Elle est prévenue : réessaie quand il sera enregistré.',
+      error: 'Le/la vendeur(se) n’a pas encore donné son numéro Mobile Money. Il/elle est prévenu(e) : réessaie quand son numéro sera enregistré.',
     }
   }
 

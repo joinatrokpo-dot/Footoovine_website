@@ -43,8 +43,11 @@ describe('Parcours vendeur et engagement signé', () => {
     const minuitCotonou = new Date('2026-12-21T23:30:00Z')
     expect(isAdultBirthDate('2008-12-22', minuitCotonou)).toBe(true)
     expect(latestAdultBirthDate(minuitCotonou)).toBe('2008-12-22')
-    // 29 February has no match 18 years earlier: the limit is 1 March.
-    expect(latestAdultBirthDate(new Date('2028-02-29T09:00:00Z'))).toBe('2010-03-01')
+    // 29 February has no match 18 years earlier: the limit is 28 February, which is accepted that day.
+    const bissextile = new Date('2028-02-29T09:00:00Z')
+    expect(latestAdultBirthDate(bissextile)).toBe('2010-02-28')
+    expect(isAdultBirthDate('2010-02-28', bissextile)).toBe(true)
+    expect(isAdultBirthDate('2010-03-01', bissextile)).toBe(false)
     // A date already saved stays valid after 100 years; only typing is capped at 100.
     expect(isBirthDateOfAdult('1925-01-01', now)).toBe(true)
     expect(isBirthDateOfAdult('2015-01-01', now)).toBe(false)
@@ -59,6 +62,11 @@ describe('Parcours vendeur et engagement signé', () => {
     const sansDate = await payload.update({ collection: 'users', id: awa.id, data: { birthDate: '' }, overrideAccess: true })
     expect(sellerSteps(sansDate)).toMatchObject({ profile: false, ready: false })
     expect(await submitArticleAs(payload, sansDate, new FormData())).toMatchObject({ ok: false })
+    // A date saved long ago (now over 100 years) does not block other changes; typing it anew does.
+    const centenaire = await payload.update({ collection: 'users', id: awa.id, data: { birthDate: '1920-01-01' }, overrideAccess: true })
+    const fiche = { firstName: 'Awa', lastName: 'Dossou', phone: '+229 01 97 00 00 00', address: 'Akpakpa, Cotonou' }
+    expect(await saveSellerProfileAs(payload, centenaire, { ...fiche, birthDate: '1920-01-01' })).toEqual({ ok: true })
+    expect((await saveSellerProfileAs(payload, sansDate, { ...fiche, birthDate: '1920-01-01' })).ok).toBe(false)
   })
 
   it('informations, photo d’identité puis signature, avec copie par e-mail', async () => {

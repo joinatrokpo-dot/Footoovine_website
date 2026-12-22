@@ -43,7 +43,7 @@ const SELLER_MAILS: Partial<Record<Article['status'], { subject: string; paragra
     subject: 'Ton article est en ligne',
     paragraphs: (t) => [
       `Ton article <strong>« ${t} »</strong> est validé et publié dans le catalogue Footoovine.`,
-      'Tu seras prévenu·e dès qu’une acheteuse le commande.',
+      'Tu seras prévenu(e) dès qu’un(e) client(e) le commande.',
     ],
     button: 'Voir mon article',
   },

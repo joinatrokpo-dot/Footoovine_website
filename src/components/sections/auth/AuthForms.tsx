@@ -1,10 +1,11 @@
 'use client'
 
-import { Lock, Mail, Phone, User } from 'lucide-react'
+import { Mail, Phone, User } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 
+import { PasswordField } from '@/components/ui/PasswordField'
 import { Turnstile } from '@/components/ui/Turnstile'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { login, register } from '@/lib/actions/auth'
@@ -103,25 +104,16 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="login-password" className="block text-xs font-bold text-[#1E1A24]">
-                Mot de passe
-              </label>
-              <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
-                <input
-                  id="login-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  aria-invalid={Boolean(error)}
-                  aria-describedby={error ? 'login-error' : undefined}
-                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
-                />
-              </div>
-            </div>
+            <PasswordField
+              id="login-password"
+              label="Mot de passe"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'login-error' : undefined}
+            />
 
             <Link
               href="/mot-de-passe/oublie"
@@ -178,6 +170,8 @@ export function RegisterForm({
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [mismatch, setMismatch] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const submittingRef = useRef(false)
@@ -187,11 +181,13 @@ export function RegisterForm({
   const lowerErr = error?.toLowerCase() ?? ''
   const emailInvalid = Boolean(error && (lowerErr.includes('mail') || lowerErr.includes('compte')))
   const phoneInvalid = Boolean(error && (lowerErr.includes('téléphone') || lowerErr.includes('numéro')))
-  const passwordInvalid = Boolean(error && lowerErr.includes('mot de passe'))
+  const passwordInvalid = mismatch || Boolean(error && lowerErr.includes('mot de passe'))
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (submittingRef.current) return
+    setMismatch(password !== confirm)
+    if (password !== confirm) return setError('Les deux mots de passe ne sont pas identiques.')
     submittingRef.current = true
     const formData = new FormData(e.currentTarget)
     const turnstileToken = String(formData.get('cf-turnstile-response') ?? '')
@@ -318,26 +314,28 @@ export function RegisterForm({
               </div>
             </div>
 
-            <div>
-              <label htmlFor="reg-password" className="block text-xs font-bold text-[#1E1A24]">
-                Mot de passe (8 caractères minimum)
-              </label>
-              <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B6573]" />
-                <input
-                  id="reg-password"
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  aria-invalid={passwordInvalid}
-                  aria-describedby={passwordInvalid ? 'reg-error' : undefined}
-                  className="h-12 w-full rounded-2xl border border-[#DCD6E3] pr-4 pl-10 text-sm text-[#1E1A24] focus:border-[#4B4163] focus:outline-none"
-                />
-              </div>
-            </div>
+            <PasswordField
+              id="reg-password"
+              label="Mot de passe (8 caractères minimum)"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={passwordInvalid}
+              aria-describedby={passwordInvalid ? 'reg-error' : undefined}
+            />
+            <PasswordField
+              id="reg-password-confirm"
+              label="Confirme le mot de passe"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              aria-invalid={passwordInvalid}
+              aria-describedby={passwordInvalid ? 'reg-error' : undefined}
+            />
 
             {error && (
               <div
@@ -361,7 +359,7 @@ export function RegisterForm({
           </form>
 
           <p className="mt-4 text-center text-sm text-[#6B6573]">
-            Déjà inscrite ?{' '}
+            Déjà inscrit(e) ?{' '}
             <Link
               href={nextPath ? `/connexion?next=${encodeURIComponent(target)}` : '/connexion'}
               className="inline-flex min-h-11 items-center font-bold text-[#4B4163] hover:underline"

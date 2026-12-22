@@ -38,7 +38,7 @@ const SERIES_CONFIGS: SeriesConfig[] = [
   },
   { key: 'salesCount', label: 'Nombre de ventes', chartKind: 'bars', accent: 'plum' },
   { key: 'publishedArticles', label: 'Articles publiés', chartKind: 'bars', accent: 'rose' },
-  { key: 'newSellers', label: 'Nouvelles vendeuses', chartKind: 'bars', accent: 'plum' },
+  { key: 'newSellers', label: 'Nouveaux/nouvelles vendeur(se)s', chartKind: 'bars', accent: 'plum' },
   { key: 'signups', label: 'Inscriptions', chartKind: 'bars', accent: 'rose' },
   {
     key: 'logins',

@@ -9,7 +9,8 @@ test('parcours d’achat complet : inscription → filtre Neuf → fiche → pan
   await page.getByLabel('Nom', { exact: true }).fill('Dossou')
   await page.getByLabel('Adresse e-mail').fill(`awa.e2e.${Date.now()}@test.bj`)
   await page.getByLabel('Téléphone').fill('+229 97 11 22 33')
-  await page.getByLabel(/Mot de passe/).fill('MotDePasse123!')
+  await page.getByLabel(/^Mot de passe \(/).fill('MotDePasse123!')
+  await page.getByLabel('Confirme le mot de passe').fill('MotDePasse123!')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
 
   await expect(page).toHaveURL(/\/(bienvenue)?$/)

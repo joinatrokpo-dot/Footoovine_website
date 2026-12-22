@@ -142,7 +142,7 @@ export function AdminOverview({
               <p className="mt-2 text-3xl font-extrabold text-[#1E1A24] tabular-nums">
                 {identities.length}
               </p>
-              <p className="mt-1 text-[11px] text-[#6B6573]">Vendeuses en attente</p>
+              <p className="mt-1 text-[11px] text-[#6B6573]">Vendeur(se)s en attente</p>
             </div>
           )}
 
@@ -231,7 +231,7 @@ export function AdminOverview({
             </span>
           </div>
           <p className="mt-1 text-xs text-[#6B6573]">
-            Clique sur la photo pour l’agrandir et vérifie que c’est bien le visage de la vendeuse. Les articles d’une vendeuse ne sont publiés qu’une
+            Clique sur la photo pour l’agrandir et vérifie que c’est bien le visage du/de la vendeur(se). Ses articles ne sont publiés qu’une
             fois son identité validée.
           </p>
 

@@ -33,7 +33,7 @@ export async function awaitingMobileMoney(payload: Payload, order: Order, req?: 
     })
     await notifyAdmins(notice, 'reversements', {
       kind: 'reversement',
-      message: `Commande ${order.number} : la vendeuse n’a pas de numéro Mobile Money, ${order.sellerShareFcfa} FCFA en attente.`,
+      message: `Commande ${order.number} : le/la vendeur(se) n’a pas de numéro Mobile Money, ${order.sellerShareFcfa} FCFA en attente.`,
       link: '/admin',
       order: order.id,
     })
@@ -101,8 +101,8 @@ export async function releasePayout(
     await notifyAdmins(req, 'reversements', {
       kind: 'reversement',
       message: isTestPayment(order.paymentReference)
-        ? `Paiement test (commande ${order.number}) : ne rien envoyer à la vendeuse.`
-        : `Vendeuse à payer : ${order.sellerShareFcfa} FCFA (commande ${order.number}).`,
+        ? `Paiement test (commande ${order.number}) : ne rien envoyer au/à la vendeur(se).`
+        : `Vendeur(se) à payer : ${order.sellerShareFcfa} FCFA (commande ${order.number}).`,
       link: '/admin',
       order: order.id,
     })

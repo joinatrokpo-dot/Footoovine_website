@@ -119,7 +119,7 @@ describe('Photo d’identité et photos de l’annonce', () => {
     expect(firstId(final.photos[0])).toBe(firstId(article.photos[0]))
     expect(final.listingPhoto).toBeTruthy()
 
-    await expect(as(moderatrice, { status: 'Publié' })).rejects.toThrow(/identité de la vendeuse/)
+    await expect(as(moderatrice, { status: 'Publié' })).rejects.toThrow(/identité du\/de la vendeur\(se\)/)
 
     await submitIdentityAs(payload, vendeuse, await png('#111111'))
     await reviewIdentityAs(payload, moderatrice, vendeuse.id, 'vérifiée')
