@@ -2,6 +2,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
+import { logAction } from '@/lib/adminLog'
 import { notifyUser } from '@/lib/notify'
 import { refund } from '@/lib/payment/simulated'
 import { withTransaction } from '@/lib/transaction'
@@ -31,5 +32,7 @@ export async function cancelUnavailableOrderAs(payload: Payload, user: User | nu
     await notifyUser(req, idOf(order.seller) as number, { kind: 'commande', message, order: order.id })
     return true
   })
-  return cancelled ? { ok: true } : { ok: false, error: 'Le paiement de cette commande est déjà réglé.' }
+  if (!cancelled) return { ok: false, error: 'Le paiement de cette commande est déjà réglé.' }
+  await logAction(payload, user, `Annulé la commande ${order.number} et remboursé ${total} FCFA`)
+  return { ok: true }
 }

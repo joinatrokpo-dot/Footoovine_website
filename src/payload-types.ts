@@ -80,6 +80,7 @@ export interface Config {
     logins: Login;
     'push-subscriptions': PushSubscription;
     contracts: Contract;
+    'admin-actions': AdminAction;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -101,6 +102,7 @@ export interface Config {
     logins: LoginsSelect<false> | LoginsSelect<true>;
     'push-subscriptions': PushSubscriptionsSelect<false> | PushSubscriptionsSelect<true>;
     contracts: ContractsSelect<false> | ContractsSelect<true>;
+    'admin-actions': AdminActionsSelect<false> | AdminActionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -444,6 +446,19 @@ export interface Contract {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-actions".
+ */
+export interface AdminAction {
+  id: number;
+  actor?: (number | null) | User;
+  actorName: string;
+  action: string;
+  link?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -618,6 +633,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contracts';
         value: number | Contract;
+      } | null)
+    | ({
+        relationTo: 'admin-actions';
+        value: number | AdminAction;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -912,6 +931,18 @@ export interface ContractsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-actions_select".
+ */
+export interface AdminActionsSelect<T extends boolean = true> {
+  actor?: T;
+  actorName?: T;
+  action?: T;
+  link?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -30,10 +30,12 @@ async function assertOwnPhotos(req: PayloadRequest, photos: unknown) {
   if (totalDocs !== ids.length) throw new APIError('Photo non autorisée', 403)
 }
 
-export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async ({ data, originalDoc, operation, req }) => {
+export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async ({ context, data, originalDoc, operation, req }) => {
   const isStaff = !req.user || userHasPermission(req.user, 'articles')
-  if (!isStaff && 'photos' in data) await assertOwnPhotos(req, data.photos)
-  if (!isStaff && data.listingPhoto) await assertOwnPhotos(req, [data.listingPhoto])
+  // A team member who also sells is checked like any seller on her own articles.
+  const bySeller = Boolean(req.user) && (operation === 'create' || same(originalDoc?.seller, req.user?.id))
+  if ((!isStaff || bySeller) && 'photos' in data) await assertOwnPhotos(req, data.photos)
+  if ((!isStaff || bySeller) && data.listingPhoto) await assertOwnPhotos(req, [data.listingPhoto])
 
   if (operation === 'create') {
     if (req.user) {
@@ -50,13 +52,20 @@ export const enforceArticleWorkflow: CollectionBeforeChangeHook<Article> = async
   }
   if (!originalDoc) return data
 
-  if (!isStaff) {
+  // On her own articles (or one she would take over), a team member who sells is a seller like any other.
+  if (!isStaff || bySeller || (Boolean(req.user) && same(data.seller, req.user?.id))) {
     const changed = STAFF_FIELDS.filter((f) => f in data && !same(data[f], originalDoc[f]))
     if (changed.length) throw new APIError(`Modification non autorisée : ${changed.join(', ')}`, 403)
-    // Any edit of an accepted article by its seller is the final listing, sent for the second review.
-    if (originalDoc.status === 'Accepté') Object.assign(data, { status: 'En attente de validation', reviewStage: 'finale' })
+  }
+  // An accepted article edited by its seller is the final listing, sent for the second review. For a seller who
+  // is also a team member, only the final-listing form counts (not her other edits as staff).
+  const finalListing = !isStaff || context?.finalListing === true
+  const keepsStatus = !data.status || data.status === originalDoc.status
+  if (bySeller && finalListing && keepsStatus && originalDoc.status === 'Accepté') {
+    Object.assign(data, { status: 'En attente de validation', reviewStage: 'finale' })
     return data
   }
+  if (!isStaff) return data
 
   if (data.status && data.status !== originalDoc.status) {
     const allowed = TRANSITIONS[`${originalDoc.status}/${originalDoc.reviewStage}`] ?? []

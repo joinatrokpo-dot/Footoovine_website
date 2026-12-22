@@ -244,3 +244,12 @@ export const getAdminFinance = as('reversements', getAdminFinanceAs)
 export const getOwnerTrends = as('comptes', getOwnerTrendsAs)
 export const getPendingIdentities = as('articles', getPendingIdentitiesAs)
 export const getSettings = async () => readSettings(await getPayloadClient())
+
+export type AdminActionRow = { id: number; by: string; action: string; link: string | null; at: string }
+
+// The team's latest actions, newest first, for the main admin's « Historique » tab.
+export async function getAdminActionsAs(payload: Payload, user: User | null): Promise<AdminActionRow[]> {
+  assert(user, 'comptes')
+  const { docs } = await payload.find({ collection: 'admin-actions', sort: '-createdAt', limit: 200, depth: 0 })
+  return docs.map((d) => ({ id: d.id, by: d.actorName, action: d.action, link: d.link ?? null, at: d.createdAt }))
+}

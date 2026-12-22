@@ -159,6 +159,7 @@ export async function submitFinalListingAs(
       },
       user,
       overrideAccess: false,
+      context: { finalListing: true },
     })
   })
 }

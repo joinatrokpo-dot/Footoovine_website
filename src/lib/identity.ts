@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
+import { actorName, logAction } from '@/lib/adminLog'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { withTransaction } from '@/lib/transaction'
 import type { User } from '@/payload-types'
@@ -84,7 +85,15 @@ export async function reviewIdentityAs(
       link: '/compte/vendeur',
     })
     return { ok: true as const }
+  }).then(async (r) => {
+    if (r.ok) await logAction(payload, admin, `${decision === 'vérifiée' ? 'Vérifié' : 'Refusé'} la photo d’identité de ${await sellerName(payload, id)}`)
+    return r
   })
+}
+
+const sellerName = async (payload: Payload, id: number) => {
+  const u = await payload.findByID({ collection: 'users', id, depth: 0, disableErrors: true, overrideAccess: true })
+  return u ? actorName(u) : `compte n° ${id}`
 }
 
 export type PendingIdentity = {

@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { userIsAdmin } from './access/isAdmin'
+import { AdminActions } from './collections/AdminActions'
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
 import { Claims } from './collections/Claims'
@@ -42,7 +43,7 @@ export default buildConfig({
     },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications, Favorites, Logins, PushSubscriptions, Contracts],
+  collections: [Users, Categories, Media, Articles, Orders, Claims, Payouts, SellerReports, Notifications, Favorites, Logins, PushSubscriptions, Contracts, AdminActions],
   globals: [Settings],
   jobs: {
     tasks: [processReturnTimersTask],

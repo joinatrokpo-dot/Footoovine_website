@@ -19,6 +19,7 @@ import { useMemo, useRef, useState } from 'react'
 
 import type { AdminPermission } from '@/access/isAdmin'
 import { OrderDelivery } from '@/components/sections/admin/OrderDelivery'
+import { ActionsHistory } from '@/components/sections/admin/ActionsHistory'
 import { ContractsList } from '@/components/sections/admin/ContractsList'
 import { PepitesPicker } from '@/components/sections/admin/PepitesPicker'
 import { PayoutsDue } from '@/components/sections/admin/PayoutsDue'
@@ -33,7 +34,7 @@ import {
   updateSettings,
   upsertCategory,
 } from '@/lib/actions/admin'
-import type { AdminOrder, OrderFilter, PayoutDue, PendingSubmission } from '@/lib/data/admin'
+import type { AdminActionRow, AdminOrder, OrderFilter, PayoutDue, PendingSubmission } from '@/lib/data/admin'
 import type { PendingIdentity } from '@/lib/identity'
 import type { SellerContract } from '@/lib/sellerAgreement'
 import {
@@ -89,9 +90,10 @@ interface AdminSpaceProps {
   publishedArticles?: CatalogArticle[]
   pepites?: string[]
   contracts?: SellerContract[]
+  actions?: AdminActionRow[]
 }
 
-type SectionKey = 'overview' | 'articles' | 'pepites' | 'contrats' | 'commandes' | 'reclamations' | 'a_payer' | 'reglages'
+type SectionKey = 'overview' | 'articles' | 'pepites' | 'contrats' | 'commandes' | 'reclamations' | 'a_payer' | 'reglages' | 'historique'
 
 export function AdminSpace({
   permissions,
@@ -108,6 +110,7 @@ export function AdminSpace({
   publishedArticles = [],
   pepites = [],
   contracts = [],
+  actions = [],
 }: AdminSpaceProps) {
   const router = useRouter()
   const { showToast } = useFootoovine()
@@ -132,6 +135,7 @@ export function AdminSpace({
       label: 'Commission & catégories',
       visible: has('reglages') || has('categories') || has('reversements'),
     },
+    { key: 'historique', label: 'Historique', visible: has('comptes') },
   ]
 
   // The open tab lives in the address, so a link or a notification can point at « Commandes ».
@@ -655,6 +659,8 @@ export function AdminSpace({
           )}
 
           {section === 'contrats' && has('articles') && <ContractsList contracts={contracts} />}
+
+          {section === 'historique' && has('comptes') && <ActionsHistory actions={actions} />}
 
           {section === 'a_payer' && has('reversements') && (
             <PayoutsDue payouts={payoutsDue} busy={busy} onRunAction={runAction} />

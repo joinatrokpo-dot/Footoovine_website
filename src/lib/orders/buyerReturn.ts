@@ -2,6 +2,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
+import { logAction } from '@/lib/adminLog'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { refund } from '@/lib/payment/simulated'
 import { awaitingMobileMoney, releasePayout } from '@/lib/payouts'
@@ -187,5 +188,10 @@ export async function resolveClaimAs(
     return true
   })
   if (!settled) return { ok: false, error: 'Réclamation déjà traitée.' }
+  await logAction(
+    payload,
+    user,
+    `Réclamation de la commande ${order.number} : ${decision === 'reverser' ? 'reversé au/à la vendeur(se)' : `remboursé ${total} FCFA au/à la client(e)`}`,
+  )
   return { ok: true }
 }

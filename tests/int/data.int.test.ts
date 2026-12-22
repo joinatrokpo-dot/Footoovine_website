@@ -173,6 +173,29 @@ describe('Fonctions serveur pour le front', () => {
     )
   })
 
+  it('une membre de l’équipe qui vend aussi : son annonce finale repart en seconde validation', async () => {
+    const { admin, vendeur } = await setup()
+    // A seller who also has the 'articles' permission, like a team member selling her own clothes.
+    const equipiere = await payload.update({
+      collection: 'users',
+      id: vendeur.id,
+      data: { roles: ['membre', 'admin'], adminPermissions: ['articles'] },
+      overrideAccess: true,
+    })
+    const fields = { title: 'Jupe', category: 'Autres vêtements', priceFcfa: '4000', condition: 'Neuf', size: 'M', audience: 'Femme', description: '' }
+    const created = await submitArticleAs(payload, equipiere, await photoForm(fields))
+    if (!created.ok) throw new Error(created.error)
+    expect(await reviewSubmissionAs(payload, admin, created.id, 'accepter')).toEqual({ ok: true })
+    const final = new FormData()
+    final.set('description', 'Annonce finale.')
+    expect((await submitFinalListingAs(payload, equipiere, created.id, final)).ok).toBe(true)
+    expect(await payload.findByID({ collection: 'articles', id: created.id, depth: 0 })).toMatchObject({
+      status: 'En attente de validation',
+      reviewStage: 'finale',
+      description: 'Annonce finale.',
+    })
+  })
+
   it('« Pour qui » est demandé pour les catégories à taille, la description est facultative', async () => {
     const { vendeur } = await setup()
     const base = { title: 'Pagne', priceFcfa: '4000', condition: 'Neuf', size: 'M', description: '' }

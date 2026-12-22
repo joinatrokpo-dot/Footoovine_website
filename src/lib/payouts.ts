@@ -2,6 +2,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 
 import { userHasPermission } from '@/access/isAdmin'
+import { logAction } from '@/lib/adminLog'
 import { notifyAdmins, notifyUser } from '@/lib/notify'
 import { isTestPayment } from '@/lib/payment/simulated'
 import { decidePayout } from '@/lib/rules/payoutDecision'
@@ -131,5 +132,7 @@ export async function markPayoutPaidAs(
       UPDATE payouts SET paid_at = now(), paid_by_id = ${user!.id}, reference = ${ref}, updated_at = now()
       WHERE id = ${id} AND paid_at IS NULL RETURNING id`),
   )
-  return rows.length === 1 ? { ok: true } : { ok: false, error: 'Cet envoi est déjà noté.' }
+  if (rows.length !== 1) return { ok: false, error: 'Cet envoi est déjà noté.' }
+  await logAction(payload, user, `Envoyé ${payout.amountFcfa} FCFA (commande ${payout.order.number})`)
+  return { ok: true }
 }

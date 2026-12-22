@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { userHasPermission, type AdminPermission } from '@/access/isAdmin'
 import { AdminSpace } from '@/components/sections/admin/AdminSpace'
 import {
+  getAdminActionsAs,
   getAdminFinanceAs,
   getAdminOrdersAs,
   getOpenClaimsAs,
@@ -36,7 +37,7 @@ export default async function AdminPage() {
         getSellerContractsAs(payload, user),
       ])
     : [[], [], []]
-  const [submissions, identities, orders, claims, reports, finance, payoutsDue, trends, categories, settings] =
+  const [submissions, identities, orders, claims, reports, finance, payoutsDue, trends, categories, settings, actions] =
     await Promise.all([
       userHasPermission(user, 'articles')
         ? getPendingSubmissionsAs(payload, user)
@@ -56,6 +57,7 @@ export default async function AdminPage() {
       userHasPermission(user, 'comptes') ? getOwnerTrendsAs(payload, user) : Promise.resolve(null),
       getCategoriesWith(payload),
       getSettings(payload),
+      userHasPermission(user, 'comptes') ? getAdminActionsAs(payload, user) : Promise.resolve([]),
     ])
 
   return (
@@ -75,6 +77,7 @@ export default async function AdminPage() {
       publishedArticles={[...pepites, ...published.filter((a) => !pepites.some((p) => p.id === a.id))]}
       pepites={pepites.map((p) => p.id)}
       contracts={contracts}
+      actions={actions}
     />
   )
 }

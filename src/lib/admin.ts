@@ -1,6 +1,7 @@
 import { APIError, type Payload } from 'payload'
 
 import { userHasPermission, userIsAdmin } from '@/access/isAdmin'
+import { logAction } from '@/lib/adminLog'
 import { escape } from '@/lib/email/resetPassword'
 import { sendMailAfterResponse } from '@/lib/email/send'
 import { resolveClaimAs } from '@/lib/orders/buyerReturn'
@@ -78,6 +79,9 @@ export async function reviewSubmissionAs(
       depth: 0,
     })
   })
+  const VERB = { accepter: 'Accepté', refuser: 'Refusé', publier: 'Publié', complement: 'Complément demandé pour' }
+  if (result.ok && article)
+    await logAction(payload, user, `${VERB[decision]} l’article « ${article.title} » (n° ${article.id})`)
   const mail = article && SELLER_MAILS[article.status]
   // The seller is read as the server: a team member without the « comptes » permission cannot read accounts.
   const sellerId = article && (typeof article.seller === 'object' ? article.seller?.id : article.seller)
@@ -124,11 +128,13 @@ export async function upsertCategoryAs(
   const data = { name, hasSize: input.hasSize === true }
   const id = input.id === undefined ? null : positiveId(input.id)
   if (input.id !== undefined && !id) return { ok: false, error: 'Catégorie introuvable.' }
-  return attempt(user, (u) =>
+  const result = await attempt(user, (u) =>
     id
       ? payload.update({ collection: 'categories', id, data, user: u, overrideAccess: false })
       : payload.create({ collection: 'categories', data, user: u, overrideAccess: false }),
   )
+  if (result.ok) await logAction(payload, user, `${id ? 'Modifié' : 'Créé'} la catégorie « ${name} »`)
+  return result
 }
 
 export async function updateSettingsAs(
@@ -138,9 +144,12 @@ export async function updateSettingsAs(
 ): Promise<Result> {
   const data: { commissionRate?: number } = {}
   if (input.commissionRate !== undefined) data.commissionRate = Number(input.commissionRate)
-  return attempt(user, (u) =>
+  const result = await attempt(user, (u) =>
     payload.updateGlobal({ slug: 'settings', data, user: u, overrideAccess: false }),
   )
+  if (result.ok && data.commissionRate !== undefined)
+    await logAction(payload, user, `Commission passée à ${data.commissionRate} %`)
+  return result
 }
 
 export const MAX_PEPITES = 3
@@ -160,6 +169,7 @@ export async function setPepitesAs(payload: Payload, user: User | null, ids: unk
   if (totalDocs !== list.length) return { ok: false, error: 'Choisis seulement des articles publiés et pas encore vendus.' }
   // The global itself is reserved to « reglages »: the permission was checked above.
   await payload.updateGlobal({ slug: 'settings', data: { pepites: list as number[] } })
+  await logAction(payload, user, `Choisi les pépites du mois (${list.length})`)
   return { ok: true }
 }
 
@@ -170,7 +180,7 @@ export async function markReportHandledAs(
 ): Promise<Result> {
   const reportId = positiveId(id)
   if (!reportId) return { ok: false, error: 'Signalement introuvable.' }
-  return attempt(user, (u) =>
+  const result = await attempt(user, (u) =>
     payload.update({
       collection: 'seller-reports',
       id: reportId,
@@ -179,4 +189,6 @@ export async function markReportHandledAs(
       overrideAccess: false,
     }),
   )
+  if (result.ok) await logAction(payload, user, `Traité le signalement n° ${reportId}`)
+  return result
 }

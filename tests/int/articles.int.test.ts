@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import type { Article } from '@/payload-types'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { createArticle, publishArticle } from '../helpers/articles'
@@ -112,5 +113,29 @@ describe('Articles et double validation', () => {
     await expect(
       createArticle(payload, vendeur, { photos: [typeof photoAutre === 'object' ? photoAutre.id : photoAutre] }),
     ).rejects.toThrow('Photo non autorisée')
+  })
+  it('une membre de l’équipe qui vend : ni ses propres validations, ni les photos des autres, son édition garde « Accepté »', async () => {
+    const { member, adminWith } = await makeUsers(payload)
+    const admin = await adminWith('art@test.bj', ['articles'])
+    const equipiere = await adminWith('equipe@test.bj', ['articles'])
+    const autre = await member('autre@test.bj')
+    const photoAutre = (await createArticle(payload, autre)).photos[0]
+    await expect(
+      createArticle(payload, equipiere, { photos: [typeof photoAutre === 'object' ? photoAutre.id : photoAutre] }),
+    ).rejects.toThrow('Photo non autorisée')
+    const a = await createArticle(payload, equipiere)
+    const as = (user: typeof admin, data: Partial<Article>) =>
+      payload.update({ collection: 'articles', id: a.id, data, user, overrideAccess: false })
+    await expect(as(equipiere, { status: 'Accepté' })).rejects.toThrow('non autorisée')
+    // Handing the article to someone else to validate it herself is refused too.
+    await expect(as(equipiere, { seller: admin.id })).rejects.toThrow('non autorisée')
+    await as(admin, { status: 'Accepté' })
+    // Taking someone else's article to validate it herself is refused too.
+    const autreArticle = await createArticle(payload, autre)
+    await expect(
+      payload.update({ collection: 'articles', id: autreArticle.id, data: { seller: equipiere.id }, user: equipiere, overrideAccess: false }),
+    ).rejects.toThrow('non autorisée')
+    // Without the final-listing form, her edit as staff keeps the article accepted.
+    expect(await as(equipiere, { description: 'Retouche.' })).toMatchObject({ status: 'Accepté' })
   })
 })
