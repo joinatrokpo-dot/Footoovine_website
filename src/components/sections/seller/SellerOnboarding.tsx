@@ -105,6 +105,11 @@ export function SellerOnboarding({ profile, identityStatus, steps, agreement, co
               run('profile', () => saveSellerProfile(form), 'Informations enregistrées.')
             }}
           >
+            {profile.firstName && !profile.birthDate && (
+              <p className="rounded-[14px] bg-[#FFF7E6] px-3.5 py-2.5 text-[13px] text-[#1E1A24]">
+                Nouveau : ajoute ta date de naissance pour continuer à vendre.
+              </p>
+            )}
             {input('firstName', 'Prénom', { autoComplete: 'given-name' })}
             {input('lastName', 'Nom', { autoComplete: 'family-name' })}
             {input('birthDate', 'Date de naissance', { type: 'date', autoComplete: 'bday', max: maxBirthDate })}

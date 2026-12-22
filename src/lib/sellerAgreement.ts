@@ -7,7 +7,7 @@ import { contractPdf, SignatureImageError } from '@/lib/contractPdf'
 import { escape, sendMailAfterResponse } from '@/lib/email/send'
 import { withTransaction } from '@/lib/transaction'
 import type { User } from '@/payload-types'
-import { isAdultBirthDate } from '@/lib/birthDate'
+import { isAdultBirthDate, isBirthDateOfAdult } from '@/lib/birthDate'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -36,7 +36,7 @@ type SellerFields = Pick<User, 'firstName' | 'lastName' | 'birthDate' | 'phone' 
 
 // The three steps of the seller path, all needed before proposing an article.
 export function sellerSteps(user: SellerFields) {
-  const profile = Boolean(user.firstName?.trim() && user.lastName?.trim() && isAdultBirthDate(user.birthDate) && user.phone?.trim() && user.address?.trim())
+  const profile = Boolean(user.firstName?.trim() && user.lastName?.trim() && isBirthDateOfAdult(user.birthDate) && user.phone?.trim() && user.address?.trim())
   const identity = user.identityStatus === 'à vérifier' || user.identityStatus === 'vérifiée'
   const agreement = user.sellerAgreement?.version === AGREEMENT_VERSION
   return { profile, identity, agreement, ready: profile && identity && agreement }

@@ -11,7 +11,7 @@ import { notifyLogin } from '@/hooks/notifyLogin'
 import { recordLogin } from '@/hooks/recordLogin'
 import { welcomeEmail } from '@/hooks/welcomeEmail'
 import { resetEmailHTML, resetSubject } from '@/lib/email/resetPassword'
-import { isAdultBirthDate } from '@/lib/birthDate'
+import { isBirthDateOfAdult } from '@/lib/birthDate'
 
 // One account per person: the same user buys and sells. Admins are users with the 'admin' role.
 export const Users: CollectionConfig = {
@@ -70,7 +70,7 @@ export const Users: CollectionConfig = {
       label: 'Date de naissance (AAAA-MM-JJ)',
       type: 'text',
       // Also checked here so the REST API cannot store a minor's or a made-up date.
-      validate: (value: unknown) => !value || isAdultBirthDate(value) || 'Date de naissance invalide (18 ans minimum).',
+      validate: (value: unknown) => !value || isBirthDateOfAdult(value) || 'Date de naissance invalide (18 ans minimum).',
     },
     { name: 'phone', label: 'Téléphone', type: 'text' },
     { name: 'city', label: 'Ville', type: 'text' },

@@ -2,7 +2,7 @@ import { PDFDocument } from 'pdf-lib'
 import type { Payload } from 'payload'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { isAdultBirthDate, latestAdultBirthDate } from '@/lib/birthDate'
+import { isAdultBirthDate, isBirthDateOfAdult, latestAdultBirthDate } from '@/lib/birthDate'
 import * as contractPdfMod from '@/lib/contractPdf'
 import { submitArticleAs } from '@/lib/seller'
 import {
@@ -43,6 +43,11 @@ describe('Parcours vendeur et engagement signé', () => {
     const minuitCotonou = new Date('2026-12-21T23:30:00Z')
     expect(isAdultBirthDate('2008-12-22', minuitCotonou)).toBe(true)
     expect(latestAdultBirthDate(minuitCotonou)).toBe('2008-12-22')
+    // 29 February has no match 18 years earlier: the limit is 1 March.
+    expect(latestAdultBirthDate(new Date('2028-02-29T09:00:00Z'))).toBe('2010-03-01')
+    // A date already saved stays valid after 100 years; only typing is capped at 100.
+    expect(isBirthDateOfAdult('1925-01-01', now)).toBe(true)
+    expect(isBirthDateOfAdult('2015-01-01', now)).toBe(false)
   })
 
   it('une date invalide ou de mineure ne passe pas, même par l’API, et sans date l’étape est à refaire', async () => {
