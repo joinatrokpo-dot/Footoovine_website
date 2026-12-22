@@ -13,7 +13,7 @@ export function HowItWorksContent({ commissionRate }: HowItWorksContentProps) {
   const buyerSteps = [
     {
       Icon: Search,
-      title: '1. Chine des pièces vérifiées',
+      title: '1. Explore le catalogue',
       desc: 'Explore le catalogue filtrable par catégorie, état (Neuf ou Seconde vie), taille et budget en FCFA.',
     },
     {

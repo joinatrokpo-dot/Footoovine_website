@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Inscription — Footoovine',
-  description: 'Crée ton compte Footoovine en une minute pour chiner et vendre tes pièces.',
+  description: 'Ton compte en une minute pour acheter et vendre sur Footoovine.',
 }
 
 export default async function InscriptionPage({

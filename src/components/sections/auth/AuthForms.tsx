@@ -232,7 +232,7 @@ export function RegisterForm({
           <p className="ftv-legende text-[#4B4163]">Compte unique</p>
           <h1 className="mt-2 ftv-titre-1 text-[#1E1A24]">Créer mon compte</h1>
           <p className="mt-1.5 text-sm text-[#6B6573]">
-            Rejoins Footoovine pour chiner et vider ton dressing en toute confiance.
+            Achète et vends en toute confiance.
           </p>
 
           {contextMessage && (

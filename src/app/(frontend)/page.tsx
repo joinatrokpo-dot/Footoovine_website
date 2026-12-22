@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Accueil — Footoovine',
   description:
-    'Chine des vêtements, chaussures et accessoires vérifiés au Bénin et donne une seconde vie à ton dressing.',
+    'Le vide-grenier en ligne du Bénin : des pièces vérifiées, une seconde vie pour ton dressing.',
 }
 
 export default async function HomePage() {

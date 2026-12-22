@@ -116,7 +116,7 @@ export function CartContent({
             Ton panier est vide.
           </p>
           <p className="mt-1.5 text-sm text-[#6B6573]">
-            Chine des pièces vérifiées et ajoute tes coups de cœur.
+            Trouve ton coup de cœur.
           </p>
           <Link
             href="/catalogue"

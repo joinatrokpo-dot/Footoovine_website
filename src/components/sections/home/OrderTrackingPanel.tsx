@@ -148,7 +148,7 @@ export function OrderTrackingPanel({
             className="inline-flex h-11 items-center gap-2 rounded-full bg-[#4B4163] px-5 text-xs font-bold text-white shadow-[0_12px_28px_-10px_rgba(75,65,99,0.42)] hover:bg-[#4B4163]"
           >
             <ShoppingBag className="h-4 w-4" />
-            <span>Chiner</span>
+            <span>Continuer mes achats</span>
           </Link>
         </div>
       </div>

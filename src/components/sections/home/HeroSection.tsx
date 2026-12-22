@@ -34,7 +34,7 @@ export function HeroSection({ commissionRate, articleCount }: HeroSectionProps) 
               {user?.firstName ? `Bonjour ${user.firstName}` : 'Vide-dressing du Bénin'}
             </p>
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1E1A24] sm:text-4xl">
-              Qu’est-ce qu’on chine ?
+              Ta prochaine pépite t’attend.
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#6B6573]">
               {articleCount} {articleCount > 1 ? 'articles vérifiés' : 'article vérifié'} par
