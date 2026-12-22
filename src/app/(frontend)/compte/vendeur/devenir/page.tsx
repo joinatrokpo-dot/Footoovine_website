@@ -6,6 +6,7 @@ import { SellerOnboarding } from '@/components/sections/seller/SellerOnboarding'
 import { getSession } from '@/lib/payload'
 import { AGREEMENT_VERSION, agreementText, getMyContractsAs, sellerSteps } from '@/lib/sellerAgreement'
 import { getSettings } from '@/lib/settings'
+import { latestAdultBirthDate } from '@/lib/birthDate'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,10 +35,12 @@ export default async function DevenirVendeurPage() {
           profile={{
             firstName: user.firstName ?? '',
             lastName: user.lastName ?? '',
+            birthDate: user.birthDate ?? '',
             phone: user.phone ?? '',
             address: user.address ?? '',
           }}
           identityStatus={user.identityStatus ?? null}
+          maxBirthDate={latestAdultBirthDate()}
           steps={steps}
           agreement={{ ...agreementText(commissionRate), version: AGREEMENT_VERSION }}
           contractUrl={contract?.url}

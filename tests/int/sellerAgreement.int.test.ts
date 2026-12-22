@@ -2,6 +2,7 @@ import { PDFDocument } from 'pdf-lib'
 import type { Payload } from 'payload'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { isAdultBirthDate, latestAdultBirthDate } from '@/lib/birthDate'
 import * as contractPdfMod from '@/lib/contractPdf'
 import { submitArticleAs } from '@/lib/seller'
 import {
@@ -30,7 +31,30 @@ describe('Parcours vendeur et engagement signé', () => {
   afterAll(async () => payload?.destroy())
 
   const reload = async (id: number) => payload.findByID({ collection: 'users', id, overrideAccess: true })
-  const profile = { firstName: 'Awa', lastName: 'Dossou', phone: '+229 01 97 00 00 00', address: 'Haie Vive, Cotonou' }
+  const profile = { firstName: 'Awa', lastName: 'Dossou', birthDate: '1998-04-12', phone: '+229 01 97 00 00 00', address: 'Haie Vive, Cotonou' }
+
+  it('date de naissance : 18 ans révolus, le jour même compris, à l’heure du Bénin', () => {
+    const now = new Date('2026-12-22T09:00:00Z')
+    expect(isAdultBirthDate('2008-12-22', now)).toBe(true)
+    expect(isAdultBirthDate('2008-12-23', now)).toBe(false)
+    expect(isAdultBirthDate('1926-12-23', now)).toBe(true)
+    expect(isAdultBirthDate('1925-01-01', now)).toBe(false)
+    // 23h30 UTC on the 21st is already 00h30 on the 22nd in Cotonou.
+    const minuitCotonou = new Date('2026-12-21T23:30:00Z')
+    expect(isAdultBirthDate('2008-12-22', minuitCotonou)).toBe(true)
+    expect(latestAdultBirthDate(minuitCotonou)).toBe('2008-12-22')
+  })
+
+  it('une date invalide ou de mineure ne passe pas, même par l’API, et sans date l’étape est à refaire', async () => {
+    const { seller } = await makeUsers(payload)
+    const awa = await seller('awa-age@test.bj')
+    expect(sellerSteps(awa).profile).toBe(true)
+    for (const birthDate of ['x', '2015-01-01'])
+      await expect(payload.update({ collection: 'users', id: awa.id, data: { birthDate }, user: awa, overrideAccess: false })).rejects.toThrow()
+    const sansDate = await payload.update({ collection: 'users', id: awa.id, data: { birthDate: '' }, overrideAccess: true })
+    expect(sellerSteps(sansDate)).toMatchObject({ profile: false, ready: false })
+    expect(await submitArticleAs(payload, sansDate, new FormData())).toMatchObject({ ok: false })
+  })
 
   it('informations, photo d’identité puis signature, avec copie par e-mail', async () => {
     const { member, adminWith } = await makeUsers(payload)
@@ -43,6 +67,8 @@ describe('Parcours vendeur et engagement signé', () => {
     expect(await submitArticleAs(payload, awa, new FormData())).toMatchObject({ ok: false })
     expect(await sign(awa)).toMatchObject({ ok: false, error: 'Complète d’abord tes informations.' })
     expect((await saveSellerProfileAs(payload, awa, { ...profile, phone: 'abc' })).ok).toBe(false)
+    for (const birthDate of ['', '12/04/1998', '1998-02-30', '2015-01-01', '2999-01-01'])
+      expect((await saveSellerProfileAs(payload, awa, { ...profile, birthDate })).ok).toBe(false)
     expect((await saveSellerProfileAs(payload, awa, profile)).ok).toBe(true)
     expect(await sign(await reload(awa.id))).toMatchObject({ ok: false, error: 'Envoie d’abord ta photo d’identité.' })
 

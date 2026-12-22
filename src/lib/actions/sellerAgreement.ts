@@ -7,7 +7,7 @@ import { saveSellerProfileAs, signSellerAgreementAs } from '@/lib/sellerAgreemen
 import { getSettings } from '@/lib/settings'
 
 // The seller always comes from the session cookie.
-export async function saveSellerProfile(input: { firstName: string; lastName: string; phone: string; address: string }) {
+export async function saveSellerProfile(input: { firstName: string; lastName: string; birthDate: string; phone: string; address: string }) {
   const { payload, user } = await getSession()
   return saveSellerProfileAs(payload, user, input)
 }

@@ -9,7 +9,7 @@ import { SignaturePad } from '@/components/sections/seller/SignaturePad'
 import { useFootoovine } from '@/context/FootoovineContext'
 import { saveSellerProfile, signSellerAgreement } from '@/lib/actions/sellerAgreement'
 
-type Profile = { firstName: string; lastName: string; phone: string; address: string }
+type Profile = { firstName: string; lastName: string; birthDate: string; phone: string; address: string }
 
 interface SellerOnboardingProps {
   profile: Profile
@@ -18,6 +18,8 @@ interface SellerOnboardingProps {
   agreement: { title: string; version: string; points: string[] }
   // The seller's signed PDF, once signed.
   contractUrl?: string
+  // Latest birth date allowed (18 years ago), computed once on the server.
+  maxBirthDate: string
 }
 
 const card = 'rounded-[24px] bg-white p-5'
@@ -42,7 +44,7 @@ function StepTitle({ n, done, id, children }: { n: number; done: boolean; id: st
 }
 
 // The seller path before the first article: information, identity document, signed commitment.
-export function SellerOnboarding({ profile, identityStatus, steps, agreement, contractUrl }: SellerOnboardingProps) {
+export function SellerOnboarding({ profile, identityStatus, steps, agreement, contractUrl, maxBirthDate }: SellerOnboardingProps) {
   const router = useRouter()
   const { showToast } = useFootoovine()
   const [form, setForm] = useState(profile)
@@ -105,6 +107,7 @@ export function SellerOnboarding({ profile, identityStatus, steps, agreement, co
           >
             {input('firstName', 'Prénom', { autoComplete: 'given-name' })}
             {input('lastName', 'Nom', { autoComplete: 'family-name' })}
+            {input('birthDate', 'Date de naissance', { type: 'date', autoComplete: 'bday', max: maxBirthDate })}
             {input('phone', 'Numéro de téléphone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
             {input('address', 'Adresse (quartier, rue, repère)', { autoComplete: 'street-address' })}
             {error?.step === 'profile' && (
@@ -120,6 +123,8 @@ export function SellerOnboarding({ profile, identityStatus, steps, agreement, co
           <div className="mt-3 flex items-start justify-between gap-3 text-sm text-[#4F4957]">
             <p>
               {form.firstName} {form.lastName}
+              <br />
+              Date de naissance : {form.birthDate ? new Date(`${form.birthDate}T12:00:00Z`).toLocaleDateString('fr-FR', { timeZone: 'UTC' }) : '—'}
               <br />
               {form.phone}
               <br />

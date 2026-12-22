@@ -21,6 +21,7 @@ import * as migration_20261221_113428_contracts from './20261221_113428_contract
 import * as migration_20261221_120000_clothing_categories from './20261221_120000_clothing_categories';
 import * as migration_20261221_143609_seller_send_reminders from './20261221_143609_seller_send_reminders';
 import * as migration_20261221_154745_commission_20 from './20261221_154745_commission_20';
+import * as migration_20261222_110702_seller_birth_date from './20261222_110702_seller_birth_date';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20261221_154745_commission_20.up,
     down: migration_20261221_154745_commission_20.down,
-    name: '20261221_154745_commission_20'
+    name: '20261221_154745_commission_20',
+  },
+  {
+    up: migration_20261222_110702_seller_birth_date.up,
+    down: migration_20261222_110702_seller_birth_date.down,
+    name: '20261222_110702_seller_birth_date'
   },
 ];

@@ -30,6 +30,7 @@ export async function makeUsers(payload: Payload) {
       data: {
         firstName: 'Awa',
         lastName: 'Dossou',
+        birthDate: '1998-04-12',
         phone: '+229 97 00 00 00',
         address: 'Haie Vive, Cotonou',
         identityStatus: 'à vérifier',

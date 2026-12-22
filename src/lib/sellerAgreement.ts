@@ -7,6 +7,7 @@ import { contractPdf, SignatureImageError } from '@/lib/contractPdf'
 import { escape, sendMailAfterResponse } from '@/lib/email/send'
 import { withTransaction } from '@/lib/transaction'
 import type { User } from '@/payload-types'
+import { isAdultBirthDate } from '@/lib/birthDate'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -31,11 +32,11 @@ export function agreementText(commissionRate: number): { title: string; points: 
   }
 }
 
-type SellerFields = Pick<User, 'firstName' | 'lastName' | 'phone' | 'address' | 'identityStatus' | 'sellerAgreement'>
+type SellerFields = Pick<User, 'firstName' | 'lastName' | 'birthDate' | 'phone' | 'address' | 'identityStatus' | 'sellerAgreement'>
 
 // The three steps of the seller path, all needed before proposing an article.
 export function sellerSteps(user: SellerFields) {
-  const profile = Boolean(user.firstName?.trim() && user.lastName?.trim() && user.phone?.trim() && user.address?.trim())
+  const profile = Boolean(user.firstName?.trim() && user.lastName?.trim() && isAdultBirthDate(user.birthDate) && user.phone?.trim() && user.address?.trim())
   const identity = user.identityStatus === 'à vérifier' || user.identityStatus === 'vérifiée'
   const agreement = user.sellerAgreement?.version === AGREEMENT_VERSION
   return { profile, identity, agreement, ready: profile && identity && agreement }
@@ -43,19 +44,22 @@ export function sellerSteps(user: SellerFields) {
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
+
 export async function saveSellerProfileAs(
   payload: Payload,
   user: User | null,
-  input: { firstName?: unknown; lastName?: unknown; phone?: unknown; address?: unknown },
+  input: { firstName?: unknown; lastName?: unknown; birthDate?: unknown; phone?: unknown; address?: unknown },
 ): Promise<Result> {
   if (!user) return { ok: false, error: 'Connecte-toi.' }
   const data = {
     firstName: text(input.firstName, 80),
     lastName: text(input.lastName, 80),
+    birthDate: text(input.birthDate, 10),
     phone: text(input.phone, 20),
     address: text(input.address, 200),
   }
   if (!data.firstName || !data.lastName) return { ok: false, error: 'Indique ton prénom et ton nom.' }
+  if (!isAdultBirthDate(data.birthDate)) return { ok: false, error: 'Indique ta date de naissance (tu dois avoir au moins 18 ans).' }
   if (!PHONE.test(data.phone)) return { ok: false, error: 'Indique un numéro de téléphone valide.' }
   if (data.address.length < 5) return { ok: false, error: 'Indique ton adresse (quartier, rue, repère).' }
   await payload.update({ collection: 'users', id: user.id, data, overrideAccess: true })

@@ -161,6 +161,7 @@ export interface User {
   id: number;
   firstName?: string | null;
   lastName?: string | null;
+  birthDate?: string | null;
   phone?: string | null;
   city?: string | null;
   address?: string | null;
@@ -667,6 +668,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   firstName?: T;
   lastName?: T;
+  birthDate?: T;
   phone?: T;
   city?: T;
   address?: T;
