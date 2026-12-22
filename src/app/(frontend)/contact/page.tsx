@@ -7,12 +7,13 @@ import {
   InstagramLogo,
   SnapchatLogo,
   TikTokLogo,
+  WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
-import { CONTACT_EMAIL, SOCIAL_URLS } from '@/lib/socials'
+import { CONTACT_EMAIL, SOCIAL_URLS, WHATSAPP_NUMBER, WHATSAPP_URL } from '@/lib/socials'
 
 export const metadata: Metadata = {
   title: 'Contact — Footoovine',
-  description: 'Une question sur une commande ou une vente ? Contacte l’équipe Footoovine par e-mail ou sur nos réseaux.',
+  description: 'Une question sur une commande ou une vente ? Contacte l’équipe Footoovine par WhatsApp, par e-mail ou sur nos réseaux.',
 }
 
 const CHANNELS = [
@@ -84,6 +85,19 @@ export default function ContactPage() {
                 </div>
               </a>
             ))}
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-4 rounded-[24px] border border-[#DCD6E3] bg-[#F4F1F6] p-4 transition hover:border-[#4B4163] sm:col-span-2"
+            >
+              <WhatsAppLogo className="h-10 w-10 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-[#6B6573]">WhatsApp</p>
+                <p className="text-base font-extrabold text-[#1E1A24]">{WHATSAPP_NUMBER}</p>
+                <p className="text-xs text-[#6B6573]">Écris-nous directement</p>
+              </div>
+            </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="flex items-center gap-4 rounded-[24px] bg-[#4B4163] p-4 text-white transition hover:bg-[#3A3150] sm:col-span-2"

@@ -9,11 +9,18 @@ import {
   InstagramLogo,
   SnapchatLogo,
   TikTokLogo,
+  WhatsAppLogo,
 } from '@/components/layout/SocialLogos'
 import { useFootoovine } from '@/context/FootoovineContext'
-import { CONTACT_EMAIL, SOCIAL_URLS } from '@/lib/socials'
+import { CONTACT_EMAIL, SOCIAL_URLS, WHATSAPP_URL } from '@/lib/socials'
 
 const SOCIALS = [
+  {
+    name: 'WhatsApp',
+    href: WHATSAPP_URL,
+    external: true,
+    Logo: WhatsAppLogo,
+  },
   {
     name: 'Instagram',
     href: SOCIAL_URLS.instagram,
