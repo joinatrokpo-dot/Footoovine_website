@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { ArticleCard, HeartIcon } from '@/components/sections/home/ArticleCard'
 import { useFootoovine } from '@/context/FootoovineContext'
+import { PhotoViewer } from '@/components/sections/article/PhotoViewer'
 import { reportSeller } from '@/lib/actions/reportSeller'
 import { formatFcfa, type CatalogArticle } from '@/lib/prototype-data'
 
@@ -33,6 +34,7 @@ export function ArticleDetailView({
   const images = gallery.length > 0 ? gallery : [fallbackImg]
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
   const activeSrc = images[activePhotoIndex] ?? images[0]
+  const [viewerOpen, setViewerOpen] = useState(false)
 
   const [shareOpen, setShareOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
@@ -140,7 +142,12 @@ export function ArticleDetailView({
   return (
     <>
       <div className="relative mx-auto max-w-lg bg-[#F4F1F6] md:my-6 md:overflow-hidden md:rounded-[32px] md:shadow-[0_12px_32px_-16px_rgba(30,26,36,0.14)]">
-        <div className="relative h-[500px] w-full bg-[#EEEAF4]">
+        <button
+          type="button"
+          onClick={() => setViewerOpen(true)}
+          aria-label="Agrandir la photo"
+          className="relative block h-[500px] w-full cursor-zoom-in bg-[#EEEAF4]"
+        >
           <Image
             src={activeSrc}
             alt={`${article.title}, photo ${activePhotoIndex + 1} sur ${images.length}`}
@@ -149,7 +156,18 @@ export function ArticleDetailView({
             sizes="430px"
             className="object-cover"
           />
-        </div>
+        </button>
+        {viewerOpen && (
+          <PhotoViewer
+            images={images}
+            title={article.title}
+            startIndex={activePhotoIndex}
+            onClose={(i) => {
+              setActivePhotoIndex(i)
+              setViewerOpen(false)
+            }}
+          />
+        )}
 
         <div className="absolute top-[52px] right-5 left-5 flex justify-between">
           <Link
