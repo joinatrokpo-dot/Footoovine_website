@@ -8,6 +8,7 @@ import { submitArticleAs } from '@/lib/seller'
 import {
   AGREEMENT_VERSION,
   getSellerContractsAs,
+  isCurrentAgreement,
   saveSellerProfileAs,
   sellerSteps,
   signSellerAgreementAs,
@@ -158,6 +159,13 @@ describe('Parcours vendeur et engagement signé', () => {
     expect(await signSellerAgreementAs(payload, awa, sign, null)).toEqual({ ok: true })
     const versions = (await payload.find({ collection: 'contracts', sort: 'signedAt', overrideAccess: true })).docs
     expect(versions.map((c) => c.version)).toEqual(['ancienne', AGREEMENT_VERSION])
+  })
+
+  it('une ancienne version aux mêmes règles reste valable, pas une plus ancienne', () => {
+    expect(isCurrentAgreement(AGREEMENT_VERSION)).toBe(true)
+    expect(isCurrentAgreement('2026-12-22')).toBe(true)
+    expect(isCurrentAgreement('2026-12-21')).toBe(false)
+    expect(isCurrentAgreement(null)).toBe(false)
   })
 
   it('personne ne peut écrire sa signature lui-même par l’API', async () => {

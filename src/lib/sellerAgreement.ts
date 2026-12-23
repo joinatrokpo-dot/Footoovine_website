@@ -11,8 +11,12 @@ import { isAdultBirthDate, isBirthDateOfAdult } from '@/lib/birthDate'
 
 type Result = { ok: true } | { ok: false; error: string }
 
-// Change the version whenever the text changes: every seller then signs the new one before selling again.
+// Change the version whenever the rules change: every seller then signs the new one before selling again.
 export const AGREEMENT_VERSION = '2026-12-22b'
+// Earlier versions whose rules are unchanged (wording only): their signature still counts.
+const SAME_RULES_VERSIONS = ['2026-12-22']
+export const isCurrentAgreement = (version?: string | null) =>
+  version === AGREEMENT_VERSION || SAME_RULES_VERSIONS.includes(version ?? '')
 
 // Parts between ** are highlighted (badges in the PDF, bold on the site).
 // shortcut: first draft written from the sales policy, to be reviewed by the owner (and a lawyer later).
@@ -38,7 +42,7 @@ type SellerFields = Pick<User, 'firstName' | 'lastName' | 'birthDate' | 'phone' 
 export function sellerSteps(user: SellerFields) {
   const profile = Boolean(user.firstName?.trim() && user.lastName?.trim() && isBirthDateOfAdult(user.birthDate) && user.phone?.trim() && user.address?.trim())
   const identity = user.identityStatus === 'à vérifier' || user.identityStatus === 'vérifiée'
-  const agreement = user.sellerAgreement?.version === AGREEMENT_VERSION
+  const agreement = isCurrentAgreement(user.sellerAgreement?.version)
   return { profile, identity, agreement, ready: profile && identity && agreement }
 }
 
@@ -131,7 +135,7 @@ export async function signSellerAgreementAs(
     // Row lock on the seller: a double click cannot sign (and keep a PDF) twice.
     await db.execute(sql`SELECT id FROM users WHERE id = ${user.id} FOR UPDATE`)
     const me = await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true, req })
-    if (me.sellerAgreement?.version === AGREEMENT_VERSION) return false
+    if (isCurrentAgreement(me.sellerAgreement?.version)) return false
     // Kept for good, one document per signature: a new version never overwrites what was signed before.
     // shortcut: the PDF is uploaded inside the transaction; if it rolls back, an orphan PDF stays in the bucket (rare, acceptable).
     await payload.create({
@@ -210,7 +214,7 @@ export async function getSellerContractsAs(payload: Payload, admin: User | null)
       version: c.version,
       signedAt: c.signedAt,
       signedName: c.signedName,
-      current: c.version === AGREEMENT_VERSION,
+      current: isCurrentAgreement(c.version),
     }
   })
 }

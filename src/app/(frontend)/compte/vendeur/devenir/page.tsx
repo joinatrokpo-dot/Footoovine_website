@@ -42,7 +42,7 @@ export default async function DevenirVendeurPage() {
           identityStatus={user.identityStatus ?? null}
           maxBirthDate={latestAdultBirthDate()}
           steps={steps}
-          agreement={{ ...agreementText(commissionRate), version: AGREEMENT_VERSION }}
+          agreement={{ ...agreementText(commissionRate), version: (steps.agreement && user.sellerAgreement?.version) || AGREEMENT_VERSION }}
           contractUrl={contract?.url}
         />
       </div>
